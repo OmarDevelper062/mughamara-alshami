@@ -10,8 +10,9 @@ jobs:
       - shell: pwsh
         run: '[IO.File]::WriteAllBytes("app/icon.ico", [Convert]::FromBase64String((Get-Content app/icon.ico.b64 -Raw)))'
       - run: pyinstaller --onedir --windowed --noupx --name MughamaraAlShami --icon app/icon.ico app/game.py
-      - shell: pwsh
-        run: Compress-Archive -Path dist/MughamaraAlShami/* -DestinationPath MughamaraAlShami-v1.zip
+      - run: choco install innosetup -y --no-progress
+      - run: '"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" app\installer.iss'
+        shell: cmd
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload v1.0 MughamaraAlShami-v1.zip --clobber
+        run: gh release upload v1.0 dist/MughamaraAlShami-Setup-v1.exe --clobber
