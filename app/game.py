@@ -4,17 +4,32 @@
 التحكم: أسهم/A,D مشي، مسافة/W قفز، Shift ركض، P إيقاف، R إعادة، M صوت،
 F11 ملء الشاشة، Esc خروج من ملء الشاشة أولًا ثم من اللعبة. النافذة قابلة للتكبير.
 """
+import json
 import math
 import os
 import random
 import struct
+import subprocess
 import sys
+import tempfile
+import threading
+import urllib.request
 
 import pygame
 
 W, H = 1280, 720
 FPS = 60
 GRAV = 2200.0
+VERSION = "1.0"
+UPDATE_INFO_URL = ("https://raw.githubusercontent.com/OmarDevelper062/"
+                   "mughamara-alshami/main/version.json")
+
+
+def _version_tuple(v):
+    try:
+        return tuple(int(x) for x in str(v).strip().lstrip("v").split("."))
+    except ValueError:
+        return (0,)
 
 # ---------------------------------------------------------------- عربي صحيح
 # تشكيل الحروف العربية بصيغ العرض (Presentation Forms) + عكس الاتجاه،
@@ -190,21 +205,34 @@ class Game:
         self.coins_total = 0
         self.time = 0.0
         self.load_level(0)
+        # تحديث تلقائي: فحص بخيط خلفي لا يجمّد الواجهة
+        self.update_version = None
+        self.update_url = None
+        self.update_state = "idle"   # idle/available/downloading/error/ready
+        self.download_progress = 0.0
+        self.installer_path = None
+        self.quit_requested = False
+        threading.Thread(target=self._check_update, daemon=True).start()
 
     # ---------- حالة
     def load_level(self, idx):
         self.level_idx = idx
         self.lv = make_level(idx)
-        self.px, self.py = 120.0, float(self.lv["ground_y"] - 90)
+        self.px, self.py = 120.0, float(self.lv["ground_y"] - 84)  # قدماه على الأرض تمامًا
         self.vx = self.vy = 0.0
         self.pw, self.ph = 46, 84
-        self.on_ground = False
+        self.on_ground = True
         self.facing = 1
         self.walk_phase = 0.0
         self.cam = 0.0
         self.invuln = 0.0
         self.big = 0.0
         self.level_time = 0.0
+        self.coyote = 0.0        # مهلة قفز قصيرة بعد ترك الحافة
+        self.jump_buffer = 0.0   # تذكّر ضغطة القفز قبل الهبوط بقليل
+        self.jump_held = False
+        self.jump_cut = False
+        self.anim_speed = 0.0    # السرعة الأفقية الفعلية للأنيميشن
 
     def start_game(self):
         self.hearts = 3
@@ -217,6 +245,56 @@ class Game:
         if not self.muted and name in self.sounds:
             self.sounds[name].play()
 
+    # ---------- تحديث تلقائي
+    def _check_update(self):
+        try:
+            req = urllib.request.Request(UPDATE_INFO_URL,
+                                         headers={"User-Agent": "MughamaraAlShami"})
+            with urllib.request.urlopen(req, timeout=4) as resp:
+                info = json.loads(resp.read().decode("utf-8"))
+            if _version_tuple(info.get("version", "0")) > _version_tuple(VERSION) \
+                    and info.get("url"):
+                self.update_version = str(info["version"])
+                self.update_url = str(info["url"])
+                self.update_state = "available"
+        except Exception:
+            pass  # لا شبكة أو خطأ: تجاهل بصمت
+
+    def _download_update(self):
+        try:
+            dest = os.path.join(tempfile.gettempdir(), "MughamaraAlShami-Setup.exe")
+            req = urllib.request.Request(self.update_url,
+                                         headers={"User-Agent": "MughamaraAlShami"})
+            with urllib.request.urlopen(req, timeout=30) as resp, open(dest, "wb") as f:
+                total = int(resp.headers.get("Content-Length") or 0)
+                done = 0
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    done += len(chunk)
+                    if total:
+                        self.download_progress = done / total
+            self.installer_path = dest
+            self.update_state = "ready"
+        except Exception:
+            self.update_state = "error"
+
+    def start_update_download(self):
+        if self.update_state in ("available", "error") and self.update_url:
+            self.update_state = "downloading"
+            self.download_progress = 0.0
+            threading.Thread(target=self._download_update, daemon=True).start()
+
+    def _launch_installer(self):
+        try:
+            subprocess.Popen([self.installer_path], close_fds=True)
+        except Exception:
+            self.update_state = "error"
+            return
+        self.quit_requested = True
+
     def handle_event(self, ev):
         if ev.type != pygame.KEYDOWN:
             return True
@@ -226,7 +304,9 @@ class Game:
             self.muted = not self.muted
             if self.music:
                 self.music.set_volume(0.0 if self.muted else 0.5)
-        if self.state == "menu" and ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+        if ev.key == pygame.K_u and self.state == "menu":
+            self.start_update_download()
+        elif self.state == "menu" and ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
             self.start_game()
         elif self.state == "play" and ev.key == pygame.K_p:
             self.state = "pause"
@@ -244,59 +324,132 @@ class Game:
         return True
 
     # ---------- تحديث
+    def _overlap(self, p):
+        """تداخل AABB بإحداثيات float بدون تقريب Rect (سبب الاهتزاز سابقًا)."""
+        return (self.px < p.right and self.px + self.pw > p.left
+                and self.py < p.bottom and self.py + self.ph > p.top)
+
+    def _physics_step(self, h, move, run):
+        # سرعة أفقية ناعمة: تسارع واحتكاك بدل البدء/الوقف الفوري
+        max_speed = 460.0 if run else 300.0
+        accel = 2800.0 if self.on_ground else 1900.0
+        if move:
+            self.vx += move * accel * h
+            self.vx = max(-max_speed, min(max_speed, self.vx))
+            self.facing = move
+        else:
+            friction = (3200.0 if self.on_ground else 350.0) * h
+            if abs(self.vx) <= friction:
+                self.vx = 0.0
+            else:
+                self.vx -= friction if self.vx > 0 else -friction
+        self.vy = min(self.vy + GRAV * h, 1400.0)
+
+        # حركة أفقية + تصادم جوانب (مع تجاهل زاوية المنصة عند الهبوط عليها)
+        prev_bottom = self.py + self.ph
+        prev_top = self.py
+        self.px += self.vx * h
+        for p in self.lv["plats"][1:]:  # الأرضية الكاملة لا تعالج جانبيًا
+            if self._overlap(p):
+                if self.vy >= 0 and prev_bottom <= p.top + 12:
+                    continue  # هابط على سطحها: يعالجه محور Y لا الجانب
+                if self.vy <= 0 and prev_top >= p.bottom - 12:
+                    continue  # صاعد من تحتها: يعالجه محور Y
+                if self.vx > 0:
+                    self.px = float(p.left - self.pw)
+                elif self.vx < 0:
+                    self.px = float(p.right)
+                else:
+                    # متداخل بدون حركة أفقية: ادفعه لأقرب جانب
+                    if self.px + self.pw / 2 < p.left + p.w / 2:
+                        self.px = float(p.left - self.pw)
+                    else:
+                        self.px = float(p.right)
+                self.vx = 0.0
+        clamped = max(10.0, min(self.px, self.lv["width"] - self.pw - 10.0))
+        if clamped != self.px:
+            self.vx = 0.0
+        self.px = clamped
+
+        # حركة عمودية + تصادم أعلى/أسفل بثبات على الأرض بدون اهتزاز
+        prev_top, prev_bottom = self.py, self.py + self.ph
+        self.py += self.vy * h
+        was_grounded = self.on_ground
+        self.on_ground = False
+        for p in self.lv["plats"]:
+            if not (self.px < p.right and self.px + self.pw > p.left):
+                continue
+            if self.vy >= 0 and prev_bottom <= p.top + 1.0 and self.py + self.ph >= p.top:
+                self.py = float(p.top - self.ph)
+                self.vy = 0.0
+                self.on_ground = True
+            elif self.vy < 0 and prev_top >= p.bottom - 1.0 and self.py <= p.bottom:
+                self.py = float(p.bottom)
+                self.vy = 0.0
+            elif self._overlap(p):
+                # تداخل عميق غير متوقع: أخرجه من أقرب سطح عمودي
+                if self.py + self.ph / 2 < p.top + p.h / 2:
+                    self.py = float(p.top - self.ph)
+                    self.vy = 0.0
+                    self.on_ground = True
+                else:
+                    self.py = float(p.bottom)
+                    self.vy = max(self.vy, 0.0)
+        if self.on_ground:
+            self.coyote = 0.10
+        elif was_grounded and self.vy >= 0:
+            pass  # coyote يُنقَص في update
+
     def update(self, dt, keys):
+        if self.update_state == "ready" and self.installer_path:
+            self._launch_installer()
         if self.state != "play":
             return
         self.time += dt
         self.level_time += dt
         self.invuln = max(0.0, self.invuln - dt)
         self.big = max(0.0, self.big - dt)
+        self.coyote = max(0.0, self.coyote - dt)
+        self.jump_buffer = max(0.0, self.jump_buffer - dt)
         run = pygame.K_LSHIFT in keys or pygame.K_RSHIFT in keys
-        speed = 460 if run else 300
         move = 0
         if pygame.K_LEFT in keys or pygame.K_a in keys:
             move -= 1
         if pygame.K_RIGHT in keys or pygame.K_d in keys:
             move += 1
-        self.vx = move * speed
-        if move:
-            self.facing = move
-            self.walk_phase += dt * (13 if run else 10)
-        if (pygame.K_SPACE in keys or pygame.K_w in keys or pygame.K_UP in keys) and self.on_ground:
-            self.vy = -1020
+        # قفز بحافة الضغطة + buffering + coyote: لا قفز تلقائي عند إبقاء الزر
+        jump_down = (pygame.K_SPACE in keys or pygame.K_w in keys
+                     or pygame.K_UP in keys)
+        if jump_down and not self.jump_held:
+            self.jump_buffer = 0.12
+        if not jump_down and self.jump_held and self.vy < -380 and not self.jump_cut:
+            self.vy *= 0.45   # قفزة قصيرة عند ترك الزر مبكرًا
+            self.jump_cut = True
+        self.jump_held = jump_down
+        if self.jump_buffer > 0 and (self.on_ground or self.coyote > 0):
+            self.vy = -1020.0
             self.on_ground = False
+            self.coyote = 0.0
+            self.jump_buffer = 0.0
+            self.jump_cut = False
             self.play("jump")
-        self.vy = min(self.vy + GRAV * dt, 1400)
 
-        # حركة أفقية + تصادم جوانب
-        self.px += self.vx * dt
-        rect = pygame.Rect(self.px, self.py, self.pw, self.ph)
-        for p in self.lv["plats"][1:]:
-            if rect.colliderect(p):
-                if self.vx > 0:
-                    self.px = p.left - self.pw
-                elif self.vx < 0:
-                    self.px = p.right
-                rect.x = self.px
-        self.px = max(10, min(self.px, self.lv["width"] - self.pw - 10))
+        start_x = self.px
+        steps = max(1, int(dt / (1 / 120)) + 1)   # خطوات فرعية ضد الاختراق
+        h = dt / steps
+        for _ in range(steps):
+            self._physics_step(h, move, run)
+        dx = self.px - start_x
+        self.anim_speed = dx / dt if dt > 0 else 0.0
+        if self.on_ground and abs(dx) > 0.01:
+            self.walk_phase += abs(dx) * 0.055   # الأنيميشن مرتبط بالمسافة الفعلية
 
-        # حركة عمودية + تصادم أعلى/أسفل
-        self.py += self.vy * dt
-        rect = pygame.Rect(self.px, self.py, self.pw, self.ph)
-        self.on_ground = False
-        for p in self.lv["plats"]:
-            if rect.colliderect(p):
-                if self.vy >= 0 and rect.bottom - self.vy * dt <= p.top + 24:
-                    self.py = p.top - self.ph
-                    self.vy = 0
-                    self.on_ground = True
-                elif self.vy < 0:
-                    self.py = p.bottom
-                    self.vy = 0
-                rect.y = self.py
-
-        self.cam = max(0.0, min(self.px - W * 0.38, self.lv["width"] - W))
-        prect = pygame.Rect(self.px, self.py, self.pw, self.ph)
+        # كاميرا ناعمة لا تنقل اهتزاز اللاعب
+        target_cam = max(0.0, min(self.px - W * 0.38, self.lv["width"] - W))
+        self.cam += (target_cam - self.cam) * min(1.0, dt * 7.0)
+        if abs(target_cam - self.cam) < 0.5:
+            self.cam = target_cam
+        prect = pygame.Rect(round(self.px), round(self.py), self.pw, self.ph)
         center = (self.px + self.pw / 2, self.py + self.ph / 2)
 
         for c in self.lv["coins"]:
@@ -365,7 +518,7 @@ class Game:
             pygame.draw.rect(self.screen, c, (0, i * H // 24, W, H // 24 + 1))
         pygame.draw.circle(self.screen, (255, 236, 150), (1120, 105), 52)
         pygame.draw.circle(self.screen, (255, 248, 200), (1120, 105), 40)
-        cam = self.cam
+        cam = round(self.cam)
         # مبانٍ بعيدة (بارالاكس)
         for i in range(14):
             bx = int(i * 260 - (cam * 0.3) % 260) - 200
@@ -425,7 +578,7 @@ class Game:
                                 [(hx + 120, 66), (hx + 176, 80), (hx + 120, 96)])
 
     def draw_platforms(self):
-        cam = self.cam
+        cam = round(self.cam)
         for p in self.lv["plats"]:
             r = p.move(-cam, 0)
             if r.right < 0 or r.left > W:
@@ -437,7 +590,7 @@ class Game:
                 pygame.draw.line(self.screen, (146, 120, 88), (bx, r.y + 14), (bx, r.bottom - 4), 3)
 
     def draw_goal(self):
-        gx = self.lv["goal_x"] - self.cam
+        gx = self.lv["goal_x"] - round(self.cam)
         gy = self.lv["ground_y"]
         if -200 < gx < W + 200:
             pygame.draw.line(self.screen, (90, 66, 42), (gx + 60, gy), (gx + 60, gy - 210), 7)
@@ -456,7 +609,7 @@ class Game:
                 pygame.draw.lines(self.screen, (120, 210, 245), False, pts, 4)
 
     def draw_items(self):
-        cam = self.cam
+        cam = round(self.cam)
         tick = pygame.time.get_ticks() / 300
         for c in self.lv["coins"]:
             if c[2]:
@@ -486,7 +639,7 @@ class Game:
                 pygame.draw.arc(self.screen, (250, 250, 250), (x + 12, y - 14, 26, 30), -1.2, 1.2, 5)
 
     def draw_enemy(self, e):
-        x = e["x"] - self.cam
+        x = e["x"] - round(self.cam)
         y = e["y"] + (math.sin(e["phase"]) * 26 if e["kind"] == "bee" else 0)
         if not (-90 < x < W + 90):
             return
@@ -529,10 +682,10 @@ class Game:
         if self.invuln > 0 and int(pygame.time.get_ticks() / 110) % 2 == 0:
             return  # وميض الحماية
         s = 1.32 if self.big > 0 else 1.0
-        cx = self.px - self.cam + self.pw / 2
-        feet = self.py + self.ph
+        cx = round(self.px - round(self.cam) + self.pw / 2)
+        feet = round(self.py + self.ph)
         f = self.facing
-        moving = abs(self.vx) > 10 and self.on_ground
+        moving = abs(self.anim_speed) > 25 and self.on_ground
         swing = math.sin(self.walk_phase) * (16 if moving else 0)
         # أرجل وحذاء
         for side, sw in ((-1, swing), (1, -swing)):
@@ -639,6 +792,22 @@ class Game:
                       self.font_small, (220, 230, 245), W // 2, 592)
             self.text("F11 ملء الشاشة   •   كبّر النافذة بسحب أطرافها",
                       self.font_small, (220, 230, 245), W // 2, 636)
+            if self.update_state == "available":
+                pygame.draw.rect(self.screen, (24, 90, 50),
+                                 (W // 2 - 330, 668, 660, 42), border_radius=21)
+                self.text(f"في تحديث جديد {self.update_version}! اضغط U للتحديث",
+                          self.font_small, (190, 255, 205), W // 2, 690, shadow=False)
+            elif self.update_state == "downloading":
+                pygame.draw.rect(self.screen, (40, 40, 70),
+                                 (W // 2 - 330, 668, 660, 42), border_radius=21)
+                pygame.draw.rect(self.screen, (70, 200, 120),
+                                 (W // 2 - 330, 668, int(660 * self.download_progress), 42),
+                                 border_radius=21)
+                self.text(f"عم ينزّل التحديث {int(self.download_progress * 100)}%",
+                          self.font_small, (255, 255, 255), W // 2, 690, shadow=False)
+            elif self.update_state == "error":
+                self.text("فشل تنزيل التحديث، جرّب U مرة ثانية",
+                          self.font_small, (255, 150, 150), W // 2, 690)
         elif self.state == "pause":
             self.overlay("إيقاف مؤقت", ["اضغط P للمتابعة", "R لإعادة المرحلة"])
         elif self.state == "clear":
@@ -692,6 +861,8 @@ def main():
                             pygame.K_SPACE, pygame.K_w, pygame.K_UP,
                             pygame.K_LSHIFT, pygame.K_RSHIFT) if pressed[k]}
         game.update(dt, keys)
+        if game.quit_requested:
+            running = False
         game.draw()
         # تكبير/تصغير السطح الداخلي ليناسب النافذة مع الحفاظ على 16:9 وأشرطة سوداء
         win_w, win_h = window.get_size()
