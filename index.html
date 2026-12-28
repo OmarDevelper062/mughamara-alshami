@@ -315,7 +315,7 @@
       .wrap{width:calc(100% - 24px)}
       .header-inner{align-items:flex-start;flex-direction:column;gap:10px}
       .main-nav{width:100%}
-      .main-nav a{flex:1;text-align:center;padding-inline:8px}
+      .main-nav a{flex:1;text-align:center;padding-inline:4px;font-size:.88rem;white-space:nowrap}
       .page{padding-top:22px}
       .banner{border-radius:22px}
       .banner img{aspect-ratio:4/3}
@@ -350,7 +350,7 @@
       <nav class="main-nav" aria-label="صفحات الموقع">
         <a href="#game" data-route-link="game" aria-current="page">اللعبة</a>
         <a href="#how-to-play" data-route-link="how-to-play">طريقة اللعب</a>
-        <a href="#updates" data-route-link="updates">التحديثات</a>
+        <a href="#updates" data-route-link="updates" lang="en" dir="ltr">Patch Notes</a>
         <a href="#download" data-route-link="download">التحميل</a>
       </nav>
     </div>
@@ -568,8 +568,8 @@
     <!-- صفحة التحديثات: Patch Notes -->
     <article class="page wrap" data-page="updates" aria-labelledby="updates-title" hidden>
       <div class="panel updates-hero">
-        <span class="eyebrow">Patch Notes · سجل التحديثات</span>
-        <h1 id="updates-title" tabindex="-1">شو صار بكل تحديث؟<br><span class="gold">كل إصدار وإضافاته</span></h1>
+        <span class="eyebrow">سجل إصدارات مغامرة الشامي</span>
+        <h1 id="updates-title" tabindex="-1"><span lang="en" dir="ltr">Patch Notes</span><br><span class="gold">شو صار بكل تحديث؟</span></h1>
         <p class="lead">هون بتلاقي كل إصدار من «مغامرة الشامي» وشو نزل فيه بالضبط: الإضافات الجديدة والإصلاحات، إصدار ورا إصدار. وكل أسبوع أو شهر بينزل تحديث جديد — تحديثات صغيرة كل أسبوع، وتحديث أكبر كل شهر.</p>
         <div class="update-rhythm" aria-label="إيقاع التحديثات">
           <div>
@@ -725,7 +725,7 @@
       var routes={
         "game":{title:"اللعبة | مغامرة الشامي",heading:"game-title"},
         "how-to-play":{title:"طريقة اللعب | مغامرة الشامي",heading:"how-title"},
-        "updates":{title:"Patch Notes — التحديثات | مغامرة الشامي",heading:"updates-title"},
+        "updates":{title:"Patch Notes | مغامرة الشامي",heading:"updates-title"},
         "download":{title:"التحميل | مغامرة الشامي",heading:"download-title"}
       };
       var pages=document.querySelectorAll("[data-page]");
