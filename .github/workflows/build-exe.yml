@@ -9,7 +9,9 @@ jobs:
       - run: pip install pygame pyinstaller
       - shell: pwsh
         run: '[IO.File]::WriteAllBytes("app/icon.ico", [Convert]::FromBase64String((Get-Content app/icon.ico.b64 -Raw)))'
-      - run: pyinstaller --onefile --windowed --name MughamaraAlShami-v1 --icon app/icon.ico app/game.py
+      - run: pyinstaller --onedir --windowed --noupx --name MughamaraAlShami --icon app/icon.ico app/game.py
+      - shell: pwsh
+        run: Compress-Archive -Path dist/MughamaraAlShami/* -DestinationPath MughamaraAlShami-v1.zip
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload v1.0 dist/MughamaraAlShami-v1.exe --clobber
+        run: gh release upload v1.0 MughamaraAlShami-v1.zip --clobber
