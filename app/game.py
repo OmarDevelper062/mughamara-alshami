@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """مغامرة الشامي — لعبة منصات عربية سورية أصلية بـ Pygame.
 ملف واحد مكتمل ذاتيًا: لا ملفات خارجية عدا مكتبة pygame.
-التحكم: أسهم/A,D مشي، مسافة/W قفز، Shift ركض، P إيقاف، R إعادة، M صوت، Esc خروج.
+التحكم: أسهم/A,D مشي، مسافة/W قفز، Shift ركض، P إيقاف، R إعادة، M صوت،
+F11 ملء الشاشة، Esc خروج من ملء الشاشة أولًا ثم من اللعبة. النافذة قابلة للتكبير.
 """
 import math
 import os
@@ -636,6 +637,8 @@ class Game:
                       self.font_small, (220, 230, 245), W // 2, 548)
             self.text("P إيقاف مؤقت   •   R إعادة المرحلة   •   M الصوت   •   Esc خروج",
                       self.font_small, (220, 230, 245), W // 2, 592)
+            self.text("F11 ملء الشاشة   •   كبّر النافذة بسحب أطرافها",
+                      self.font_small, (220, 230, 245), W // 2, 636)
         elif self.state == "pause":
             self.overlay("إيقاف مؤقت", ["اضغط P للمتابعة", "R لإعادة المرحلة"])
         elif self.state == "clear":
@@ -652,21 +655,36 @@ class Game:
             self.overlay("فزت! بطل الشام",
                          [f"الليرات: {self.coins_total}", f"الوقت: {mm:02d}:{ss:02d}",
                           "اضغط Enter للعب من جديد"], color=(140, 245, 160))
-        pygame.display.flip()
 
 
 def main():
     pygame.init()
-    screen = pygame.display.set_mode((W, H))
+    window = pygame.display.set_mode((W, H), pygame.RESIZABLE)
     pygame.display.set_caption("مغامرة الشامي")
+    canvas = pygame.Surface((W, H))          # سطح اللعبة الداخلي 1280×720 دائمًا
     clock = pygame.time.Clock()
-    game = Game(screen)
+    game = Game(canvas)
+    fullscreen = False
+    windowed_size = (W, H)                    # آخر حجم نافذة قبل ملء الشاشة
     running = True
     while running:
         dt = min(clock.tick(FPS) / 1000.0, 0.05)
         for ev in pygame.event.get():
             if ev.type == pygame.QUIT:
                 running = False
+            elif ev.type == pygame.VIDEORESIZE and not fullscreen:
+                windowed_size = (max(ev.w, 320), max(ev.h, 180))
+                window = pygame.display.set_mode(windowed_size, pygame.RESIZABLE)
+            elif ev.type == pygame.KEYDOWN and ev.key == pygame.K_F11:
+                fullscreen = not fullscreen
+                if fullscreen:
+                    windowed_size = window.get_size()
+                    window = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+                else:
+                    window = pygame.display.set_mode(windowed_size, pygame.RESIZABLE)
+            elif ev.type == pygame.KEYDOWN and ev.key == pygame.K_ESCAPE and fullscreen:
+                fullscreen = False
+                window = pygame.display.set_mode(windowed_size, pygame.RESIZABLE)
             elif not game.handle_event(ev):
                 running = False
         pressed = pygame.key.get_pressed()
@@ -675,6 +693,14 @@ def main():
                             pygame.K_LSHIFT, pygame.K_RSHIFT) if pressed[k]}
         game.update(dt, keys)
         game.draw()
+        # تكبير/تصغير السطح الداخلي ليناسب النافذة مع الحفاظ على 16:9 وأشرطة سوداء
+        win_w, win_h = window.get_size()
+        scale = min(win_w / W, win_h / H)
+        size = (max(1, int(W * scale)), max(1, int(H * scale)))
+        window.fill((0, 0, 0))
+        window.blit(pygame.transform.smoothscale(canvas, size),
+                    ((win_w - size[0]) // 2, (win_h - size[1]) // 2))
+        pygame.display.flip()
     pygame.quit()
     return 0
 
