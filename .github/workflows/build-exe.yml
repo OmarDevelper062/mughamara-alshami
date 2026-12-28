@@ -7,21 +7,21 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-          with:
-            python-version: "3.12"
-      - name: Install dependencies
-          run: pip install pywebview pyinstaller
-      - name: Decode icon
-          shell: pwsh
-          run: [IO.File]::WriteAllBytes("app/icon.ico", [Convert]::FromBase64String((Get-Content app/icon.ico.b64 -Raw)))
-      - name: Build EXE
-          run: pyinstaller --onefile --windowed --name MughamaraAlShami-v1 --icon app/icon.ico --add-data "app/game.html;." app/main.py
-      - name: Publish release
-              uses: softprops/action-gh-release@v2
-              with:
-                tag_name: v1.0
-                name: مغامرة الشامي — الإصدار الأول 1.0
-                body: ملف لعبة مستقل EXE للكمبيوتر (Windows). حمّله وشغّله مباشرة والعب بالكيبورد، بدون متصفح وبدون تثبيت.
-                files: dist/MughamaraAlShami-v1.exe
+        - uses: actions/checkout@v4
+        - uses: actions/setup-python@v5
+                with:
+              python-version: "3.12"
+        - name: Install dependencies
+                run: pip install pywebview pyinstaller
+        - name: Decode icon
+                shell: pwsh
+                run: '[IO.File]::WriteAllBytes("app/icon.ico", [Convert]::FromBase64String((Get-Content app/icon.ico.b64 -Raw)))'
+        - name: Build EXE
+                run: pyinstaller --onefile --windowed --name MughamaraAlShami-v1 --icon app/icon.ico --add-data "app/game.html;." app/main.py
+        - name: Publish release
+                    uses: softprops/action-gh-release@v2
+                    with:
+                  tag_name: v1.0
+                  name: مغامرة الشامي — الإصدار الأول 1.0
+                  body: ملف لعبة مستقل EXE للكمبيوتر (Windows). حمّله وشغّله مباشرة والعب بالكيبورد، بدون متصفح وبدون تثبيت.
+                  files: dist/MughamaraAlShami-v1.exe
