@@ -6,10 +6,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pywebview pyinstaller
+      - run: pip install pygame pyinstaller
       - shell: pwsh
         run: '[IO.File]::WriteAllBytes("app/icon.ico", [Convert]::FromBase64String((Get-Content app/icon.ico.b64 -Raw)))'
-      - run: pyinstaller --onefile --windowed --name MughamaraAlShami-v1 --icon app/icon.ico --add-data "app/game.html;." app/main.py
+      - run: pyinstaller --onefile --windowed --name MughamaraAlShami-v1 --icon app/icon.ico app/game.py
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v1.0 dist/MughamaraAlShami-v1.exe --title "Mughamara AlShami v1.0" --notes "Standalone EXE game for Windows. Download and run directly."
+        run: gh release upload v1.0 dist/MughamaraAlShami-v1.exe --clobber
