@@ -1,0 +1,683 @@
+# -*- coding: utf-8 -*-
+"""مغامرة الشامي — لعبة منصات عربية سورية أصلية بـ Pygame.
+ملف واحد مكتمل ذاتيًا: لا ملفات خارجية عدا مكتبة pygame.
+التحكم: أسهم/A,D مشي، مسافة/W قفز، Shift ركض، P إيقاف، R إعادة، M صوت، Esc خروج.
+"""
+import math
+import os
+import random
+import struct
+import sys
+
+import pygame
+
+W, H = 1280, 720
+FPS = 60
+GRAV = 2200.0
+
+# ---------------------------------------------------------------- عربي صحيح
+# تشكيل الحروف العربية بصيغ العرض (Presentation Forms) + عكس الاتجاه،
+# بدون أي مكتبة خارجية، لتعمل العربية مقروءة على ويندوز بخط Tahoma/Arial.
+_FORMS = {
+    "ء": ("\uFE80",), "آ": ("\uFE81", "\uFE82"), "أ": ("\uFE83", "\uFE84"),
+    "ؤ": ("\uFE85", "\uFE86"), "إ": ("\uFE87", "\uFE88"),
+    "ئ": ("\uFE89", "\uFE8A", "\uFE8B", "\uFE8C"), "ا": ("\uFE8D", "\uFE8E"),
+    "ب": ("\uFE8F", "\uFE90", "\uFE91", "\uFE92"), "ة": ("\uFE93", "\uFE94"),
+    "ت": ("\uFE95", "\uFE96", "\uFE97", "\uFE98"), "ث": ("\uFE99", "\uFE9A", "\uFE9B", "\uFE9C"),
+    "ج": ("\uFE9D", "\uFE9E", "\uFE9F", "\uFEA0"), "ح": ("\uFEA1", "\uFEA2", "\uFEA3", "\uFEA4"),
+    "خ": ("\uFEA5", "\uFEA6", "\uFEA7", "\uFEA8"), "د": ("\uFEA9", "\uFEAA"),
+    "ذ": ("\uFEAB", "\uFEAC"), "ر": ("\uFEAD", "\uFEAE"), "ز": ("\uFEAF", "\uFEB0"),
+    "س": ("\uFEB1", "\uFEB2", "\uFEB3", "\uFEB4"), "ش": ("\uFEB5", "\uFEB6", "\uFEB7", "\uFEB8"),
+    "ص": ("\uFEB9", "\uFEBA", "\uFEBB", "\uFEBC"), "ض": ("\uFEBD", "\uFEBE", "\uFEBF", "\uFEC0"),
+    "ط": ("\uFEC1", "\uFEC2", "\uFEC3", "\uFEC4"), "ظ": ("\uFEC5", "\uFEC6", "\uFEC7", "\uFEC8"),
+    "ع": ("\uFEC9", "\uFECA", "\uFECB", "\uFECC"), "غ": ("\uFECD", "\uFECE", "\uFECF", "\uFED0"),
+    "ف": ("\uFED1", "\uFED2", "\uFED3", "\uFED4"), "ق": ("\uFED5", "\uFED6", "\uFED7", "\uFED8"),
+    "ك": ("\uFED9", "\uFEDA", "\uFEDB", "\uFEDC"), "ل": ("\uFEDD", "\uFEDE", "\uFEDF", "\uFEE0"),
+    "م": ("\uFEE1", "\uFEE2", "\uFEE3", "\uFEE4"), "ن": ("\uFEE5", "\uFEE6", "\uFEE7", "\uFEE8"),
+    "ه": ("\uFEE9", "\uFEEA", "\uFEEB", "\uFEEC"), "و": ("\uFEED", "\uFEEE"),
+    "ى": ("\uFEEF", "\uFEF0"), "ي": ("\uFEF1", "\uFEF2", "\uFEF3", "\uFEF4"),
+}
+_RIGHT_JOIN = set("اأإآدذرزوؤةى")  # تتصل بما قبلها فقط
+
+
+def ar(text):
+    """شكّل النص العربي واعكسه للعرض RTL، مع إبقاء الأرقام/اللاتيني بترتيبه."""
+    out = []
+    n = len(text)
+    for i, ch in enumerate(text):
+        if ch not in _FORMS:
+            out.append(ch)
+            continue
+        prev = text[i - 1] if i > 0 else ""
+        nxt = text[i + 1] if i + 1 < n else ""
+        joins_prev = prev in _FORMS and prev not in _RIGHT_JOIN and prev != "ء"
+        joins_next = ch not in _RIGHT_JOIN and ch != "ء" and nxt in _FORMS
+        forms = _FORMS[ch]
+        if len(forms) == 4:
+            idx = 3 if (joins_prev and joins_next) else 2 if joins_next else 1 if joins_prev else 0
+        elif len(forms) == 2:
+            idx = 1 if joins_prev else 0
+        else:
+            idx = 0
+        out.append(forms[idx])
+    shaped = "".join(out)[::-1]
+    # إعادة عكس مقاطع الأرقام والحروف اللاتينية حتى تُقرأ بترتيبها
+    res, buf = [], ""
+    for ch in shaped:
+        if ch.isascii() and (ch.isalnum() or ch in ".:/+-"):
+            buf += ch
+        else:
+            if buf:
+                res.append(buf[::-1]); buf = ""
+            res.append(ch)
+    if buf:
+        res.append(buf[::-1])
+    return "".join(res)
+
+
+def load_font(size, bold=True):
+    for name in ("tahoma", "arial", "segoe ui", "noto kufi arabic", "noto sans arabic"):
+        path = pygame.font.match_font(name, bold=bold)
+        if path:
+            return pygame.font.Font(path, size)
+    return pygame.font.Font(None, size)
+
+
+# ---------------------------------------------------------------- الأصوات
+def tone(freq, dur=0.15, vol=0.35, slide=0.0, rate=22050):
+    frames = int(rate * dur)
+    data = bytearray()
+    for i in range(frames):
+        t = i / rate
+        f = freq + slide * t
+        env = 1.0 - i / frames
+        s = int(32767 * vol * env * math.sin(2 * math.pi * f * t))
+        data += struct.pack("<h", max(-32768, min(32767, s)))
+    return pygame.mixer.Sound(buffer=bytes(data))
+
+
+def music_loop(rate=22050):
+    """موسيقى خلفية خفيفة مولّدة: تتابع نغمات هادئ على مقام حجاز تقريبي."""
+    notes = [293.66, 311.13, 370.0, 392.0, 440.0, 392.0, 370.0, 311.13,
+             293.66, 311.13, 370.0, 440.0, 466.16, 440.0, 392.0, 370.0]
+    step = 0.42
+    frames = int(rate * step * len(notes))
+    data = bytearray()
+    for i in range(frames):
+        t = i / rate
+        idx = int(t / step) % len(notes)
+        lt = t - idx * step
+        env = math.exp(-3.0 * lt)
+        s = 0.16 * env * math.sin(2 * math.pi * notes[idx] * t)
+        s += 0.07 * math.sin(2 * math.pi * (notes[idx] / 2) * t)  # باص خفيف
+        data += struct.pack("<h", int(32767 * max(-1.0, min(1.0, s))))
+    return pygame.mixer.Sound(buffer=bytes(data))
+
+
+# ---------------------------------------------------------------- المراحل
+def make_level(idx):
+    rng = random.Random(1000 + idx * 77)
+    names = ["أزقة الشام", "سوق الحميدية", "قلعة حلب"]
+    widths = [3400, 3800, 4200]
+    width = widths[idx]
+    ground_y = 620
+    plats = [pygame.Rect(0, ground_y, width, H - ground_y)]
+    x = 420
+    while x < width - 500:
+        y = rng.choice([500, 430, 360, 470, 400])
+        w = rng.choice([180, 240, 300])
+        plats.append(pygame.Rect(x, y, w, 34))
+        if rng.random() < 0.6:
+            plats.append(pygame.Rect(x + w + 90, y - 110, 170, 30))
+        x += w + rng.choice([260, 340, 420])
+    coins = []
+    for p in plats[1:]:
+        for cx in range(p.x + 30, p.right - 20, 55):
+            coins.append([cx, p.y - 42, False])
+    for cx in range(600, width - 400, 700):
+        coins.append([cx, ground_y - 60, False])
+    kinds = [["rat", "bee"], ["rat", "scorpion", "bee"], ["scorpion", "bee", "rat"]][idx]
+    enemies = []
+    ex = 900
+    i = 0
+    while ex < width - 600:
+        kind = kinds[i % len(kinds)]
+        y = ground_y - 46 if kind != "bee" else rng.choice([330, 400])
+        enemies.append({"kind": kind, "x": float(ex), "y": float(y),
+                        "x0": ex - 130, "x1": ex + 130, "dir": 1,
+                        "speed": 70 + idx * 25 + (30 if kind == "bee" else 0),
+                        "alive": True, "phase": rng.uniform(0, 6)})
+        ex += rng.choice([520, 640, 760]); i += 1
+    powers = [
+        {"kind": "falafel", "x": width // 3, "y": 300, "taken": False},
+        {"kind": "tea", "x": 2 * width // 3, "y": 300, "taken": False},
+    ]
+    return {"name": names[idx], "width": width, "ground_y": ground_y,
+            "plats": plats, "coins": coins, "enemies": enemies,
+            "powers": powers, "goal_x": width - 260}
+
+
+# ---------------------------------------------------------------- اللعبة
+class Game:
+    def __init__(self, screen):
+        self.screen = screen
+        self.font_big = load_font(72)
+        self.font_mid = load_font(40)
+        self.font_small = load_font(27)
+        self.font_hud = load_font(30)
+        self.muted = False
+        self.sounds = {}
+        self.music = None
+        try:
+            pygame.mixer.init(22050, -16, 1, 512)
+            self.sounds = {
+                "jump": tone(420, 0.16, 0.3, slide=900),
+                "coin": tone(1180, 0.14, 0.3, slide=700),
+                "hurt": tone(220, 0.25, 0.4, slide=-500),
+                "stomp": tone(300, 0.15, 0.4, slide=-700),
+                "power": tone(660, 0.3, 0.35, slide=900),
+                "win": tone(784, 0.5, 0.35, slide=500),
+            }
+            self.music = music_loop()
+            self.music.set_volume(0.5)
+            self.music.play(loops=-1)
+        except pygame.error:
+            self.sounds, self.music = {}, None
+        self.state = "menu"   # menu / play / pause / clear / over / win
+        self.level_idx = 0
+        self.hearts = 3
+        self.coins_total = 0
+        self.time = 0.0
+        self.load_level(0)
+
+    # ---------- حالة
+    def load_level(self, idx):
+        self.level_idx = idx
+        self.lv = make_level(idx)
+        self.px, self.py = 120.0, float(self.lv["ground_y"] - 90)
+        self.vx = self.vy = 0.0
+        self.pw, self.ph = 46, 84
+        self.on_ground = False
+        self.facing = 1
+        self.walk_phase = 0.0
+        self.cam = 0.0
+        self.invuln = 0.0
+        self.big = 0.0
+        self.level_time = 0.0
+
+    def start_game(self):
+        self.hearts = 3
+        self.coins_total = 0
+        self.time = 0.0
+        self.load_level(0)
+        self.state = "play"
+
+    def play(self, name):
+        if not self.muted and name in self.sounds:
+            self.sounds[name].play()
+
+    def handle_event(self, ev):
+        if ev.type != pygame.KEYDOWN:
+            return True
+        if ev.key == pygame.K_ESCAPE:
+            return False
+        if ev.key == pygame.K_m:
+            self.muted = not self.muted
+            if self.music:
+                self.music.set_volume(0.0 if self.muted else 0.5)
+        if self.state == "menu" and ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+            self.start_game()
+        elif self.state == "play" and ev.key == pygame.K_p:
+            self.state = "pause"
+        elif self.state == "pause" and ev.key in (pygame.K_p, pygame.K_RETURN):
+            self.state = "play"
+        elif self.state in ("play", "pause") and ev.key == pygame.K_r:
+            self.load_level(self.level_idx); self.state = "play"
+        elif self.state == "clear" and ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            if self.level_idx >= 2:
+                self.state = "win"; self.play("win")
+            else:
+                self.load_level(self.level_idx + 1); self.state = "play"
+        elif self.state in ("over", "win") and ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            self.start_game()
+        return True
+
+    # ---------- تحديث
+    def update(self, dt, keys):
+        if self.state != "play":
+            return
+        self.time += dt
+        self.level_time += dt
+        self.invuln = max(0.0, self.invuln - dt)
+        self.big = max(0.0, self.big - dt)
+        run = pygame.K_LSHIFT in keys or pygame.K_RSHIFT in keys
+        speed = 460 if run else 300
+        move = 0
+        if pygame.K_LEFT in keys or pygame.K_a in keys:
+            move -= 1
+        if pygame.K_RIGHT in keys or pygame.K_d in keys:
+            move += 1
+        self.vx = move * speed
+        if move:
+            self.facing = move
+            self.walk_phase += dt * (13 if run else 10)
+        if (pygame.K_SPACE in keys or pygame.K_w in keys or pygame.K_UP in keys) and self.on_ground:
+            self.vy = -1020
+            self.on_ground = False
+            self.play("jump")
+        self.vy = min(self.vy + GRAV * dt, 1400)
+
+        # حركة أفقية + تصادم جوانب
+        self.px += self.vx * dt
+        rect = pygame.Rect(self.px, self.py, self.pw, self.ph)
+        for p in self.lv["plats"][1:]:
+            if rect.colliderect(p):
+                if self.vx > 0:
+                    self.px = p.left - self.pw
+                elif self.vx < 0:
+                    self.px = p.right
+                rect.x = self.px
+        self.px = max(10, min(self.px, self.lv["width"] - self.pw - 10))
+
+        # حركة عمودية + تصادم أعلى/أسفل
+        self.py += self.vy * dt
+        rect = pygame.Rect(self.px, self.py, self.pw, self.ph)
+        self.on_ground = False
+        for p in self.lv["plats"]:
+            if rect.colliderect(p):
+                if self.vy >= 0 and rect.bottom - self.vy * dt <= p.top + 24:
+                    self.py = p.top - self.ph
+                    self.vy = 0
+                    self.on_ground = True
+                elif self.vy < 0:
+                    self.py = p.bottom
+                    self.vy = 0
+                rect.y = self.py
+
+        self.cam = max(0.0, min(self.px - W * 0.38, self.lv["width"] - W))
+        prect = pygame.Rect(self.px, self.py, self.pw, self.ph)
+        center = (self.px + self.pw / 2, self.py + self.ph / 2)
+
+        for c in self.lv["coins"]:
+            if not c[2] and abs(c[0] - center[0]) < 48 and abs(c[1] - center[1]) < 62:
+                c[2] = True
+                self.coins_total += 1
+                self.play("coin")
+
+        for pw in self.lv["powers"]:
+            if not pw["taken"] and abs(pw["x"] - center[0]) < 56 and abs(pw["y"] - center[1]) < 76:
+                pw["taken"] = True
+                self.play("power")
+                if pw["kind"] == "falafel":
+                    self.big = 14.0
+                else:
+                    self.hearts = min(5, self.hearts + 1)
+
+        for e in self.lv["enemies"]:
+            if not e["alive"]:
+                continue
+            e["phase"] += dt * 6
+            e["x"] += e["dir"] * e["speed"] * dt
+            if e["x"] < e["x0"] or e["x"] > e["x1"]:
+                e["dir"] *= -1
+                e["x"] = max(e["x0"], min(e["x"], e["x1"]))
+            ey = e["y"] + (math.sin(e["phase"]) * 26 if e["kind"] == "bee" else 0)
+            erect = pygame.Rect(e["x"], ey, 58, 44)
+            if prect.colliderect(erect):
+                if self.vy > 120 and prect.bottom - erect.top < 34:
+                    e["alive"] = False
+                    self.vy = -640
+                    self.coins_total += 2
+                    self.play("stomp")
+                elif self.invuln <= 0:
+                    if self.big > 0:
+                        self.big = 0
+                    else:
+                        self.hearts -= 1
+                    self.invuln = 1.6
+                    self.vy = -520
+                    self.play("hurt")
+                    if self.hearts <= 0:
+                        self.state = "over"
+
+        if self.px + self.pw >= self.lv["goal_x"]:
+            self.state = "clear"
+            self.play("win")
+
+    # ---------- رسم مساعد
+    def text(self, s, font, color, cx, cy, shadow=True):
+        img = font.render(ar(s), True, color)
+        r = img.get_rect(center=(cx, cy))
+        if shadow:
+            sh = font.render(ar(s), True, (40, 20, 5))
+            self.screen.blit(sh, r.move(3, 3))
+        self.screen.blit(img, r)
+        return r
+
+    def draw_background(self):
+        idx = self.level_idx
+        skies = [((70, 150, 230), (190, 230, 250)), ((90, 120, 190), (240, 210, 160)),
+                 ((60, 130, 215), (200, 235, 245))]
+        top, bot = skies[idx]
+        for i in range(24):
+            c = tuple(int(top[j] + (bot[j] - top[j]) * i / 23) for j in range(3))
+            pygame.draw.rect(self.screen, c, (0, i * H // 24, W, H // 24 + 1))
+        pygame.draw.circle(self.screen, (255, 236, 150), (1120, 105), 52)
+        pygame.draw.circle(self.screen, (255, 248, 200), (1120, 105), 40)
+        cam = self.cam
+        # مبانٍ بعيدة (بارالاكس)
+        for i in range(14):
+            bx = int(i * 260 - (cam * 0.3) % 260) - 200
+            bh = 190 + (i * 53) % 130
+            pygame.draw.rect(self.screen, (196, 168, 128), (bx, 620 - bh, 210, bh))
+            pygame.draw.polygon(self.screen, (150, 118, 84),
+                                [(bx - 8, 620 - bh), (bx + 105, 620 - bh - 52), (bx + 218, 620 - bh)])
+            for wy in range(620 - bh + 36, 590, 58):
+                pygame.draw.rect(self.screen, (110, 84, 58), (bx + 34, wy, 30, 42),
+                                 border_top_left_radius=14, border_top_right_radius=14)
+                pygame.draw.rect(self.screen, (110, 84, 58), (bx + 130, wy, 30, 42),
+                                 border_top_left_radius=14, border_top_right_radius=14)
+        if idx == 0:      # أزقة الشام: أقواس وفوانيس
+            for i in range(7):
+                ax = int(i * 420 - (cam * 0.55) % 420) - 160
+                pygame.draw.rect(self.screen, (170, 140, 102), (ax, 250, 46, 370))
+                pygame.draw.rect(self.screen, (170, 140, 102), (ax + 250, 250, 46, 370))
+                pygame.draw.arc(self.screen, (170, 140, 102), (ax, 130, 296, 260), 0, math.pi, 40)
+                lx = ax + 148
+                pygame.draw.line(self.screen, (60, 40, 20), (lx, 168), (lx, 216), 4)
+                pygame.draw.polygon(self.screen, (255, 190, 70),
+                                    [(lx - 20, 216), (lx + 20, 216), (lx + 13, 262), (lx - 13, 262)])
+                pygame.draw.circle(self.screen, (255, 230, 150), (lx, 240), 10)
+        elif idx == 1:    # سوق الحميدية: سقف مقبب وبسطات
+            pygame.draw.rect(self.screen, (120, 92, 66), (0, 0, W, 86))
+            for i in range(10):
+                ax = int(i * 300 - (cam * 0.5) % 300) - 120
+                pygame.draw.arc(self.screen, (150, 118, 84), (ax, 10, 280, 190), math.pi, 2 * math.pi, 26)
+                pygame.draw.line(self.screen, (60, 40, 20), (ax + 140, 86), (ax + 140, 128), 4)
+                pygame.draw.polygon(self.screen, (255, 190, 70),
+                                    [(ax + 122, 128), (ax + 158, 128), (ax + 150, 168), (ax + 130, 168)])
+            for i in range(8):
+                sx = int(i * 380 - (cam * 0.7) % 380) - 140
+                pygame.draw.rect(self.screen, (140, 96, 58), (sx, 520, 230, 100))
+                for s in range(6):
+                    col = (196, 60, 52) if s % 2 == 0 else (245, 235, 210)
+                    pygame.draw.polygon(self.screen, col,
+                                        [(sx + s * 40, 520), (sx + s * 40 + 40, 520),
+                                         (sx + s * 40 + 30, 472), (sx + s * 40 + 10, 472)])
+                for j, col in enumerate([(240, 170, 40), (210, 70, 60), (90, 170, 80)]):
+                    pygame.draw.circle(self.screen, col, (sx + 45 + j * 70, 545), 20)
+        else:             # قلعة حلب على تل
+            hx = int(760 - cam * 0.25) % 1700 - 300
+            pygame.draw.polygon(self.screen, (168, 150, 104),
+                                [(hx - 320, 620), (hx + 120, 300), (hx + 560, 620)])
+            pygame.draw.rect(self.screen, (186, 160, 116), (hx - 40, 190, 320, 150))
+            for tx in (hx - 70, hx + 250):
+                pygame.draw.rect(self.screen, (176, 148, 106), (tx, 140, 64, 200))
+                for b in range(4):
+                    pygame.draw.rect(self.screen, (176, 148, 106), (tx + b * 17, 122, 11, 20))
+            for b in range(10):
+                pygame.draw.rect(self.screen, (186, 160, 116), (hx - 36 + b * 33, 172, 18, 20))
+            pygame.draw.rect(self.screen, (90, 66, 42), (hx + 96, 262, 48, 78),
+                             border_top_left_radius=22, border_top_right_radius=22)
+            pygame.draw.line(self.screen, (70, 50, 30), (hx + 120, 122), (hx + 120, 66), 5)
+            pygame.draw.polygon(self.screen, (210, 50, 45),
+                                [(hx + 120, 66), (hx + 176, 80), (hx + 120, 96)])
+
+    def draw_platforms(self):
+        cam = self.cam
+        for p in self.lv["plats"]:
+            r = p.move(-cam, 0)
+            if r.right < 0 or r.left > W:
+                continue
+            pygame.draw.rect(self.screen, (176, 150, 112), r)
+            pygame.draw.rect(self.screen, (205, 182, 140), (r.x, r.y, r.w, 12))
+            pygame.draw.rect(self.screen, (120, 96, 66), r, 3)
+            for bx in range(r.x + 26, r.right - 10, 64):
+                pygame.draw.line(self.screen, (146, 120, 88), (bx, r.y + 14), (bx, r.bottom - 4), 3)
+
+    def draw_goal(self):
+        gx = self.lv["goal_x"] - self.cam
+        gy = self.lv["ground_y"]
+        if -200 < gx < W + 200:
+            pygame.draw.line(self.screen, (90, 66, 42), (gx + 60, gy), (gx + 60, gy - 210), 7)
+            wave = math.sin(pygame.time.get_ticks() / 220) * 8
+            pygame.draw.polygon(self.screen, (38, 160, 90),
+                                [(gx + 60, gy - 210), (gx + 150, gy - 188 + wave), (gx + 60, gy - 164)])
+            pygame.draw.ellipse(self.screen, (150, 150, 160), (gx - 70, gy - 34, 220, 44))
+            pygame.draw.ellipse(self.screen, (80, 190, 235), (gx - 58, gy - 30, 196, 34))
+            pygame.draw.rect(self.screen, (130, 130, 142), (gx + 28, gy - 92, 26, 66))
+            for a in (-0.9, -0.45, 0, 0.45, 0.9):
+                pts = []
+                for t in range(13):
+                    tt = t / 12
+                    pts.append((gx + 41 + math.sin(a) * 95 * tt,
+                                gy - 92 - 78 * tt + 105 * tt * tt))
+                pygame.draw.lines(self.screen, (120, 210, 245), False, pts, 4)
+
+    def draw_items(self):
+        cam = self.cam
+        tick = pygame.time.get_ticks() / 300
+        for c in self.lv["coins"]:
+            if c[2]:
+                continue
+            x, y = c[0] - cam, c[1] + math.sin(tick + c[0]) * 4
+            if -40 < x < W + 40:
+                wdt = max(5, int(15 * abs(math.cos(tick + c[0] / 90))))
+                pygame.draw.ellipse(self.screen, (245, 190, 40), (x - wdt, y - 16, wdt * 2, 32))
+                pygame.draw.ellipse(self.screen, (255, 220, 90), (x - wdt, y - 16, wdt * 2, 32), 3)
+        for pw in self.lv["powers"]:
+            if pw["taken"]:
+                continue
+            x, y = pw["x"] - cam, pw["y"] + math.sin(tick * 1.4) * 7
+            if not (-80 < x < W + 80):
+                continue
+            pygame.draw.circle(self.screen, (255, 240, 170), (int(x), int(y)), 36, 3)
+            if pw["kind"] == "falafel":
+                pygame.draw.ellipse(self.screen, (238, 205, 150), (x - 34, y - 16, 68, 34))
+                for dx in (-18, 0, 18):
+                    pygame.draw.circle(self.screen, (120, 140, 60), (int(x + dx), int(y - 6)), 11)
+                pygame.draw.ellipse(self.screen, (90, 170, 80), (x - 30, y - 20, 60, 16))
+            else:
+                pygame.draw.polygon(self.screen, (250, 250, 250),
+                                    [(x - 20, y - 22), (x + 20, y - 22), (x + 13, y + 24), (x - 13, y + 24)])
+                pygame.draw.polygon(self.screen, (196, 120, 40),
+                                    [(x - 17, y - 10), (x + 17, y - 10), (x + 13, y + 22), (x - 13, y + 22)])
+                pygame.draw.arc(self.screen, (250, 250, 250), (x + 12, y - 14, 26, 30), -1.2, 1.2, 5)
+
+    def draw_enemy(self, e):
+        x = e["x"] - self.cam
+        y = e["y"] + (math.sin(e["phase"]) * 26 if e["kind"] == "bee" else 0)
+        if not (-90 < x < W + 90):
+            return
+        d = e["dir"]
+        if e["kind"] == "rat":
+            pygame.draw.ellipse(self.screen, (120, 116, 124), (x, y + 12, 58, 32))
+            pygame.draw.circle(self.screen, (140, 136, 144), (int(x + 29 + d * 24), int(y + 22)), 15)
+            pygame.draw.circle(self.screen, (235, 180, 190), (int(x + 22 + d * 22), int(y + 8)), 8)
+            pygame.draw.circle(self.screen, (20, 20, 20), (int(x + 34 + d * 26), int(y + 19)), 3)
+            pygame.draw.arc(self.screen, (220, 160, 170), (x - 34 if d > 0 else x + 50, y + 6, 44, 34),
+                            0.4, 2.6, 4)
+            for lx in (12, 40):
+                pygame.draw.line(self.screen, (90, 86, 94), (x + lx, y + 42), (x + lx - 6, y + 50), 5)
+        elif e["kind"] == "scorpion":
+            pygame.draw.ellipse(self.screen, (150, 96, 44), (x + 6, y + 20, 48, 24))
+            pygame.draw.circle(self.screen, (170, 112, 54), (int(x + 30 + d * 26), int(y + 30)), 12)
+            for s in (-1, 1):
+                pygame.draw.circle(self.screen, (170, 112, 54),
+                                   (int(x + 34 + d * 38), int(y + 30 + s * 13)), 9)
+            pts = [(x + 30 - d * 22, y + 26), (x + 30 - d * 46, y + 6),
+                   (x + 30 - d * 40, y - 18), (x + 30 - d * 22, y - 24)]
+            pygame.draw.lines(self.screen, (150, 96, 44), False, pts, 8)
+            pygame.draw.polygon(self.screen, (90, 52, 24),
+                                [(x + 30 - d * 22, y - 30), (x + 30 - d * 12, y - 18),
+                                 (x + 30 - d * 30, y - 14)])
+            for lx in (14, 30, 44):
+                pygame.draw.line(self.screen, (120, 74, 34), (x + lx, y + 42), (x + lx - 7, y + 52), 5)
+        else:  # bee
+            flap = math.sin(e["phase"] * 4) * 10
+            pygame.draw.ellipse(self.screen, (240, 250, 255), (x + 8, y - 16 - flap, 34, 20))
+            pygame.draw.ellipse(self.screen, (250, 205, 45), (x + 4, y, 52, 36))
+            for sx in (18, 32):
+                pygame.draw.rect(self.screen, (45, 38, 30), (x + sx, y + 2, 9, 32))
+            pygame.draw.circle(self.screen, (30, 30, 30), (int(x + 30 + d * 18), int(y + 14)), 4)
+            pygame.draw.polygon(self.screen, (45, 38, 30),
+                                [(x + 30 - d * 26, y + 14), (x + 30 - d * 42, y + 19),
+                                 (x + 30 - d * 26, y + 24)])
+
+    def draw_hero(self):
+        if self.invuln > 0 and int(pygame.time.get_ticks() / 110) % 2 == 0:
+            return  # وميض الحماية
+        s = 1.32 if self.big > 0 else 1.0
+        cx = self.px - self.cam + self.pw / 2
+        feet = self.py + self.ph
+        f = self.facing
+        moving = abs(self.vx) > 10 and self.on_ground
+        swing = math.sin(self.walk_phase) * (16 if moving else 0)
+        # أرجل وحذاء
+        for side, sw in ((-1, swing), (1, -swing)):
+            hip = (cx + side * 10 * s, feet - 34 * s)
+            foot = (cx + side * 12 * s + (sw if self.on_ground else side * 8), feet - 4)
+            pygame.draw.line(self.screen, (240, 236, 225), hip, foot, int(13 * s))
+            pygame.draw.ellipse(self.screen, (120, 74, 40),
+                                (foot[0] - 11 * s + f * 4, feet - 10 * s, 26 * s, 11 * s))
+        # جسم وصديرية مطرزة
+        body = pygame.Rect(cx - 21 * s, feet - 76 * s, 42 * s, 46 * s)
+        pygame.draw.rect(self.screen, (250, 246, 235), body, border_radius=int(12 * s))
+        pygame.draw.polygon(self.screen, (128, 30, 44),
+                            [(cx - 21 * s, feet - 76 * s), (cx - 4 * s, feet - 76 * s),
+                             (cx - 8 * s, feet - 30 * s), (cx - 21 * s, feet - 30 * s)])
+        pygame.draw.polygon(self.screen, (128, 30, 44),
+                            [(cx + 21 * s, feet - 76 * s), (cx + 4 * s, feet - 76 * s),
+                             (cx + 8 * s, feet - 30 * s), (cx + 21 * s, feet - 30 * s)])
+        for gy in range(3):
+            pygame.draw.circle(self.screen, (245, 195, 70),
+                               (int(cx - 14 * s), int(feet - (66 - gy * 14) * s)), max(2, int(3 * s)))
+            pygame.draw.circle(self.screen, (245, 195, 70),
+                               (int(cx + 14 * s), int(feet - (66 - gy * 14) * s)), max(2, int(3 * s)))
+        pygame.draw.rect(self.screen, (190, 40, 45), (cx - 22 * s, feet - 36 * s, 44 * s, 9 * s))
+        # ذراعان
+        for side, sw in ((-1, -swing), (1, swing)):
+            sh = (cx + side * 20 * s, feet - 70 * s)
+            hand = (cx + side * 30 * s + (sw * 0.7 if self.on_ground else side * 4),
+                    feet - (46 if self.on_ground else 84) * s)
+            pygame.draw.line(self.screen, (250, 246, 235), sh, hand, int(11 * s))
+            pygame.draw.circle(self.screen, (244, 194, 152), (int(hand[0]), int(hand[1])), int(7 * s))
+        # رأس ووجه
+        hy = feet - 96 * s
+        pygame.draw.circle(self.screen, (244, 194, 152), (int(cx), int(hy)), int(21 * s))
+        pygame.draw.circle(self.screen, (52, 36, 28), (int(cx - 18 * s), int(hy - 4 * s)), int(7 * s))
+        pygame.draw.circle(self.screen, (52, 36, 28), (int(cx + 18 * s), int(hy - 4 * s)), int(7 * s))
+        pygame.draw.circle(self.screen, (30, 24, 20), (int(cx + f * 8 * s), int(hy - 2 * s)), max(2, int(3.4 * s)))
+        pygame.draw.arc(self.screen, (150, 84, 60),
+                        (cx - 9 * s + f * 5 * s, hy + 2 * s, 18 * s, 13 * s), 3.4, 6.0, 3)
+        pygame.draw.circle(self.screen, (248, 170, 150), (int(cx - 13 * s), int(hy + 7 * s)), int(5 * s))
+        # طربوش أحمر مع شرّابة
+        pygame.draw.polygon(self.screen, (205, 32, 42),
+                            [(cx - 19 * s, hy - 14 * s), (cx - 14 * s, hy - 44 * s),
+                             (cx + 14 * s, hy - 44 * s), (cx + 19 * s, hy - 14 * s)])
+        pygame.draw.ellipse(self.screen, (225, 52, 60),
+                            (cx - 14 * s, hy - 50 * s, 28 * s, 12 * s))
+        tx = cx - f * 12 * s
+        pygame.draw.line(self.screen, (40, 34, 60), (cx, hy - 46 * s), (tx, hy - 26 * s), 4)
+        pygame.draw.circle(self.screen, (40, 34, 60), (int(tx), int(hy - 22 * s)), int(6 * s))
+
+    def draw_hud(self):
+        pygame.draw.rect(self.screen, (30, 24, 44), (0, 0, W, 58))
+        pygame.draw.line(self.screen, (245, 195, 70), (0, 58), (W, 58), 4)
+        for i in range(self.hearts):
+            hx, hy = 44 + i * 42, 29
+            pygame.draw.circle(self.screen, (232, 52, 72), (hx - 9, hy - 5), 11)
+            pygame.draw.circle(self.screen, (232, 52, 72), (hx + 9, hy - 5), 11)
+            pygame.draw.polygon(self.screen, (232, 52, 72),
+                                [(hx - 19, hy - 1), (hx + 19, hy - 1), (hx, hy + 20)])
+        pygame.draw.ellipse(self.screen, (245, 190, 40), (300, 13, 24, 32))
+        pygame.draw.ellipse(self.screen, (255, 220, 90), (300, 13, 24, 32), 3)
+        self.text(str(self.coins_total), self.font_hud, (255, 225, 120), 368, 30, shadow=False)
+        self.text(self.lv["name"], self.font_hud, (255, 255, 255), W // 2, 30, shadow=False)
+        mm, ss = divmod(int(self.time), 60)
+        self.text(f"{mm:02d}:{ss:02d}", self.font_hud, (255, 255, 255), W - 90, 30, shadow=False)
+        if self.big > 0:
+            self.text("حماية الفلافل", self.font_small, (160, 240, 150), W - 250, 30, shadow=False)
+
+    def overlay(self, title, lines, color=(255, 215, 80)):
+        veil = pygame.Surface((W, H), pygame.SRCALPHA)
+        veil.fill((18, 14, 38, 168))
+        self.screen.blit(veil, (0, 0))
+        self.text(title, self.font_big, color, W // 2, 240)
+        y = 350
+        for line in lines:
+            self.text(line, self.font_mid, (255, 255, 255), W // 2, y)
+            y += 62
+
+    def draw(self):
+        self.draw_background()
+        self.draw_platforms()
+        self.draw_goal()
+        self.draw_items()
+        for e in self.lv["enemies"]:
+            if e["alive"]:
+                self.draw_enemy(e)
+        self.draw_hero()
+        self.draw_hud()
+        if self.state == "menu":
+            veil = pygame.Surface((W, H), pygame.SRCALPHA)
+            veil.fill((18, 14, 38, 120))
+            self.screen.blit(veil, (0, 0))
+            self.text("مغامرة الشامي", self.font_big, (255, 215, 80), W // 2, 168)
+            self.text("لعبة منصات عربية سورية", self.font_mid, (255, 255, 255), W // 2, 248)
+            self.text("اقفز فوق أزقة الشام، واجمع الليرات في سوق الحميدية، ووصل لقلعة حلب",
+                      self.font_small, (230, 240, 255), W // 2, 312)
+            btn = pygame.Rect(W // 2 - 170, 368, 340, 76)
+            pygame.draw.rect(self.screen, (245, 179, 1), btn, border_radius=38)
+            pygame.draw.rect(self.screen, (120, 74, 0), btn, 4, border_radius=38)
+            self.text("ابدأ اللعب", self.font_mid, (58, 28, 0), W // 2, 407, shadow=False)
+            self.text("اضغط Enter للبدء", self.font_small, (255, 255, 255), W // 2, 486)
+            self.text("الأسهم أو A/D للمشي   •   مسافة أو W للقفز   •   Shift للركض",
+                      self.font_small, (220, 230, 245), W // 2, 548)
+            self.text("P إيقاف مؤقت   •   R إعادة المرحلة   •   M الصوت   •   Esc خروج",
+                      self.font_small, (220, 230, 245), W // 2, 592)
+        elif self.state == "pause":
+            self.overlay("إيقاف مؤقت", ["اضغط P للمتابعة", "R لإعادة المرحلة"])
+        elif self.state == "clear":
+            nxt = "اضغط Enter للمرحلة التالية" if self.level_idx < 2 else "اضغط Enter للنتيجة"
+            self.overlay("أحسنت! خلصت المرحلة",
+                         [self.lv["name"], f"الليرات: {self.coins_total}", nxt],
+                         color=(140, 245, 160))
+        elif self.state == "over":
+            self.overlay("انتهت اللعبة",
+                         [f"جمعت {self.coins_total} ليرة", "اضغط Enter للعب من جديد"],
+                         color=(255, 120, 120))
+        elif self.state == "win":
+            mm, ss = divmod(int(self.time), 60)
+            self.overlay("فزت! بطل الشام",
+                         [f"الليرات: {self.coins_total}", f"الوقت: {mm:02d}:{ss:02d}",
+                          "اضغط Enter للعب من جديد"], color=(140, 245, 160))
+        pygame.display.flip()
+
+
+def main():
+    pygame.init()
+    screen = pygame.display.set_mode((W, H))
+    pygame.display.set_caption("مغامرة الشامي")
+    clock = pygame.time.Clock()
+    game = Game(screen)
+    running = True
+    while running:
+        dt = min(clock.tick(FPS) / 1000.0, 0.05)
+        for ev in pygame.event.get():
+            if ev.type == pygame.QUIT:
+                running = False
+            elif not game.handle_event(ev):
+                running = False
+        pressed = pygame.key.get_pressed()
+        keys = {k for k in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_a, pygame.K_d,
+                            pygame.K_SPACE, pygame.K_w, pygame.K_UP,
+                            pygame.K_LSHIFT, pygame.K_RSHIFT) if pressed[k]}
+        game.update(dt, keys)
+        game.draw()
+    pygame.quit()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
