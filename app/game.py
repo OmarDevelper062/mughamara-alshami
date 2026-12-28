@@ -2,7 +2,7 @@
 """مغامرة الشامي — لعبة منصات عربية سورية أصلية بـ Pygame.
 ملف واحد مكتمل ذاتيًا: لا ملفات خارجية عدا مكتبة pygame.
 التحكم: أسهم/A,D مشي، مسافة/W قفز، Shift ركض، P إيقاف، R إعادة، M صوت،
-F11 ملء الشاشة، N ملاحظات التحديث، Esc خروج من ملء الشاشة أولًا ثم من اللعبة.
+F11 ملء الشاشة، N ملاحظات التحديث، Esc إيقاف مؤقت/رجوع (ولا يخرج من اللعبة).
 النافذة قابلة للتكبير.
 """
 import json
@@ -21,13 +21,26 @@ import pygame
 W, H = 1280, 720
 FPS = 60
 GRAV = 2200.0
-VERSION = "1.1"
+VERSION = "1.1.1"
 UPDATE_INFO_URL = ("https://raw.githubusercontent.com/OmarDevelper062/"
                    "mughamara-alshami/main/version.json")
 
 
 # ملاحظات التحديث: أضف إصدارًا جديدًا في أول القائمة عند كل تحديث.
 PATCH_NOTES = [
+    {
+        "version": "1.1.1",
+        "title": "إصلاح زر Esc",
+        "title_en": "Esc key fix",
+        "items": [
+            "إصلاح زر Esc فلا يخرج من اللعبة، بل يوقف مؤقتًا أثناء اللعب ويرجع في القوائم",
+            "الخروج من اللعبة صار بزر خروج واضح في القائمة الرئيسية أو إغلاق النافذة",
+        ],
+        "items_en": [
+            "Fixed the Esc key so it no longer quits the game; it pauses during play and goes back in menus",
+            "Quitting is now done with a clear Exit button in the main menu or by closing the window",
+        ],
+    },
     {
         "version": "1.1",
         "title": "دعم اللغة الإنجليزية",
@@ -85,9 +98,10 @@ TEXTS = {
         "tagline": "اقفز فوق أزقة الشام، واجمع الليرات في سوق الحميدية، ووصل لقلعة حلب",
         "start": "ابدأ اللعب",
         "patch_button": "ملاحظات التحديث",
+        "quit_button": "خروج",
         "menu_keys": "Enter للبدء   •   N لملاحظات التحديث   •   L لتبديل اللغة",
         "controls_move": "الأسهم أو A/D للمشي   •   مسافة أو W للقفز   •   Shift للركض",
-        "controls_other": "P إيقاف مؤقت   •   R إعادة المرحلة   •   M الصوت   •   Esc خروج",
+        "controls_other": "Esc أو P إيقاف مؤقت   •   R إعادة المرحلة   •   M الصوت",
         "controls_screen": "F11 ملء الشاشة   •   كبّر النافذة بسحب أطرافها",
         "update_available": "في تحديث جديد {version}! اضغط U للتحديث",
         "update_downloading": "عم ينزّل التحديث {percent}%",
@@ -99,7 +113,7 @@ TEXTS = {
         "back": "رجوع",
         "falafel_shield": "حماية الفلافل",
         "pause_title": "إيقاف مؤقت",
-        "pause_resume": "اضغط P للمتابعة",
+        "pause_resume": "اضغط Esc أو P للمتابعة",
         "pause_restart": "R لإعادة المرحلة",
         "clear_title": "أحسنت! خلصت المرحلة",
         "clear_next": "اضغط Enter للمرحلة التالية",
@@ -117,9 +131,10 @@ TEXTS = {
         "tagline": "Jump through Damascus, collect liras in the souq, reach Aleppo Citadel",
         "start": "Start Game",
         "patch_button": "Patch Notes",
+        "quit_button": "Exit",
         "menu_keys": "Enter to start   •   N for patch notes   •   L to switch language",
         "controls_move": "Arrows or A/D to move   •   Space or W to jump   •   Shift to run",
-        "controls_other": "P pause   •   R restart level   •   M sound   •   Esc quit",
+        "controls_other": "Esc or P pause   •   R restart level   •   M sound",
         "controls_screen": "F11 fullscreen   •   Drag the window edges to resize",
         "update_available": "A new update {version} is available! Press U to update",
         "update_downloading": "Downloading update {percent}%",
@@ -131,7 +146,7 @@ TEXTS = {
         "back": "Back",
         "falafel_shield": "Falafel shield",
         "pause_title": "Paused",
-        "pause_resume": "Press P to resume",
+        "pause_resume": "Press Esc or P to resume",
         "pause_restart": "R to restart the level",
         "clear_title": "Well done! Level complete",
         "clear_next": "Press Enter for the next level",
@@ -351,6 +366,7 @@ class Game:
         self.start_button = pygame.Rect(W // 2 - 170, 336, 340, 72)
         self.patch_button = pygame.Rect(W // 2 - 170, 424, 340, 58)
         self.patch_back_button = pygame.Rect(W // 2 - 130, 632, 260, 54)
+        self.quit_button = pygame.Rect(22, 72, 140, 46)
         self.lang_ar_button = pygame.Rect(W - 312, 72, 140, 46)
         self.lang_en_button = pygame.Rect(W - 162, 72, 140, 46)
         self.level_idx = 0
@@ -487,7 +503,10 @@ class Game:
             return True
         if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
             self.mouse_pos = ev.pos
-            if self.state == "menu" and self.lang_ar_button.collidepoint(ev.pos):
+            if self.state == "menu" and self.quit_button.collidepoint(ev.pos):
+                self.quit_requested = True
+                return False
+            elif self.state == "menu" and self.lang_ar_button.collidepoint(ev.pos):
                 self.set_language("ar")
             elif self.state == "menu" and self.lang_en_button.collidepoint(ev.pos):
                 self.set_language("en")
@@ -521,7 +540,13 @@ class Game:
             self._clamp_patch_scroll()
             return True
         if ev.key == pygame.K_ESCAPE:
-            return False
+            # Esc لا يخرج من اللعبة أبدًا: إيقاف أثناء اللعب، استئناف من الإيقاف،
+            # ولا شيء في القائمة (ملء الشاشة يُعالج في main قبل الوصول هنا)
+            if self.state == "play":
+                self.state = "pause"
+            elif self.state == "pause":
+                self.state = "play"
+            return True
         if ev.key == pygame.K_m:
             self.muted = not self.muted
             if self.music:
@@ -1100,6 +1125,15 @@ class Game:
             veil = pygame.Surface((W, H), pygame.SRCALPHA)
             veil.fill((18, 14, 38, 120))
             self.screen.blit(veil, (0, 0))
+            hover = self.quit_button.collidepoint(self.mouse_pos)
+            pygame.draw.rect(self.screen,
+                             (150, 52, 62) if hover else (110, 38, 48),
+                             self.quit_button, border_radius=23)
+            pygame.draw.rect(self.screen, (245, 195, 70), self.quit_button, 3,
+                             border_radius=23)
+            self.text(self.t("quit_button"), self.font_small, (255, 235, 220),
+                      self.quit_button.centerx, self.quit_button.centery,
+                      shadow=False)
             for rect, label, code in ((self.lang_ar_button, "عربي", "ar"),
                                       (self.lang_en_button, "English", "en")):
                 selected = self.lang == code
