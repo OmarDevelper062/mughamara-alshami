@@ -262,6 +262,36 @@
     .download-note h2{font-size:clamp(1.5rem,3vw,2.2rem)}
     .download-note p{color:var(--muted);margin:6px 0 0;max-width:680px}
 
+    .patch-list{display:grid;gap:18px;margin-top:8px}
+    .patch-card{padding:clamp(22px,4vw,36px)}
+    .patch-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+    .patch-version{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .patch-version .version-num{
+      font-family:"Noto Kufi Arabic",sans-serif;font-weight:900;font-size:1.5rem;line-height:1;
+      background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#4d2d00;
+      border:1px solid #d98d16;border-radius:16px;padding:12px 18px;direction:ltr;unicode-bidi:isolate;
+      box-shadow:0 12px 24px rgba(217,141,22,.24);
+    }
+    .patch-version h2{font-size:clamp(1.45rem,3vw,2rem)}
+    .patch-version .patch-sub{color:var(--muted);font-weight:700;margin:2px 0 0}
+    .patch-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .patch-meta span{border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:800;color:var(--muted);background:var(--surface-2)}
+    .patch-meta .current{background:var(--teal);border-color:var(--teal);color:#fff}
+    .patch-groups{display:grid;grid-template-columns:1.35fr .85fr;gap:28px;margin-top:22px}
+    .patch-group h3{font-size:1.15rem;display:flex;align-items:center;gap:9px}
+    .patch-group h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold);flex:none}
+    .patch-group.fixes h3::before{background:var(--red)}
+    .patch-items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+    .patch-items li{display:flex;gap:11px;align-items:flex-start;color:var(--muted);font-weight:600}
+    .patch-items li strong{color:var(--ink)}
+    .patch-items .mark{
+      flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;margin-top:4px;
+      background:color-mix(in srgb,var(--gold) 26%,var(--surface));color:var(--red);
+      font-weight:900;font-size:.85rem;line-height:1;
+    }
+    .patch-group.fixes .mark{background:color-mix(in srgb,var(--red) 14%,var(--surface));color:var(--red)}
+    .patch-items kbd{margin-inline:2px}
+
     footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 36px;color:var(--muted);font-weight:700}
     .footer-inner{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
     footer strong{color:var(--ink);font-family:"Noto Kufi Arabic",sans-serif}
@@ -279,6 +309,7 @@
       .level-meta{grid-template-columns:1fr}
       .stats{grid-template-columns:repeat(2,1fr)}
       .updates-cta{align-items:flex-start;flex-direction:column}
+      .patch-groups{grid-template-columns:1fr;gap:22px}
     }
     @media (max-width:640px){
       .wrap{width:calc(100% - 24px)}
@@ -534,12 +565,12 @@
       </section>
     </article>
 
-    <!-- صفحة التحديثات -->
+    <!-- صفحة التحديثات: Patch Notes -->
     <article class="page wrap" data-page="updates" aria-labelledby="updates-title" hidden>
       <div class="panel updates-hero">
-        <span class="eyebrow">التحديثات</span>
-        <h1 id="updates-title" tabindex="-1">كل أسبوع أو شهر<br><span class="gold">بينزل تحديث جديد</span></h1>
-        <p class="lead">اللعبة ما بتوقف عند الإطلاق: تحديثات صغيرة كل أسبوع، وتحديث أكبر كل شهر — مراحل وتحديات وتحسينات جديدة بتخلي المغامرة تكبر مع الوقت.</p>
+        <span class="eyebrow">Patch Notes · سجل التحديثات</span>
+        <h1 id="updates-title" tabindex="-1">شو صار بكل تحديث؟<br><span class="gold">كل إصدار وإضافاته</span></h1>
+        <p class="lead">هون بتلاقي كل إصدار من «مغامرة الشامي» وشو نزل فيه بالضبط: الإضافات الجديدة والإصلاحات، إصدار ورا إصدار. وكل أسبوع أو شهر بينزل تحديث جديد — تحديثات صغيرة كل أسبوع، وتحديث أكبر كل شهر.</p>
         <div class="update-rhythm" aria-label="إيقاع التحديثات">
           <div>
             <strong>كل أسبوع</strong>
@@ -553,45 +584,57 @@
         </div>
       </div>
 
-      <section aria-labelledby="update-types-title">
+      <section aria-labelledby="patch-list-title">
         <div class="section-head">
-          <h2 id="update-types-title">شو بينزل بالتحديثات؟</h2>
-          <p>إيقاع ثابت: خطوات صغيرة كل أسبوع، وقفزة أكبر كل شهر.</p>
+          <h2 id="patch-list-title">الإصدارات</h2>
+          <p>من الأحدث للأقدم. كل بطاقة فيها رقم الإصدار وتاريخه وشو تغيّر فيه.</p>
         </div>
-        <div class="update-cards">
-          <article class="panel update-card">
-            <div class="update-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+
+        <div class="patch-list">
+          <article class="panel patch-card" aria-labelledby="patch-1-0-title">
+            <div class="patch-head">
+              <div class="patch-version">
+                <span class="version-num">v1.0</span>
+                <div>
+                  <h2 id="patch-1-0-title">الإصدار 1.0 — إطلاق اللعبة</h2>
+                  <p class="patch-sub">أول نسخة رسمية من مغامرة الشامي على الكمبيوتر.</p>
+                </div>
+              </div>
+              <div class="patch-meta">
+                <span class="current">الإصدار الحالي</span>
+                <span><time datetime="2026-12-28">28 ديسمبر 2026</time></span>
+              </div>
             </div>
-            <p class="cadence">أسبوعيًا</p>
-            <h3>تحديث أسبوعي</h3>
-            <p>كل أسبوع تحديث صغير: تحسينات على اللعب، إصلاحات، وتحدي جديد تجرّبه وتشارك نتيجتك.</p>
-          </article>
-          <article class="panel update-card">
-            <div class="update-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 15h3M13 15h3"/></svg>
+
+            <div class="patch-groups">
+              <div class="patch-group">
+                <h3>الإضافات</h3>
+                <ul class="patch-items">
+                  <li><span class="mark" aria-hidden="true">+</span><span><strong>إطلاق اللعبة بثلاث مراحل:</strong> أزقة الشام، سوق الحميدية، وقلعة حلب — كل مرحلة بهدفها وخطرها ومكافأتها.</span></li>
+                  <li><span class="mark" aria-hidden="true">+</span><span><strong>ليرات وفلافل وكاسة شاي:</strong> اجمع الليرات الذهبية، سندويشة الفلافل بتكبّر البطل، وكاسة الشاي بترجعلك قلب.</span></li>
+                  <li><span class="mark" aria-hidden="true">+</span><span><strong>أعداء بكل مرحلة:</strong> جرذان السوق والعقارب والنحل — ادعس عليهم من فوق حتى تهزمهم.</span></li>
+                  <li><span class="mark" aria-hidden="true">+</span><span><strong>مثبّت ويندوز:</strong> صفحات تثبيت متل البرامج المشهورة، مع اختيار مكان التثبيت واختصار على سطح المكتب.</span></li>
+                  <li><span class="mark" aria-hidden="true">+</span><span><strong>ملء الشاشة:</strong> اضغط <kbd>F11</kbd> حتى تكبر اللعبة على الشاشة كلها، واضغطه مرة تانية حتى ترجع نافذة.</span></li>
+                  <li><span class="mark" aria-hidden="true">+</span><span><strong>تحديث تلقائي داخل اللعبة:</strong> اللعبة بتفحص لحالها إذا في نسخة جديدة وبتحدّث حالها، بدون ما تنزّل شي يدويًا كل مرة.</span></li>
+                </ul>
+              </div>
+              <div class="patch-group fixes">
+                <h3>الإصلاحات</h3>
+                <ul class="patch-items">
+                  <li><span class="mark" aria-hidden="true">✓</span><span><strong>إصلاح اهتزاز اللاعب:</strong> حركة المشي والقفز صارت ثابتة وسلسة بدون اهتزاز.</span></li>
+                </ul>
+              </div>
             </div>
-            <p class="cadence">شهريًا</p>
-            <h3>تحديث شهري</h3>
-            <p>وكل شهر تحديث أكبر: محتوى جديد للعبة مثل مرحلة أو أعداء أو مكافآت، حتى ما تخلص المغامرة بسرعة.</p>
-          </article>
-          <article class="panel update-card">
-            <div class="update-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>
-            </div>
-            <p class="cadence">دايمًا في جديد</p>
-            <h3>المغامرة بتكبر</h3>
-            <p>أماكن جديدة، قفزات أصعب، وليرات أكثر مخباية بأماكن ما بتخطر على البال.</p>
           </article>
         </div>
 
         <div class="panel updates-cta">
           <div>
             <h2>جاهز ترجع للمغامرة؟</h2>
-            <p>راجع مراحل اللعبة أو ذكّر حالك بالمفاتيح قبل ما ينزل التحديث الجاي.</p>
+            <p>حمّل الإصدار الحالي أو ذكّر حالك بالمفاتيح قبل ما ينزل التحديث الجاي.</p>
           </div>
           <div class="actions" style="margin-top:0">
-            <a class="btn btn-primary" href="#game">شوف اللعبة</a>
+            <a class="btn btn-primary" href="#download">حمّل اللعبة</a>
             <a class="btn" href="#how-to-play">طريقة اللعب</a>
           </div>
         </div>
@@ -682,7 +725,7 @@
       var routes={
         "game":{title:"اللعبة | مغامرة الشامي",heading:"game-title"},
         "how-to-play":{title:"طريقة اللعب | مغامرة الشامي",heading:"how-title"},
-        "updates":{title:"التحديثات | مغامرة الشامي",heading:"updates-title"},
+        "updates":{title:"Patch Notes — التحديثات | مغامرة الشامي",heading:"updates-title"},
         "download":{title:"التحميل | مغامرة الشامي",heading:"download-title"}
       };
       var pages=document.querySelectorAll("[data-page]");
