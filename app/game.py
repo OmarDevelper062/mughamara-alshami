@@ -21,7 +21,7 @@ import pygame
 W, H = 1280, 720
 FPS = 60
 GRAV = 2200.0
-VERSION = "1.0"
+VERSION = "1.1"
 UPDATE_INFO_URL = ("https://raw.githubusercontent.com/OmarDevelper062/"
                    "mughamara-alshami/main/version.json")
 
@@ -29,8 +29,24 @@ UPDATE_INFO_URL = ("https://raw.githubusercontent.com/OmarDevelper062/"
 # ملاحظات التحديث: أضف إصدارًا جديدًا في أول القائمة عند كل تحديث.
 PATCH_NOTES = [
     {
+        "version": "1.1",
+        "title": "دعم اللغة الإنجليزية",
+        "title_en": "English language support",
+        "items": [
+            "دعم اللغة الإنجليزية مع حرية الاختيار بين العربية والإنجليزية من شاشة البداية",
+            "حفظ اختيار اللغة تلقائيًا ليبقى كما هو عند إغلاق اللعبة وفتحها من جديد",
+            "ترجمة كاملة لكل نصوص الواجهة وملاحظات التحديث",
+        ],
+        "items_en": [
+            "English language support, with free choice between Arabic and English from the start screen",
+            "Your language choice is saved automatically and kept when you close and reopen the game",
+            "Full translation of all interface text and patch notes",
+        ],
+    },
+    {
         "version": "1.0",
         "title": "الإصدار الأول — إطلاق اللعبة",
+        "title_en": "First release — game launch",
         "items": [
             "إطلاق لعبة مغامرة الشامي بثلاث مراحل: أزقة الشام، سوق الحميدية، وقلعة حلب",
             "جمع الليرات الذهبية، وسندويشة الفلافل للحماية، وكاسة الشاي لقلب إضافي",
@@ -41,6 +57,16 @@ PATCH_NOTES = [
             "تحديث تلقائي داخل اللعبة بزر U عند نزول إصدار جديد",
             "صفحة ملاحظات التحديث لعرض إضافات وإصلاحات كل إصدار",
         ],
+        "items_en": [
+            "Launch of Mughamara AlShami with three levels: Damascus Alleys, Souq al-Hamidiyah, and Aleppo Citadel",
+            "Collect gold liras, a falafel sandwich for protection, and a cup of tea for an extra heart",
+            "New enemies: market rats, scorpions, and flying bees",
+            "Windows installer with setup pages, install-location choice, and a desktop shortcut",
+            "Fullscreen with F11 and a resizable window you can drag by its edges",
+            "Fixed player jitter and improved movement, jumping, and camera smoothness",
+            "Automatic in-game updates with the U key when a new version is released",
+            "Patch notes page showing the additions and fixes in every version",
+        ],
     },
 ]
 
@@ -49,6 +75,105 @@ def _version_tuple(v):
         return tuple(int(x) for x in str(v).strip().lstrip("v").split("."))
     except ValueError:
         return (0,)
+
+
+# ---------------------------------------------------------------- اللغات
+TEXTS = {
+    "ar": {
+        "title": "مغامرة الشامي",
+        "subtitle": "لعبة منصات عربية سورية",
+        "tagline": "اقفز فوق أزقة الشام، واجمع الليرات في سوق الحميدية، ووصل لقلعة حلب",
+        "start": "ابدأ اللعب",
+        "patch_button": "ملاحظات التحديث",
+        "menu_keys": "Enter للبدء   •   N لملاحظات التحديث   •   L لتبديل اللغة",
+        "controls_move": "الأسهم أو A/D للمشي   •   مسافة أو W للقفز   •   Shift للركض",
+        "controls_other": "P إيقاف مؤقت   •   R إعادة المرحلة   •   M الصوت   •   Esc خروج",
+        "controls_screen": "F11 ملء الشاشة   •   كبّر النافذة بسحب أطرافها",
+        "update_available": "في تحديث جديد {version}! اضغط U للتحديث",
+        "update_downloading": "عم ينزّل التحديث {percent}%",
+        "update_error": "فشل تنزيل التحديث، جرّب U مرة ثانية",
+        "patch_title": "ملاحظات التحديث",
+        "patch_subtitle": "شو الجديد بكل إصدار؟",
+        "patch_version": "الإصدار {version} — {title}",
+        "patch_scroll": "مرّر بالأسهم أو عجلة الماوس",
+        "back": "رجوع",
+        "falafel_shield": "حماية الفلافل",
+        "pause_title": "إيقاف مؤقت",
+        "pause_resume": "اضغط P للمتابعة",
+        "pause_restart": "R لإعادة المرحلة",
+        "clear_title": "أحسنت! خلصت المرحلة",
+        "clear_next": "اضغط Enter للمرحلة التالية",
+        "clear_result": "اضغط Enter للنتيجة",
+        "coins": "الليرات: {coins}",
+        "over_title": "انتهت اللعبة",
+        "over_coins": "جمعت {coins} ليرة",
+        "play_again": "اضغط Enter للعب من جديد",
+        "win_title": "فزت! بطل الشام",
+        "time": "الوقت: {time}",
+    },
+    "en": {
+        "title": "Mughamara AlShami",
+        "subtitle": "A Syrian Arabic platformer",
+        "tagline": "Jump through Damascus, collect liras in the souq, reach Aleppo Citadel",
+        "start": "Start Game",
+        "patch_button": "Patch Notes",
+        "menu_keys": "Enter to start   •   N for patch notes   •   L to switch language",
+        "controls_move": "Arrows or A/D to move   •   Space or W to jump   •   Shift to run",
+        "controls_other": "P pause   •   R restart level   •   M sound   •   Esc quit",
+        "controls_screen": "F11 fullscreen   •   Drag the window edges to resize",
+        "update_available": "A new update {version} is available! Press U to update",
+        "update_downloading": "Downloading update {percent}%",
+        "update_error": "Update download failed, press U to try again",
+        "patch_title": "Patch Notes",
+        "patch_subtitle": "What is new in each version?",
+        "patch_version": "Version {version} — {title}",
+        "patch_scroll": "Scroll with the arrow keys or mouse wheel",
+        "back": "Back",
+        "falafel_shield": "Falafel shield",
+        "pause_title": "Paused",
+        "pause_resume": "Press P to resume",
+        "pause_restart": "R to restart the level",
+        "clear_title": "Well done! Level complete",
+        "clear_next": "Press Enter for the next level",
+        "clear_result": "Press Enter for the result",
+        "coins": "Liras: {coins}",
+        "over_title": "Game Over",
+        "over_coins": "You collected {coins} liras",
+        "play_again": "Press Enter to play again",
+        "win_title": "You won! Hero of Damascus",
+        "time": "Time: {time}",
+    },
+}
+
+
+def settings_path():
+    """مسار ملف الإعدادات في مجلد المستخدم (قابل للكتابة دائمًا)."""
+    override = os.environ.get("MUGHAMARA_SETTINGS")
+    if override:
+        return override
+    if sys.platform.startswith("win"):
+        base = os.environ.get("APPDATA") or os.path.expanduser("~")
+        return os.path.join(base, "MughamaraAlShami", "settings.json")
+    return os.path.join(os.path.expanduser("~"), ".mughamara-alshami", "settings.json")
+
+
+def load_language():
+    try:
+        with open(settings_path(), encoding="utf-8") as f:
+            lang = json.load(f).get("language")
+        return lang if lang in TEXTS else "ar"
+    except Exception:
+        return "ar"
+
+
+def save_language(lang):
+    try:
+        path = settings_path()
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"language": lang}, f)
+    except Exception:
+        pass
 
 # ---------------------------------------------------------------- عربي صحيح
 # تشكيل الحروف العربية بصيغ العرض (Presentation Forms) + عكس الاتجاه،
@@ -152,7 +277,8 @@ def music_loop(rate=22050):
 # ---------------------------------------------------------------- المراحل
 def make_level(idx):
     rng = random.Random(1000 + idx * 77)
-    names = ["أزقة الشام", "سوق الحميدية", "قلعة حلب"]
+    names = [("أزقة الشام", "Damascus Alleys"), ("سوق الحميدية", "Souq al-Hamidiyah"),
+             ("قلعة حلب", "Aleppo Citadel")]
     widths = [3400, 3800, 4200]
     width = widths[idx]
     ground_y = 620
@@ -187,7 +313,7 @@ def make_level(idx):
         {"kind": "falafel", "x": width // 3, "y": 300, "taken": False},
         {"kind": "tea", "x": 2 * width // 3, "y": 300, "taken": False},
     ]
-    return {"name": names[idx], "width": width, "ground_y": ground_y,
+    return {"name": names[idx][0], "name_en": names[idx][1], "width": width, "ground_y": ground_y,
             "plats": plats, "coins": coins, "enemies": enemies,
             "powers": powers, "goal_x": width - 260}
 
@@ -218,12 +344,15 @@ class Game:
             self.music.play(loops=-1)
         except pygame.error:
             self.sounds, self.music = {}, None
+        self.lang = load_language()
         self.state = "menu"   # menu / patch / play / pause / clear / over / win
         self.patch_scroll = 0.0
         self.mouse_pos = (0, 0)
         self.start_button = pygame.Rect(W // 2 - 170, 336, 340, 72)
         self.patch_button = pygame.Rect(W // 2 - 170, 424, 340, 58)
         self.patch_back_button = pygame.Rect(W // 2 - 130, 632, 260, 54)
+        self.lang_ar_button = pygame.Rect(W - 312, 72, 140, 46)
+        self.lang_en_button = pygame.Rect(W - 162, 72, 140, 46)
         self.level_idx = 0
         self.hearts = 3
         self.coins_total = 0
@@ -268,6 +397,19 @@ class Game:
     def play(self, name):
         if not self.muted and name in self.sounds:
             self.sounds[name].play()
+
+    def t(self, key, **kw):
+        return TEXTS[self.lang][key].format(**kw)
+
+    def level_name(self):
+        return self.lv["name"] if self.lang == "ar" else self.lv["name_en"]
+
+    def set_language(self, lang):
+        if lang in TEXTS and lang != self.lang:
+            self.lang = lang
+            save_language(lang)
+            pygame.display.set_caption(self.t("title"))
+            self.play("coin")
 
     # ---------- تحديث تلقائي
     def _check_update(self):
@@ -323,8 +465,9 @@ class Game:
         total = 24
         for entry in PATCH_NOTES:
             total += 58
-            for item in entry["items"]:
-                total += 34 * len(self._wrap_text(item, self.font_small, 880)) + 8
+            items = entry["items"] if self.lang == "ar" else entry["items_en"]
+            for item in items:
+                total += 34 * len(self._wrap_text(item, self.font_small, 840)) + 8
             total += 26
         return total
 
@@ -344,7 +487,11 @@ class Game:
             return True
         if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
             self.mouse_pos = ev.pos
-            if self.state == "menu" and self.patch_button.collidepoint(ev.pos):
+            if self.state == "menu" and self.lang_ar_button.collidepoint(ev.pos):
+                self.set_language("ar")
+            elif self.state == "menu" and self.lang_en_button.collidepoint(ev.pos):
+                self.set_language("en")
+            elif self.state == "menu" and self.patch_button.collidepoint(ev.pos):
                 self.state = "patch"
                 self.patch_scroll = 0.0
                 self.play("coin")
@@ -379,7 +526,9 @@ class Game:
             self.muted = not self.muted
             if self.music:
                 self.music.set_volume(0.0 if self.muted else 0.5)
-        if ev.key == pygame.K_u and self.state == "menu":
+        if ev.key == pygame.K_l and self.state == "menu":
+            self.set_language("en" if self.lang == "ar" else "ar")
+        elif ev.key == pygame.K_u and self.state == "menu":
             self.start_update_download()
         elif self.state == "menu" and ev.key == pygame.K_n:
             self.state = "patch"
@@ -578,29 +727,43 @@ class Game:
             self.play("win")
 
     # ---------- رسم مساعد
-    def text(self, s, font, color, cx, cy, shadow=True):
-        img = font.render(ar(s), True, color)
+    def _render(self, s, font, color, arabic=None):
+        if arabic is None:
+            arabic = self.lang == "ar"
+        return font.render(ar(s) if arabic else s, True, color)
+
+    def text(self, s, font, color, cx, cy, shadow=True, arabic=None):
+        img = self._render(s, font, color, arabic)
         r = img.get_rect(center=(cx, cy))
         if shadow:
-            sh = font.render(ar(s), True, (40, 20, 5))
+            sh = self._render(s, font, (40, 20, 5), arabic)
             self.screen.blit(sh, r.move(3, 3))
         self.screen.blit(img, r)
         return r
 
     def text_right(self, s, font, color, right_x, cy, shadow=True):
-        surf = font.render(ar(s), True, color)
+        surf = self._render(s, font, color)
         x = right_x - surf.get_width()
         y = cy - surf.get_height() // 2
         if shadow:
-            self.screen.blit(font.render(ar(s), True, (20, 14, 30)), (x + 2, y + 2))
+            self.screen.blit(self._render(s, font, (20, 14, 30)), (x + 2, y + 2))
         self.screen.blit(surf, (x, y))
+        return surf.get_width()
+
+    def text_left(self, s, font, color, left_x, cy, shadow=True):
+        surf = self._render(s, font, color)
+        y = cy - surf.get_height() // 2
+        if shadow:
+            self.screen.blit(self._render(s, font, (20, 14, 30)), (left_x + 2, y + 2))
+        self.screen.blit(surf, (left_x, y))
         return surf.get_width()
 
     def _wrap_text(self, s, font, max_width):
         words, lines, current = s.split(), [], ""
         for word in words:
             trial = f"{current} {word}".strip()
-            if current and font.size(ar(trial))[0] > max_width:
+            measured = ar(trial) if self.lang == "ar" else trial
+            if current and font.size(measured)[0] > max_width:
                 lines.append(current)
                 current = word
             else:
@@ -616,25 +779,38 @@ class Game:
         panel = pygame.Rect(120, 42, 1040, 636)
         pygame.draw.rect(self.screen, (28, 24, 52), panel, border_radius=28)
         pygame.draw.rect(self.screen, (245, 195, 70), panel, 4, border_radius=28)
-        self.text("ملاحظات التحديث", self.font_big, (255, 215, 80), W // 2, 98)
-        self.text("شو الجديد بكل إصدار؟", self.font_small, (220, 230, 245), W // 2, 148)
+        self.text(self.t("patch_title"), self.font_big, (255, 215, 80), W // 2, 98)
+        self.text(self.t("patch_subtitle"), self.font_small, (220, 230, 245), W // 2, 148)
         view = pygame.Rect(170, 178, 940, 400)
         old_clip = self.screen.get_clip()
         self.screen.set_clip(view)
         y = view.top + 24 - self.patch_scroll
         for entry in PATCH_NOTES:
-            heading = f'الإصدار {entry["version"]} — {entry["title"]}'
+            title = entry["title"] if self.lang == "ar" else entry["title_en"]
+            heading = self.t("patch_version", version=entry["version"], title=title)
             if view.top - 60 < y < view.bottom + 40:
                 pygame.draw.rect(self.screen, (52, 42, 86),
                                  (190, int(y - 27), 900, 54), border_radius=16)
-                self.text_right(heading, self.font_mid, (255, 215, 80), 1060, y, shadow=False)
+                hfont = self.font_mid
+                if hfont.size(ar(heading) if self.lang == "ar" else heading)[0] > 840:
+                    hfont = self.font_hud
+                if self.lang == "ar":
+                    self.text_right(heading, hfont, (255, 215, 80), 1060, y, shadow=False)
+                else:
+                    self.text_left(heading, hfont, (255, 215, 80), 220, y, shadow=False)
             y += 58
-            for item in entry["items"]:
+            items = entry["items"] if self.lang == "ar" else entry["items_en"]
+            for item in items:
                 for line_no, line in enumerate(self._wrap_text(item, self.font_small, 840)):
                     if view.top - 30 < y < view.bottom + 30:
-                        self.text_right(line, self.font_small, (240, 244, 255), 1035, y)
-                        if line_no == 0:
-                            pygame.draw.circle(self.screen, (245, 179, 1), (1062, int(y)), 6)
+                        if self.lang == "ar":
+                            self.text_right(line, self.font_small, (240, 244, 255), 1035, y)
+                            if line_no == 0:
+                                pygame.draw.circle(self.screen, (245, 179, 1), (1062, int(y)), 6)
+                        else:
+                            self.text_left(line, self.font_small, (240, 244, 255), 245, y)
+                            if line_no == 0:
+                                pygame.draw.circle(self.screen, (245, 179, 1), (218, int(y)), 6)
                     y += 34
                 y += 8
             y += 26
@@ -647,13 +823,13 @@ class Game:
             thumb_y = track.top + int((400 - thumb_h) * self.patch_scroll / max_scroll)
             pygame.draw.rect(self.screen, (245, 179, 1),
                              (132, thumb_y, 10, thumb_h), border_radius=5)
-            self.text("مرّر بالأسهم أو عجلة الماوس", self.font_small,
+            self.text(self.t("patch_scroll"), self.font_small,
                       (190, 205, 230), W // 2, 602)
         hover = self.patch_back_button.collidepoint(self.mouse_pos)
         pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
                          self.patch_back_button, border_radius=27)
         pygame.draw.rect(self.screen, (120, 74, 0), self.patch_back_button, 4, border_radius=27)
-        self.text("رجوع", self.font_mid, (58, 28, 0), W // 2, 660, shadow=False)
+        self.text(self.t("back"), self.font_mid, (58, 28, 0), W // 2, 660, shadow=False)
 
     def draw_background(self):
         idx = self.level_idx
@@ -894,11 +1070,11 @@ class Game:
         pygame.draw.ellipse(self.screen, (245, 190, 40), (300, 13, 24, 32))
         pygame.draw.ellipse(self.screen, (255, 220, 90), (300, 13, 24, 32), 3)
         self.text(str(self.coins_total), self.font_hud, (255, 225, 120), 368, 30, shadow=False)
-        self.text(self.lv["name"], self.font_hud, (255, 255, 255), W // 2, 30, shadow=False)
+        self.text(self.level_name(), self.font_hud, (255, 255, 255), W // 2, 30, shadow=False)
         mm, ss = divmod(int(self.time), 60)
         self.text(f"{mm:02d}:{ss:02d}", self.font_hud, (255, 255, 255), W - 90, 30, shadow=False)
         if self.big > 0:
-            self.text("حماية الفلافل", self.font_small, (160, 240, 150), W - 250, 30, shadow=False)
+            self.text(self.t("falafel_shield"), self.font_small, (160, 240, 150), W - 250, 30, shadow=False)
 
     def overlay(self, title, lines, color=(255, 215, 80)):
         veil = pygame.Surface((W, H), pygame.SRCALPHA)
@@ -924,33 +1100,45 @@ class Game:
             veil = pygame.Surface((W, H), pygame.SRCALPHA)
             veil.fill((18, 14, 38, 120))
             self.screen.blit(veil, (0, 0))
-            self.text("مغامرة الشامي", self.font_big, (255, 215, 80), W // 2, 142)
-            self.text("لعبة منصات عربية سورية", self.font_mid, (255, 255, 255), W // 2, 218)
-            self.text("اقفز فوق أزقة الشام، واجمع الليرات في سوق الحميدية، ووصل لقلعة حلب",
-                      self.font_small, (230, 240, 255), W // 2, 276)
+            for rect, label, code in ((self.lang_ar_button, "عربي", "ar"),
+                                      (self.lang_en_button, "English", "en")):
+                selected = self.lang == code
+                hover = rect.collidepoint(self.mouse_pos)
+                pygame.draw.rect(self.screen,
+                                 (245, 179, 1) if selected else
+                                 (74, 62, 128) if hover else (52, 42, 96),
+                                 rect, border_radius=23)
+                pygame.draw.rect(self.screen, (245, 195, 70), rect, 3, border_radius=23)
+                self.text(label, self.font_small,
+                          (58, 28, 0) if selected else (255, 235, 170),
+                          rect.centerx, rect.centery, shadow=False,
+                          arabic=(code == "ar"))
+            self.text(self.t("title"), self.font_big, (255, 215, 80), W // 2, 142)
+            self.text(self.t("subtitle"), self.font_mid, (255, 255, 255), W // 2, 218)
+            self.text(self.t("tagline"), self.font_small, (230, 240, 255), W // 2, 276)
             hover = self.start_button.collidepoint(self.mouse_pos)
             pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
                              self.start_button, border_radius=36)
             pygame.draw.rect(self.screen, (120, 74, 0), self.start_button, 4, border_radius=36)
-            self.text("ابدأ اللعب", self.font_mid, (58, 28, 0), W // 2, 373, shadow=False)
+            self.text(self.t("start"), self.font_mid, (58, 28, 0), W // 2, 373, shadow=False)
             hover = self.patch_button.collidepoint(self.mouse_pos)
             pygame.draw.rect(self.screen, (74, 62, 128) if hover else (52, 42, 96),
                              self.patch_button, border_radius=29)
             pygame.draw.rect(self.screen, (245, 195, 70), self.patch_button, 3, border_radius=29)
-            self.text("ملاحظات التحديث", self.font_mid, (255, 235, 170),
+            self.text(self.t("patch_button"), self.font_mid, (255, 235, 170),
                       W // 2, 454, shadow=False)
-            self.text("Enter للبدء   •   N لملاحظات التحديث", self.font_small,
+            self.text(self.t("menu_keys"), self.font_small,
                       (255, 255, 255), W // 2, 512)
-            self.text("الأسهم أو A/D للمشي   •   مسافة أو W للقفز   •   Shift للركض",
+            self.text(self.t("controls_move"),
                       self.font_small, (220, 230, 245), W // 2, 556)
-            self.text("P إيقاف مؤقت   •   R إعادة المرحلة   •   M الصوت   •   Esc خروج",
+            self.text(self.t("controls_other"),
                       self.font_small, (220, 230, 245), W // 2, 596)
-            self.text("F11 ملء الشاشة   •   كبّر النافذة بسحب أطرافها",
+            self.text(self.t("controls_screen"),
                       self.font_small, (220, 230, 245), W // 2, 636)
             if self.update_state == "available":
                 pygame.draw.rect(self.screen, (24, 90, 50),
                                  (W // 2 - 330, 668, 660, 42), border_radius=21)
-                self.text(f"في تحديث جديد {self.update_version}! اضغط U للتحديث",
+                self.text(self.t("update_available", version=self.update_version),
                           self.font_small, (190, 255, 205), W // 2, 690, shadow=False)
             elif self.update_state == "downloading":
                 pygame.draw.rect(self.screen, (40, 40, 70),
@@ -958,29 +1146,33 @@ class Game:
                 pygame.draw.rect(self.screen, (70, 200, 120),
                                  (W // 2 - 330, 668, int(660 * self.download_progress), 42),
                                  border_radius=21)
-                self.text(f"عم ينزّل التحديث {int(self.download_progress * 100)}%",
+                self.text(self.t("update_downloading",
+                                 percent=int(self.download_progress * 100)),
                           self.font_small, (255, 255, 255), W // 2, 690, shadow=False)
             elif self.update_state == "error":
-                self.text("فشل تنزيل التحديث، جرّب U مرة ثانية",
+                self.text(self.t("update_error"),
                           self.font_small, (255, 150, 150), W // 2, 690)
         elif self.state == "patch":
             self.draw_patch_notes()
         elif self.state == "pause":
-            self.overlay("إيقاف مؤقت", ["اضغط P للمتابعة", "R لإعادة المرحلة"])
+            self.overlay(self.t("pause_title"),
+                         [self.t("pause_resume"), self.t("pause_restart")])
         elif self.state == "clear":
-            nxt = "اضغط Enter للمرحلة التالية" if self.level_idx < 2 else "اضغط Enter للنتيجة"
-            self.overlay("أحسنت! خلصت المرحلة",
-                         [self.lv["name"], f"الليرات: {self.coins_total}", nxt],
+            nxt = self.t("clear_next") if self.level_idx < 2 else self.t("clear_result")
+            self.overlay(self.t("clear_title"),
+                         [self.level_name(), self.t("coins", coins=self.coins_total), nxt],
                          color=(140, 245, 160))
         elif self.state == "over":
-            self.overlay("انتهت اللعبة",
-                         [f"جمعت {self.coins_total} ليرة", "اضغط Enter للعب من جديد"],
+            self.overlay(self.t("over_title"),
+                         [self.t("over_coins", coins=self.coins_total),
+                          self.t("play_again")],
                          color=(255, 120, 120))
         elif self.state == "win":
             mm, ss = divmod(int(self.time), 60)
-            self.overlay("فزت! بطل الشام",
-                         [f"الليرات: {self.coins_total}", f"الوقت: {mm:02d}:{ss:02d}",
-                          "اضغط Enter للعب من جديد"], color=(140, 245, 160))
+            self.overlay(self.t("win_title"),
+                         [self.t("coins", coins=self.coins_total),
+                          self.t("time", time=f"{mm:02d}:{ss:02d}"),
+                          self.t("play_again")], color=(140, 245, 160))
 
 
 def main():
