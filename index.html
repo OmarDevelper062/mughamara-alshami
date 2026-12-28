@@ -241,6 +241,19 @@
       min-height:64px;padding:14px 34px;font-size:1.15rem;white-space:nowrap;
     }
     .btn-download svg{width:24px;height:24px;flex:none}
+    .smartscreen-note{
+      display:flex;gap:16px;align-items:flex-start;
+      margin-top:18px;background:var(--surface-2);border:1px solid var(--line);
+      border-radius:24px;padding:22px 26px;
+    }
+    .smartscreen-note .note-icon{
+      width:52px;height:52px;flex:none;border-radius:18px;display:grid;place-items:center;
+      background:color-mix(in srgb,var(--gold) 22%,var(--surface));color:var(--red);
+    }
+    .smartscreen-note .note-icon svg{width:28px;height:28px}
+    .smartscreen-note h3{font-size:1.2rem}
+    .smartscreen-note p{color:var(--muted);margin:6px 0 0;max-width:760px}
+    .smartscreen-note .win-term{direction:ltr;unicode-bidi:isolate;font-weight:900;color:var(--ink)}
     .download-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
     .download-note{
       display:flex;align-items:center;justify-content:space-between;gap:24px;
@@ -282,7 +295,7 @@
       .controls,.level-card{padding:20px}
       .shot-with-caption img{aspect-ratio:4/3}
       .download-steps{grid-template-columns:1fr}
-      .download-card,.download-note{padding:20px}
+      .download-card,.download-note,.smartscreen-note{padding:20px}
       .update-rhythm{grid-template-columns:1fr;text-align:center}
       .rhythm-arrow{margin-inline:auto;transform:rotate(-90deg)}
       .footer-inner{flex-direction:column}
@@ -607,6 +620,16 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
             حمّل الإصدار 1.0
           </a>
+        </div>
+
+        <div class="smartscreen-note" role="note" aria-labelledby="smartscreen-title">
+          <div class="note-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.8v5.4c0 4.6 3 7.9 7 9.8 4-1.9 7-5.2 7-9.8V5.8L12 3Z"/><path d="M12 8v4M12 15.5h.01"/></svg>
+          </div>
+          <div>
+            <h3 id="smartscreen-title">إذا طلعلك تحذير <span class="win-term">Windows protected your PC</span></h3>
+            <p>هاد تحذير طبيعي من ويندوز لأن اللعبة جديدة ومو موقعة بشهادة ناشر — مو فيروس. اضغط <span class="win-term">More info</span> وبعدها <span class="win-term">Run anyway</span> وبتشتغل اللعبة مباشرة.</p>
+          </div>
         </div>
       </div>
 
