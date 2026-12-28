@@ -2,7 +2,8 @@
 """مغامرة الشامي — لعبة منصات عربية سورية أصلية بـ Pygame.
 ملف واحد مكتمل ذاتيًا: لا ملفات خارجية عدا مكتبة pygame.
 التحكم: أسهم/A,D مشي، مسافة/W قفز، Shift ركض، P إيقاف، R إعادة، M صوت،
-F11 ملء الشاشة، Esc خروج من ملء الشاشة أولًا ثم من اللعبة. النافذة قابلة للتكبير.
+F11 ملء الشاشة، N ملاحظات التحديث، Esc خروج من ملء الشاشة أولًا ثم من اللعبة.
+النافذة قابلة للتكبير.
 """
 import json
 import math
@@ -24,6 +25,24 @@ VERSION = "1.0"
 UPDATE_INFO_URL = ("https://raw.githubusercontent.com/OmarDevelper062/"
                    "mughamara-alshami/main/version.json")
 
+
+# ملاحظات التحديث: أضف إصدارًا جديدًا في أول القائمة عند كل تحديث.
+PATCH_NOTES = [
+    {
+        "version": "1.0",
+        "title": "الإصدار الأول — إطلاق اللعبة",
+        "items": [
+            "إطلاق لعبة مغامرة الشامي بثلاث مراحل: أزقة الشام، سوق الحميدية، وقلعة حلب",
+            "جمع الليرات الذهبية، وسندويشة الفلافل للحماية، وكاسة الشاي لقلب إضافي",
+            "أعداء جدد: جرذان السوق والعقارب والنحل الطائر",
+            "مثبّت ويندوز بصفحات تثبيت واختيار مكان التثبيت واختصار سطح المكتب",
+            "دعم ملء الشاشة بزر F11 وتكبير النافذة بسحب أطرافها",
+            "إصلاح اهتزاز اللاعب وتحسين نعومة الحركة والقفز والكاميرا",
+            "تحديث تلقائي داخل اللعبة بزر U عند نزول إصدار جديد",
+            "صفحة ملاحظات التحديث لعرض إضافات وإصلاحات كل إصدار",
+        ],
+    },
+]
 
 def _version_tuple(v):
     try:
@@ -199,7 +218,12 @@ class Game:
             self.music.play(loops=-1)
         except pygame.error:
             self.sounds, self.music = {}, None
-        self.state = "menu"   # menu / play / pause / clear / over / win
+        self.state = "menu"   # menu / patch / play / pause / clear / over / win
+        self.patch_scroll = 0.0
+        self.mouse_pos = (0, 0)
+        self.start_button = pygame.Rect(W // 2 - 170, 336, 340, 72)
+        self.patch_button = pygame.Rect(W // 2 - 170, 424, 340, 58)
+        self.patch_back_button = pygame.Rect(W // 2 - 130, 632, 260, 54)
         self.level_idx = 0
         self.hearts = 3
         self.coins_total = 0
@@ -295,8 +319,59 @@ class Game:
             return
         self.quit_requested = True
 
+    def _patch_content_height(self):
+        total = 24
+        for entry in PATCH_NOTES:
+            total += 58
+            for item in entry["items"]:
+                total += 34 * len(self._wrap_text(item, self.font_small, 880)) + 8
+            total += 26
+        return total
+
+    def _patch_max_scroll(self):
+        return max(0.0, self._patch_content_height() - 400)
+
+    def _clamp_patch_scroll(self):
+        self.patch_scroll = max(0.0, min(self.patch_scroll, self._patch_max_scroll()))
+
     def handle_event(self, ev):
+        if ev.type == pygame.MOUSEMOTION:
+            self.mouse_pos = ev.pos
+            return True
+        if ev.type == pygame.MOUSEWHEEL and self.state == "patch":
+            self.patch_scroll -= ev.y * 46
+            self._clamp_patch_scroll()
+            return True
+        if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+            self.mouse_pos = ev.pos
+            if self.state == "menu" and self.patch_button.collidepoint(ev.pos):
+                self.state = "patch"
+                self.patch_scroll = 0.0
+                self.play("coin")
+            elif self.state == "menu" and self.start_button.collidepoint(ev.pos):
+                self.start_game()
+            elif self.state == "patch" and self.patch_back_button.collidepoint(ev.pos):
+                self.state = "menu"
+                self.play("coin")
+            return True
         if ev.type != pygame.KEYDOWN:
+            return True
+        if self.state == "patch":
+            if ev.key in (pygame.K_ESCAPE, pygame.K_b):
+                self.state = "menu"
+            elif ev.key == pygame.K_DOWN:
+                self.patch_scroll += 46
+            elif ev.key == pygame.K_UP:
+                self.patch_scroll -= 46
+            elif ev.key == pygame.K_PAGEDOWN:
+                self.patch_scroll += 360
+            elif ev.key == pygame.K_PAGEUP:
+                self.patch_scroll -= 360
+            elif ev.key == pygame.K_HOME:
+                self.patch_scroll = 0.0
+            elif ev.key == pygame.K_END:
+                self.patch_scroll = self._patch_max_scroll()
+            self._clamp_patch_scroll()
             return True
         if ev.key == pygame.K_ESCAPE:
             return False
@@ -306,6 +381,10 @@ class Game:
                 self.music.set_volume(0.0 if self.muted else 0.5)
         if ev.key == pygame.K_u and self.state == "menu":
             self.start_update_download()
+        elif self.state == "menu" and ev.key == pygame.K_n:
+            self.state = "patch"
+            self.patch_scroll = 0.0
+            self.play("coin")
         elif self.state == "menu" and ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
             self.start_game()
         elif self.state == "play" and ev.key == pygame.K_p:
@@ -507,6 +586,74 @@ class Game:
             self.screen.blit(sh, r.move(3, 3))
         self.screen.blit(img, r)
         return r
+
+    def text_right(self, s, font, color, right_x, cy, shadow=True):
+        surf = font.render(ar(s), True, color)
+        x = right_x - surf.get_width()
+        y = cy - surf.get_height() // 2
+        if shadow:
+            self.screen.blit(font.render(ar(s), True, (20, 14, 30)), (x + 2, y + 2))
+        self.screen.blit(surf, (x, y))
+        return surf.get_width()
+
+    def _wrap_text(self, s, font, max_width):
+        words, lines, current = s.split(), [], ""
+        for word in words:
+            trial = f"{current} {word}".strip()
+            if current and font.size(ar(trial))[0] > max_width:
+                lines.append(current)
+                current = word
+            else:
+                current = trial
+        if current:
+            lines.append(current)
+        return lines or [""]
+
+    def draw_patch_notes(self):
+        veil = pygame.Surface((W, H), pygame.SRCALPHA)
+        veil.fill((14, 12, 34, 218))
+        self.screen.blit(veil, (0, 0))
+        panel = pygame.Rect(120, 42, 1040, 636)
+        pygame.draw.rect(self.screen, (28, 24, 52), panel, border_radius=28)
+        pygame.draw.rect(self.screen, (245, 195, 70), panel, 4, border_radius=28)
+        self.text("ملاحظات التحديث", self.font_big, (255, 215, 80), W // 2, 98)
+        self.text("شو الجديد بكل إصدار؟", self.font_small, (220, 230, 245), W // 2, 148)
+        view = pygame.Rect(170, 178, 940, 400)
+        old_clip = self.screen.get_clip()
+        self.screen.set_clip(view)
+        y = view.top + 24 - self.patch_scroll
+        for entry in PATCH_NOTES:
+            heading = f'الإصدار {entry["version"]} — {entry["title"]}'
+            if view.top - 60 < y < view.bottom + 40:
+                pygame.draw.rect(self.screen, (52, 42, 86),
+                                 (190, int(y - 27), 900, 54), border_radius=16)
+                self.text_right(heading, self.font_mid, (255, 215, 80), 1060, y, shadow=False)
+            y += 58
+            for item in entry["items"]:
+                for line_no, line in enumerate(self._wrap_text(item, self.font_small, 840)):
+                    if view.top - 30 < y < view.bottom + 30:
+                        self.text_right(line, self.font_small, (240, 244, 255), 1035, y)
+                        if line_no == 0:
+                            pygame.draw.circle(self.screen, (245, 179, 1), (1062, int(y)), 6)
+                    y += 34
+                y += 8
+            y += 26
+        self.screen.set_clip(old_clip)
+        max_scroll = self._patch_max_scroll()
+        if max_scroll > 0:
+            track = pygame.Rect(132, 178, 10, 400)
+            pygame.draw.rect(self.screen, (70, 62, 105), track, border_radius=5)
+            thumb_h = max(54, int(400 * 400 / self._patch_content_height()))
+            thumb_y = track.top + int((400 - thumb_h) * self.patch_scroll / max_scroll)
+            pygame.draw.rect(self.screen, (245, 179, 1),
+                             (132, thumb_y, 10, thumb_h), border_radius=5)
+            self.text("مرّر بالأسهم أو عجلة الماوس", self.font_small,
+                      (190, 205, 230), W // 2, 602)
+        hover = self.patch_back_button.collidepoint(self.mouse_pos)
+        pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
+                         self.patch_back_button, border_radius=27)
+        pygame.draw.rect(self.screen, (120, 74, 0), self.patch_back_button, 4, border_radius=27)
+        self.text("رجوع", self.font_mid, (58, 28, 0), W // 2, 660, shadow=False)
 
     def draw_background(self):
         idx = self.level_idx
@@ -777,19 +924,27 @@ class Game:
             veil = pygame.Surface((W, H), pygame.SRCALPHA)
             veil.fill((18, 14, 38, 120))
             self.screen.blit(veil, (0, 0))
-            self.text("مغامرة الشامي", self.font_big, (255, 215, 80), W // 2, 168)
-            self.text("لعبة منصات عربية سورية", self.font_mid, (255, 255, 255), W // 2, 248)
+            self.text("مغامرة الشامي", self.font_big, (255, 215, 80), W // 2, 142)
+            self.text("لعبة منصات عربية سورية", self.font_mid, (255, 255, 255), W // 2, 218)
             self.text("اقفز فوق أزقة الشام، واجمع الليرات في سوق الحميدية، ووصل لقلعة حلب",
-                      self.font_small, (230, 240, 255), W // 2, 312)
-            btn = pygame.Rect(W // 2 - 170, 368, 340, 76)
-            pygame.draw.rect(self.screen, (245, 179, 1), btn, border_radius=38)
-            pygame.draw.rect(self.screen, (120, 74, 0), btn, 4, border_radius=38)
-            self.text("ابدأ اللعب", self.font_mid, (58, 28, 0), W // 2, 407, shadow=False)
-            self.text("اضغط Enter للبدء", self.font_small, (255, 255, 255), W // 2, 486)
+                      self.font_small, (230, 240, 255), W // 2, 276)
+            hover = self.start_button.collidepoint(self.mouse_pos)
+            pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
+                             self.start_button, border_radius=36)
+            pygame.draw.rect(self.screen, (120, 74, 0), self.start_button, 4, border_radius=36)
+            self.text("ابدأ اللعب", self.font_mid, (58, 28, 0), W // 2, 373, shadow=False)
+            hover = self.patch_button.collidepoint(self.mouse_pos)
+            pygame.draw.rect(self.screen, (74, 62, 128) if hover else (52, 42, 96),
+                             self.patch_button, border_radius=29)
+            pygame.draw.rect(self.screen, (245, 195, 70), self.patch_button, 3, border_radius=29)
+            self.text("ملاحظات التحديث", self.font_mid, (255, 235, 170),
+                      W // 2, 454, shadow=False)
+            self.text("Enter للبدء   •   N لملاحظات التحديث", self.font_small,
+                      (255, 255, 255), W // 2, 512)
             self.text("الأسهم أو A/D للمشي   •   مسافة أو W للقفز   •   Shift للركض",
-                      self.font_small, (220, 230, 245), W // 2, 548)
+                      self.font_small, (220, 230, 245), W // 2, 556)
             self.text("P إيقاف مؤقت   •   R إعادة المرحلة   •   M الصوت   •   Esc خروج",
-                      self.font_small, (220, 230, 245), W // 2, 592)
+                      self.font_small, (220, 230, 245), W // 2, 596)
             self.text("F11 ملء الشاشة   •   كبّر النافذة بسحب أطرافها",
                       self.font_small, (220, 230, 245), W // 2, 636)
             if self.update_state == "available":
@@ -808,6 +963,8 @@ class Game:
             elif self.update_state == "error":
                 self.text("فشل تنزيل التحديث، جرّب U مرة ثانية",
                           self.font_small, (255, 150, 150), W // 2, 690)
+        elif self.state == "patch":
+            self.draw_patch_notes()
         elif self.state == "pause":
             self.overlay("إيقاف مؤقت", ["اضغط P للمتابعة", "R لإعادة المرحلة"])
         elif self.state == "clear":
@@ -854,8 +1011,15 @@ def main():
             elif ev.type == pygame.KEYDOWN and ev.key == pygame.K_ESCAPE and fullscreen:
                 fullscreen = False
                 window = pygame.display.set_mode(windowed_size, pygame.RESIZABLE)
-            elif not game.handle_event(ev):
-                running = False
+            else:
+                if ev.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEMOTION):
+                    win_w, win_h = window.get_size()
+                    scale = min(win_w / W, win_h / H)
+                    ox, oy = (win_w - W * scale) / 2, (win_h - H * scale) / 2
+                    ev.pos = (int((ev.pos[0] - ox) / scale),
+                              int((ev.pos[1] - oy) / scale))
+                if not game.handle_event(ev):
+                    running = False
         pressed = pygame.key.get_pressed()
         keys = {k for k in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_a, pygame.K_d,
                             pygame.K_SPACE, pygame.K_w, pygame.K_UP,
