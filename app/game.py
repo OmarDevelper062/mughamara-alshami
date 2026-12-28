@@ -21,13 +21,30 @@ import pygame
 W, H = 1280, 720
 FPS = 60
 GRAV = 2200.0
-VERSION = "1.1.1"
+VERSION = "1.2"
 UPDATE_INFO_URL = ("https://raw.githubusercontent.com/OmarDevelper062/"
                    "mughamara-alshami/main/version.json")
 
 
 # ملاحظات التحديث: أضف إصدارًا جديدًا في أول القائمة عند كل تحديث.
 PATCH_NOTES = [
+    {
+        "version": "1.2",
+        "title": "شاشة الإعدادات",
+        "title_en": "Settings screen",
+        "items": [
+            "شاشة إعدادات كاملة من زر Esc أثناء اللعب أو من القائمة الرئيسية",
+            "تعديل صوت المؤثرات والموسيقى والكتم، وتبديل اللغة بين العربية والإنجليزية",
+            "إعدادات جرافيك: ملء الشاشة وحجم النافذة وجودة الرسم",
+            "حفظ كل الإعدادات تلقائيًا لتبقى كما هي عند فتح اللعبة من جديد",
+        ],
+        "items_en": [
+            "A full settings screen from Esc during play or from the main menu",
+            "Adjust effects and music volume, mute, and switch between Arabic and English",
+            "Graphics settings: fullscreen, window size, and drawing quality",
+            "All settings are saved automatically and kept when you reopen the game",
+        ],
+    },
     {
         "version": "1.1.1",
         "title": "إصلاح زر Esc",
@@ -98,8 +115,24 @@ TEXTS = {
         "tagline": "اقفز فوق أزقة الشام، واجمع الليرات في سوق الحميدية، ووصل لقلعة حلب",
         "start": "ابدأ اللعب",
         "patch_button": "ملاحظات التحديث",
+        "settings_button": "الإعدادات",
+        "settings_title": "الإعدادات",
+        "resume_button": "متابعة",
+        "main_menu_button": "القائمة الرئيسية",
+        "sfx_volume": "المؤثرات",
+        "music_volume": "الموسيقى",
+        "mute": "كتم الصوت",
+        "language": "اللغة",
+        "fullscreen": "ملء الشاشة",
+        "window_size": "حجم النافذة",
+        "quality": "جودة الرسم",
+        "on": "تشغيل",
+        "off": "إيقاف",
+        "quality_high": "عالية",
+        "quality_low": "منخفضة",
+        "settings_hint": "الأسهم للاختيار والتعديل   •   Esc للرجوع",
         "quit_button": "خروج",
-        "menu_keys": "Enter للبدء   •   N لملاحظات التحديث   •   L لتبديل اللغة",
+        "menu_keys": "Enter للبدء   •   N لملاحظات التحديث   •   L لتبديل اللغة   •   Esc للإعدادات",
         "controls_move": "الأسهم أو A/D للمشي   •   مسافة أو W للقفز   •   Shift للركض",
         "controls_other": "Esc أو P إيقاف مؤقت   •   R إعادة المرحلة   •   M الصوت",
         "controls_screen": "F11 ملء الشاشة   •   كبّر النافذة بسحب أطرافها",
@@ -131,8 +164,24 @@ TEXTS = {
         "tagline": "Jump through Damascus, collect liras in the souq, reach Aleppo Citadel",
         "start": "Start Game",
         "patch_button": "Patch Notes",
+        "settings_button": "Settings",
+        "settings_title": "Settings",
+        "resume_button": "Resume",
+        "main_menu_button": "Main Menu",
+        "sfx_volume": "Effects",
+        "music_volume": "Music",
+        "mute": "Mute",
+        "language": "Language",
+        "fullscreen": "Fullscreen",
+        "window_size": "Window size",
+        "quality": "Drawing quality",
+        "on": "On",
+        "off": "Off",
+        "quality_high": "High",
+        "quality_low": "Low",
+        "settings_hint": "Arrows to select and adjust   •   Esc to go back",
         "quit_button": "Exit",
-        "menu_keys": "Enter to start   •   N for patch notes   •   L to switch language",
+        "menu_keys": "Enter to start   •   N for patch notes   •   L language   •   Esc settings",
         "controls_move": "Arrows or A/D to move   •   Space or W to jump   •   Shift to run",
         "controls_other": "Esc or P pause   •   R restart level   •   M sound",
         "controls_screen": "F11 fullscreen   •   Drag the window edges to resize",
@@ -172,23 +221,64 @@ def settings_path():
     return os.path.join(os.path.expanduser("~"), ".mughamara-alshami", "settings.json")
 
 
-def load_language():
+DEFAULT_SETTINGS = {
+    "language": "ar",
+    "sfx_volume": 0.8,
+    "music_volume": 0.5,
+    "muted": False,
+    "fullscreen": False,
+    "window_size": [1280, 720],
+    "quality": "high",
+}
+WINDOW_SIZES = [(1280, 720), (1600, 900), (1920, 1080)]
+
+
+def load_settings():
+    settings = dict(DEFAULT_SETTINGS)
     try:
         with open(settings_path(), encoding="utf-8") as f:
-            lang = json.load(f).get("language")
-        return lang if lang in TEXTS else "ar"
+            saved = json.load(f)
+        if isinstance(saved, dict):
+            settings.update({k: v for k, v in saved.items() if k in DEFAULT_SETTINGS})
     except Exception:
-        return "ar"
+        pass
+    if settings["language"] not in TEXTS:
+        settings["language"] = "ar"
+    for key in ("sfx_volume", "music_volume"):
+        try:
+            settings[key] = max(0.0, min(1.0, float(settings[key])))
+        except (TypeError, ValueError):
+            settings[key] = DEFAULT_SETTINGS[key]
+    settings["muted"] = bool(settings["muted"])
+    settings["fullscreen"] = bool(settings["fullscreen"])
+    try:
+        size = tuple(int(x) for x in settings["window_size"])
+    except (TypeError, ValueError):
+        size = (1280, 720)
+    settings["window_size"] = list(size if size in WINDOW_SIZES else (1280, 720))
+    if settings["quality"] not in ("high", "low"):
+        settings["quality"] = "high"
+    return settings
 
 
-def save_language(lang):
+def save_settings(settings):
     try:
         path = settings_path()
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
-            json.dump({"language": lang}, f)
+            json.dump(settings, f)
     except Exception:
         pass
+
+
+def load_language():
+    return load_settings()["language"]
+
+
+def save_language(lang):
+    settings = load_settings()
+    settings["language"] = lang
+    save_settings(settings)
 
 # ---------------------------------------------------------------- عربي صحيح
 # تشكيل الحروف العربية بصيغ العرض (Presentation Forms) + عكس الاتجاه،
@@ -341,7 +431,8 @@ class Game:
         self.font_mid = load_font(40)
         self.font_small = load_font(27)
         self.font_hud = load_font(30)
-        self.muted = False
+        self.settings = load_settings()
+        self.muted = self.settings["muted"]
         self.sounds = {}
         self.music = None
         try:
@@ -355,16 +446,24 @@ class Game:
                 "win": tone(784, 0.5, 0.35, slide=500),
             }
             self.music = music_loop()
-            self.music.set_volume(0.5)
             self.music.play(loops=-1)
         except pygame.error:
             self.sounds, self.music = {}, None
-        self.lang = load_language()
-        self.state = "menu"   # menu / patch / play / pause / clear / over / win
+        self.lang = self.settings["language"]
+        self.apply_audio_settings()
+        self.state = "menu"   # menu / patch / settings / play / pause / clear / over / win
+        self.settings_return = "menu"
+        self.settings_index = 0
+        self.pause_index = 0
+        self.display_request = None   # يستهلكه main: ("fullscreen", bool) أو ("window", (w, h))
         self.patch_scroll = 0.0
         self.mouse_pos = (0, 0)
-        self.start_button = pygame.Rect(W // 2 - 170, 336, 340, 72)
-        self.patch_button = pygame.Rect(W // 2 - 170, 424, 340, 58)
+        self.start_button = pygame.Rect(W // 2 - 170, 310, 340, 66)
+        self.patch_button = pygame.Rect(W // 2 - 170, 386, 340, 54)
+        self.settings_button = pygame.Rect(W // 2 - 170, 448, 340, 54)
+        self.pause_buttons = [pygame.Rect(W // 2 - 190, 300 + i * 78, 380, 62)
+                              for i in range(3)]
+        self.settings_back_button = pygame.Rect(W // 2 - 130, 632, 260, 54)
         self.patch_back_button = pygame.Rect(W // 2 - 130, 632, 260, 54)
         self.quit_button = pygame.Rect(22, 72, 140, 46)
         self.lang_ar_button = pygame.Rect(W - 312, 72, 140, 46)
@@ -414,6 +513,63 @@ class Game:
         if not self.muted and name in self.sounds:
             self.sounds[name].play()
 
+    def apply_audio_settings(self):
+        for sound in self.sounds.values():
+            sound.set_volume(0.0 if self.muted else self.settings["sfx_volume"])
+        if self.music:
+            self.music.set_volume(0.0 if self.muted else self.settings["music_volume"])
+
+    def save_all_settings(self):
+        self.settings["language"] = self.lang
+        self.settings["muted"] = self.muted
+        save_settings(self.settings)
+
+    def open_settings(self, return_to):
+        self.settings_return = return_to
+        self.settings_index = 0
+        self.state = "settings"
+        self.play("coin")
+
+    def settings_rows(self):
+        """صفوف الإعدادات: (المفتاح، مستطيل الصف، مستطيل منزلق أو None)."""
+        rows = []
+        keys = ["sfx_volume", "music_volume", "mute", "language",
+                "fullscreen", "window_size", "quality"]
+        for i, key in enumerate(keys):
+            rect = pygame.Rect(300, 168 + i * 62, 680, 52)
+            slider = pygame.Rect(500, rect.centery - 7, 230, 14) \
+                if key in ("sfx_volume", "music_volume") else None
+            rows.append((key, rect, slider))
+        return rows
+
+    def adjust_setting(self, key, direction):
+        """direction: -1/+1 للأسهم والأزرار، أو قيمة منزلق 0..1 عند direction=None مع value."""
+        if key in ("sfx_volume", "music_volume"):
+            self.settings[key] = round(max(0.0, min(1.0,
+                                        self.settings[key] + direction * 0.1)), 2)
+            self.apply_audio_settings()
+            self.play("coin")
+        elif key == "mute":
+            self.muted = not self.muted
+            self.apply_audio_settings()
+        elif key == "language":
+            self.set_language("en" if self.lang == "ar" else "ar")
+            return  # set_language يحفظ بنفسه
+        elif key == "fullscreen":
+            self.settings["fullscreen"] = not self.settings["fullscreen"]
+            self.display_request = ("fullscreen", self.settings["fullscreen"])
+        elif key == "window_size":
+            current = tuple(self.settings["window_size"])
+            idx = WINDOW_SIZES.index(current) if current in WINDOW_SIZES else 0
+            size = WINDOW_SIZES[(idx + direction) % len(WINDOW_SIZES)]
+            self.settings["window_size"] = list(size)
+            if not self.settings["fullscreen"]:
+                self.display_request = ("window", size)
+        elif key == "quality":
+            self.settings["quality"] = ("low" if self.settings["quality"] == "high"
+                                        else "high")
+        self.save_all_settings()
+
     def t(self, key, **kw):
         return TEXTS[self.lang][key].format(**kw)
 
@@ -423,7 +579,7 @@ class Game:
     def set_language(self, lang):
         if lang in TEXTS and lang != self.lang:
             self.lang = lang
-            save_language(lang)
+            self.save_all_settings()
             pygame.display.set_caption(self.t("title"))
             self.play("coin")
 
@@ -493,6 +649,15 @@ class Game:
     def _clamp_patch_scroll(self):
         self.patch_scroll = max(0.0, min(self.patch_scroll, self._patch_max_scroll()))
 
+    def activate_pause_option(self):
+        if self.pause_index == 0:
+            self.state = "play"
+        elif self.pause_index == 1:
+            self.open_settings("pause")
+        else:
+            self.state = "menu"
+        self.play("coin")
+
     def handle_event(self, ev):
         if ev.type == pygame.MOUSEMOTION:
             self.mouse_pos = ev.pos
@@ -516,6 +681,39 @@ class Game:
                 self.play("coin")
             elif self.state == "menu" and self.start_button.collidepoint(ev.pos):
                 self.start_game()
+            elif self.state == "menu" and self.settings_button.collidepoint(ev.pos):
+                self.open_settings("menu")
+            elif self.state == "pause":
+                for i, rect in enumerate(self.pause_buttons):
+                    if rect.collidepoint(ev.pos):
+                        self.pause_index = i
+                        self.activate_pause_option()
+                        break
+            elif self.state == "settings":
+                if self.settings_back_button.collidepoint(ev.pos):
+                    self.state = self.settings_return
+                    self.play("coin")
+                else:
+                    for i, (key, rect, slider) in enumerate(self.settings_rows()):
+                        if not rect.collidepoint(ev.pos):
+                            continue
+                        self.settings_index = i
+                        if slider is not None:
+                            minus = pygame.Rect(slider.x - 48, rect.y + 6, 40, 40)
+                            plus = pygame.Rect(slider.right + 8, rect.y + 6, 40, 40)
+                            if minus.collidepoint(ev.pos):
+                                self.adjust_setting(key, -1)
+                            elif plus.collidepoint(ev.pos):
+                                self.adjust_setting(key, 1)
+                            elif slider.collidepoint(ev.pos):
+                                self.settings[key] = round(max(0.0, min(1.0,
+                                    (ev.pos[0] - slider.x) / slider.w)), 2)
+                                self.apply_audio_settings()
+                                self.save_all_settings()
+                                self.play("coin")
+                        else:
+                            self.adjust_setting(key, 1)
+                        break
             elif self.state == "patch" and self.patch_back_button.collidepoint(ev.pos):
                 self.state = "menu"
                 self.play("coin")
@@ -539,18 +737,41 @@ class Game:
                 self.patch_scroll = self._patch_max_scroll()
             self._clamp_patch_scroll()
             return True
+        if self.state == "settings":
+            rows = self.settings_rows()
+            if ev.key == pygame.K_ESCAPE:
+                self.state = self.settings_return
+            elif ev.key == pygame.K_DOWN:
+                self.settings_index = (self.settings_index + 1) % len(rows)
+            elif ev.key == pygame.K_UP:
+                self.settings_index = (self.settings_index - 1) % len(rows)
+            elif ev.key in (pygame.K_LEFT, pygame.K_RIGHT):
+                direction = -1 if ev.key == pygame.K_LEFT else 1
+                if self.lang == "ar":
+                    direction = -direction
+                self.adjust_setting(rows[self.settings_index][0], direction)
+            elif ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                self.adjust_setting(rows[self.settings_index][0], 1)
+            return True
+        if self.state == "pause" and ev.key in (pygame.K_DOWN, pygame.K_UP):
+            step = 1 if ev.key == pygame.K_DOWN else -1
+            self.pause_index = (self.pause_index + step) % len(self.pause_buttons)
+            return True
         if ev.key == pygame.K_ESCAPE:
             # Esc لا يخرج من اللعبة أبدًا: إيقاف أثناء اللعب، استئناف من الإيقاف،
-            # ولا شيء في القائمة (ملء الشاشة يُعالج في main قبل الوصول هنا)
+            # وإعدادات من القائمة الرئيسية
             if self.state == "play":
+                self.pause_index = 0
                 self.state = "pause"
             elif self.state == "pause":
                 self.state = "play"
+            elif self.state == "menu":
+                self.open_settings("menu")
             return True
         if ev.key == pygame.K_m:
             self.muted = not self.muted
-            if self.music:
-                self.music.set_volume(0.0 if self.muted else 0.5)
+            self.apply_audio_settings()
+            self.save_all_settings()
         if ev.key == pygame.K_l and self.state == "menu":
             self.set_language("en" if self.lang == "ar" else "ar")
         elif ev.key == pygame.K_u and self.state == "menu":
@@ -562,9 +783,12 @@ class Game:
         elif self.state == "menu" and ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
             self.start_game()
         elif self.state == "play" and ev.key == pygame.K_p:
+            self.pause_index = 0
             self.state = "pause"
-        elif self.state == "pause" and ev.key in (pygame.K_p, pygame.K_RETURN):
+        elif self.state == "pause" and ev.key == pygame.K_p:
             self.state = "play"
+        elif self.state == "pause" and ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            self.activate_pause_option()
         elif self.state in ("play", "pause") and ev.key == pygame.K_r:
             self.load_level(self.level_idx); self.state = "play"
         elif self.state == "clear" and ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
@@ -855,6 +1079,94 @@ class Game:
                          self.patch_back_button, border_radius=27)
         pygame.draw.rect(self.screen, (120, 74, 0), self.patch_back_button, 4, border_radius=27)
         self.text(self.t("back"), self.font_mid, (58, 28, 0), W // 2, 660, shadow=False)
+
+    def draw_settings(self):
+        veil = pygame.Surface((W, H), pygame.SRCALPHA)
+        veil.fill((14, 12, 34, 218))
+        self.screen.blit(veil, (0, 0))
+        panel = pygame.Rect(240, 42, 800, 636)
+        pygame.draw.rect(self.screen, (28, 24, 52), panel, border_radius=28)
+        pygame.draw.rect(self.screen, (245, 195, 70), panel, 4, border_radius=28)
+        self.text(self.t("settings_title"), self.font_big, (255, 215, 80), W // 2, 102)
+        labels = {"sfx_volume": "sfx_volume", "music_volume": "music_volume",
+                  "mute": "mute", "language": "language",
+                  "fullscreen": "fullscreen", "window_size": "window_size",
+                  "quality": "quality"}
+        for i, (key, rect, slider) in enumerate(self.settings_rows()):
+            selected = i == self.settings_index
+            hover = rect.collidepoint(self.mouse_pos)
+            pygame.draw.rect(self.screen,
+                             (74, 62, 128) if selected else
+                             (58, 48, 102) if hover else (40, 34, 74),
+                             rect, border_radius=16)
+            if selected:
+                pygame.draw.rect(self.screen, (245, 195, 70), rect, 3, border_radius=16)
+            label = self.t(labels[key])
+            if self.lang == "ar":
+                self.text_right(label, self.font_hud, (255, 240, 200), 950, rect.centery)
+            else:
+                self.text_left(label, self.font_hud, (255, 240, 200), 330, rect.centery)
+            if slider is not None:
+                value = self.settings[key]
+                pygame.draw.rect(self.screen, (24, 20, 44), slider, border_radius=7)
+                fill = pygame.Rect(slider.x, slider.y, int(slider.w * value), slider.h)
+                pygame.draw.rect(self.screen, (245, 179, 1), fill, border_radius=7)
+                knob_x = slider.x + int(slider.w * value)
+                pygame.draw.circle(self.screen, (255, 225, 120), (knob_x, slider.centery), 13)
+                pygame.draw.circle(self.screen, (120, 74, 0), (knob_x, slider.centery), 13, 3)
+                for sign, bx in (("-", slider.x - 48), ("+", slider.right + 8)):
+                    btn = pygame.Rect(bx, rect.y + 6, 40, 40)
+                    pygame.draw.rect(self.screen, (52, 42, 96), btn, border_radius=12)
+                    pygame.draw.rect(self.screen, (245, 195, 70), btn, 2, border_radius=12)
+                    self.text(sign, self.font_mid, (255, 235, 170),
+                              btn.centerx, btn.centery, shadow=False, arabic=False)
+                self.text(f"{int(value * 100)}%", self.font_small, (220, 230, 245),
+                          880 if self.lang == "en" else 400, rect.centery,
+                          shadow=False, arabic=False)
+            else:
+                if key == "mute":
+                    value_text = self.t("on") if self.muted else self.t("off")
+                elif key == "language":
+                    value_text = "عربي" if self.lang == "ar" else "English"
+                elif key == "fullscreen":
+                    value_text = self.t("on") if self.settings["fullscreen"] else self.t("off")
+                elif key == "window_size":
+                    w, h = self.settings["window_size"]
+                    value_text = f"{w}×{h}"
+                else:
+                    value_text = self.t("quality_high" if self.settings["quality"] == "high"
+                                        else "quality_low")
+                self.text(value_text, self.font_hud, (255, 215, 80), 650, rect.centery,
+                          shadow=False, arabic=(self.lang == "ar" and key != "window_size"))
+        self.text(self.t("settings_hint"), self.font_small, (190, 205, 230), W // 2, 612)
+        hover = self.settings_back_button.collidepoint(self.mouse_pos)
+        pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
+                         self.settings_back_button, border_radius=27)
+        pygame.draw.rect(self.screen, (120, 74, 0), self.settings_back_button, 4,
+                         border_radius=27)
+        self.text(self.t("back"), self.font_mid, (58, 28, 0), W // 2,
+                  self.settings_back_button.centery, shadow=False)
+
+    def draw_pause_menu(self):
+        veil = pygame.Surface((W, H), pygame.SRCALPHA)
+        veil.fill((18, 14, 38, 190))
+        self.screen.blit(veil, (0, 0))
+        self.text(self.t("pause_title"), self.font_big, (255, 215, 80), W // 2, 210)
+        labels = [self.t("resume_button"), self.t("settings_button"),
+                  self.t("main_menu_button")]
+        for i, (rect, label) in enumerate(zip(self.pause_buttons, labels)):
+            selected = i == self.pause_index
+            hover = rect.collidepoint(self.mouse_pos)
+            pygame.draw.rect(self.screen,
+                             (245, 179, 1) if selected else
+                             (74, 62, 128) if hover else (52, 42, 96),
+                             rect, border_radius=31)
+            pygame.draw.rect(self.screen, (245, 195, 70), rect, 3, border_radius=31)
+            self.text(label, self.font_mid,
+                      (58, 28, 0) if selected else (255, 235, 170),
+                      rect.centerx, rect.centery, shadow=False)
+        self.text(self.t("pause_resume"), self.font_small, (220, 230, 245), W // 2, 560)
+        self.text(self.t("pause_restart"), self.font_small, (220, 230, 245), W // 2, 600)
 
     def draw_background(self):
         idx = self.level_idx
@@ -1154,19 +1466,27 @@ class Game:
             pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
                              self.start_button, border_radius=36)
             pygame.draw.rect(self.screen, (120, 74, 0), self.start_button, 4, border_radius=36)
-            self.text(self.t("start"), self.font_mid, (58, 28, 0), W // 2, 373, shadow=False)
+            self.text(self.t("start"), self.font_mid, (58, 28, 0), W // 2,
+                      self.start_button.centery, shadow=False)
             hover = self.patch_button.collidepoint(self.mouse_pos)
             pygame.draw.rect(self.screen, (74, 62, 128) if hover else (52, 42, 96),
                              self.patch_button, border_radius=29)
             pygame.draw.rect(self.screen, (245, 195, 70), self.patch_button, 3, border_radius=29)
             self.text(self.t("patch_button"), self.font_mid, (255, 235, 170),
-                      W // 2, 454, shadow=False)
+                      W // 2, self.patch_button.centery, shadow=False)
+            hover = self.settings_button.collidepoint(self.mouse_pos)
+            pygame.draw.rect(self.screen, (74, 62, 128) if hover else (52, 42, 96),
+                             self.settings_button, border_radius=27)
+            pygame.draw.rect(self.screen, (245, 195, 70), self.settings_button, 3,
+                             border_radius=27)
+            self.text(self.t("settings_button"), self.font_mid, (255, 235, 170),
+                      W // 2, self.settings_button.centery, shadow=False)
             self.text(self.t("menu_keys"), self.font_small,
-                      (255, 255, 255), W // 2, 512)
+                      (255, 255, 255), W // 2, 532)
             self.text(self.t("controls_move"),
-                      self.font_small, (220, 230, 245), W // 2, 556)
+                      self.font_small, (220, 230, 245), W // 2, 568)
             self.text(self.t("controls_other"),
-                      self.font_small, (220, 230, 245), W // 2, 596)
+                      self.font_small, (220, 230, 245), W // 2, 602)
             self.text(self.t("controls_screen"),
                       self.font_small, (220, 230, 245), W // 2, 636)
             if self.update_state == "available":
@@ -1188,9 +1508,10 @@ class Game:
                           self.font_small, (255, 150, 150), W // 2, 690)
         elif self.state == "patch":
             self.draw_patch_notes()
+        elif self.state == "settings":
+            self.draw_settings()
         elif self.state == "pause":
-            self.overlay(self.t("pause_title"),
-                         [self.t("pause_resume"), self.t("pause_restart")])
+            self.draw_pause_menu()
         elif self.state == "clear":
             nxt = self.t("clear_next") if self.level_idx < 2 else self.t("clear_result")
             self.overlay(self.t("clear_title"),
@@ -1211,13 +1532,17 @@ class Game:
 
 def main():
     pygame.init()
-    window = pygame.display.set_mode((W, H), pygame.RESIZABLE)
+    initial = load_settings()
+    windowed_size = tuple(initial["window_size"])
+    fullscreen = initial["fullscreen"]
+    if fullscreen:
+        window = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+    else:
+        window = pygame.display.set_mode(windowed_size, pygame.RESIZABLE)
     pygame.display.set_caption("مغامرة الشامي")
     canvas = pygame.Surface((W, H))          # سطح اللعبة الداخلي 1280×720 دائمًا
     clock = pygame.time.Clock()
     game = Game(canvas)
-    fullscreen = False
-    windowed_size = (W, H)                    # آخر حجم نافذة قبل ملء الشاشة
     running = True
     while running:
         dt = min(clock.tick(FPS) / 1000.0, 0.05)
@@ -1229,14 +1554,13 @@ def main():
                 window = pygame.display.set_mode(windowed_size, pygame.RESIZABLE)
             elif ev.type == pygame.KEYDOWN and ev.key == pygame.K_F11:
                 fullscreen = not fullscreen
+                game.settings["fullscreen"] = fullscreen
+                game.save_all_settings()
                 if fullscreen:
                     windowed_size = window.get_size()
                     window = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
                 else:
                     window = pygame.display.set_mode(windowed_size, pygame.RESIZABLE)
-            elif ev.type == pygame.KEYDOWN and ev.key == pygame.K_ESCAPE and fullscreen:
-                fullscreen = False
-                window = pygame.display.set_mode(windowed_size, pygame.RESIZABLE)
             else:
                 if ev.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEMOTION):
                     win_w, win_h = window.get_size()
@@ -1250,6 +1574,20 @@ def main():
         keys = {k for k in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_a, pygame.K_d,
                             pygame.K_SPACE, pygame.K_w, pygame.K_UP,
                             pygame.K_LSHIFT, pygame.K_RSHIFT) if pressed[k]}
+        if game.display_request:
+            kind, value = game.display_request
+            game.display_request = None
+            if kind == "fullscreen":
+                fullscreen = bool(value)
+                if fullscreen:
+                    windowed_size = window.get_size()
+                    window = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+                else:
+                    windowed_size = tuple(game.settings["window_size"])
+                    window = pygame.display.set_mode(windowed_size, pygame.RESIZABLE)
+            elif kind == "window" and not fullscreen:
+                windowed_size = tuple(value)
+                window = pygame.display.set_mode(windowed_size, pygame.RESIZABLE)
         game.update(dt, keys)
         if game.quit_requested:
             running = False
@@ -1259,7 +1597,9 @@ def main():
         scale = min(win_w / W, win_h / H)
         size = (max(1, int(W * scale)), max(1, int(H * scale)))
         window.fill((0, 0, 0))
-        window.blit(pygame.transform.smoothscale(canvas, size),
+        scaler = (pygame.transform.smoothscale
+                  if game.settings["quality"] == "high" else pygame.transform.scale)
+        window.blit(scaler(canvas, size),
                     ((win_w - size[0]) // 2, (win_h - size[1]) // 2))
         pygame.display.flip()
     pygame.quit()
