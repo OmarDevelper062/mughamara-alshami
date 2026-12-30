@@ -15,4 +15,4 @@ jobs:
         shell: cmd
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: 'gh release create v1.3 dist/MughamaraAlShami-Setup-v1.3.exe --title "مغامرة الشامي v1.3" --notes "شاشة إعدادات: صوت ولغة وجرافيك" || gh release upload v1.3 dist/MughamaraAlShami-Setup-v1.3.exe --clobber'
+        run: 'gh release create v1.4 dist/MughamaraAlShami-Setup-v1.4.exe --title "مغامرة الشامي v1.4" --notes "شاشة إعدادات: صوت ولغة وجرافيك" || gh release upload v1.4 dist/MughamaraAlShami-Setup-v1.4.exe --clobber'
