@@ -21,13 +21,30 @@ import pygame
 W, H = 1280, 720
 FPS = 60
 GRAV = 2200.0
-VERSION = "1.3"
+VERSION = "1.4"
 UPDATE_INFO_URL = ("https://raw.githubusercontent.com/OmarDevelper062/"
                    "mughamara-alshami/main/version.json")
 
 
 # ملاحظات التحديث: أضف إصدارًا جديدًا في أول القائمة عند كل تحديث.
 PATCH_NOTES = [
+    {
+        "version": "1.4",
+        "title": "إصلاح شكل المتجر",
+        "title_en": "Shop layout fixes",
+        "items": [
+            "إصلاح تداخل الكلام داخل بطاقات المتجر: الاسم والوصف والسعر صار لكل واحد مكانه",
+            "إصلاح أزرار أقسام المتجر (الخاصيات والسكنات والثيمات) حتى ما يطلع الكلام برا الزر",
+            "شريط خاصيات جديد أثناء اللعب: خانة واضحة لكل خاصية فيها رقم الزر والاسم والعدد، وبتضوي لما تكون مفعّلة",
+            "إصلاح تداخل المحفظة واسم المرحلة وعدد الليرات بالشريط العلوي أثناء اللعب",
+        ],
+        "items_en": [
+            "Fixed overlapping text inside shop cards: name, description, and price each have their own space",
+            "Fixed the shop section tabs (Powers, Skins, Themes) so text no longer spills out of the buttons",
+            "A new powers bar during play: a clear slot for each power with its key, name, and count, lit up while active",
+            "Fixed the wallet, level name, and lira count overlapping in the top bar during play",
+        ],
+    },
     {
         "version": "1.3",
         "title": "متجر الشامي",
@@ -141,7 +158,7 @@ TEXTS = {
         "shop_powers": "الخاصيات",
         "shop_skins": "السكنات",
         "shop_themes": "الثيمات",
-        "shop_hint": "الأسهم للاختيار   •   Enter للشراء/اللبس   •   Tab لتبديل القسم   •   Esc للرجوع",
+        "shop_hint": "الأسهم للاختيار  •  Enter شراء/تفعيل  •  Tab تبديل القسم  •  Esc رجوع",
         "owned": "عندك: {n}",
         "equipped": "مفعّل ✓",
         "equip": "فعّل",
@@ -178,6 +195,10 @@ TEXTS = {
         "theme_spring_desc": "سماء خضرا منعشة",
         "free": "مجاني",
         "hud_powers": "1 قلب({heart})  2 درع({shield})  3/F تجميد({freeze})  4 مضاعفة({double})  5 مغناطيس({magnet})  إنقاذ({revive})",
+        "power_heart_short": "قلب", "power_shield_short": "درع",
+        "power_freeze_short": "تجميد", "power_double_short": "مضاعفة",
+        "power_magnet_short": "مغناطيس", "power_revive_short": "إنقاذ",
+        "power_auto": "تلقائي",
         "revived": "الإنقاذ اشتغل! رجع لك قلبين",
         "frozen": "تجمّد الأعداء!",
         "shield_on": "الدرع مفعّل",
@@ -238,7 +259,7 @@ TEXTS = {
         "shop_powers": "Powers",
         "shop_skins": "Skins",
         "shop_themes": "Themes",
-        "shop_hint": "Arrows to select   •   Enter to buy/equip   •   Tab to switch section   •   Esc to go back",
+        "shop_hint": "Arrows select  •  Enter buy/equip  •  Tab section  •  Esc back",
         "owned": "Owned: {n}",
         "equipped": "Equipped ✓",
         "equip": "Equip",
@@ -275,6 +296,10 @@ TEXTS = {
         "theme_spring_desc": "A fresh green sky",
         "free": "Free",
         "hud_powers": "1 Heart({heart})  2 Shield({shield})  3/F Freeze({freeze})  4 Double({double})  5 Magnet({magnet})  Revive({revive})",
+        "power_heart_short": "Heart", "power_shield_short": "Shield",
+        "power_freeze_short": "Freeze", "power_double_short": "Double",
+        "power_magnet_short": "Magnet", "power_revive_short": "Revive",
+        "power_auto": "Auto",
         "revived": "Revive worked! Two hearts back",
         "frozen": "Enemies frozen!",
         "shield_on": "Shield active",
@@ -602,6 +627,11 @@ class Game:
         self.font_mid = load_font(40)
         self.font_small = load_font(27)
         self.font_hud = load_font(30)
+        self.font_name = load_font(27)
+        self.font_desc = load_font(23)
+        self.font_hint = load_font(22)
+        self.font_slot = load_font(21)
+        self.font_key = load_font(17)
         self.settings = load_settings()
         self.muted = self.settings["muted"]
         self.sounds = {}
@@ -649,7 +679,7 @@ class Game:
         self.shop_button = pygame.Rect(W // 2 - 170, 360, 340, 54)
         self.patch_button = pygame.Rect(W // 2 - 170, 422, 340, 50)
         self.settings_button = pygame.Rect(W // 2 - 170, 480, 340, 50)
-        self.shop_back_button = pygame.Rect(W // 2 - 130, 648, 260, 50)
+        self.shop_back_button = pygame.Rect(W // 2 - 130, 634, 260, 48)
         self.pause_buttons = [pygame.Rect(W // 2 - 190, 300 + i * 78, 380, 62)
                               for i in range(3)]
         self.settings_back_button = pygame.Rect(W // 2 - 130, 632, 260, 54)
@@ -729,13 +759,13 @@ class Game:
 
     def shop_card_rect(self, i):
         cols = 3
-        cw, ch, gap = 360, 168, 24
+        cw, ch, gap = 372, 168, 20
         x0 = (W - (cols * cw + (cols - 1) * gap)) // 2
         return pygame.Rect(x0 + (i % cols) * (cw + gap),
-                           214 + (i // cols) * (ch + gap), cw, ch)
+                           212 + (i // cols) * (ch + gap), cw, ch)
 
     def shop_tab_rect(self, i):
-        return pygame.Rect(W // 2 - 330 + i * 226, 146, 212, 52)
+        return pygame.Rect(W // 2 - 344 + i * 234, 142, 220, 54)
 
     def open_shop(self):
         self.state = "shop"
@@ -1383,6 +1413,18 @@ class Game:
             lines.append(current)
         return lines or [""]
 
+
+    def _text_w(self, s, font, arabic=None):
+        if arabic is None:
+            arabic = self.lang == "ar"
+        return font.size(ar(s) if arabic else s)[0]
+
+    def _fit_font(self, s, fonts, max_width, arabic=None):
+        for font in fonts:
+            if self._text_w(s, font, arabic) <= max_width:
+                return font
+        return fonts[-1]
+
     def draw_patch_notes(self):
         veil = pygame.Surface((W, H), pygame.SRCALPHA)
         veil.fill((14, 12, 34, 218))
@@ -1511,13 +1553,19 @@ class Game:
 
     def draw_shop(self):
         veil = pygame.Surface((W, H), pygame.SRCALPHA)
-        veil.fill((14, 12, 34, 225))
+        veil.fill((14, 12, 34, 238))
         self.screen.blit(veil, (0, 0))
-        self.text(self.t("shop_title"), self.font_big, (255, 215, 80), W // 2, 52)
-        pygame.draw.ellipse(self.screen, (245, 190, 40), (W // 2 - 150, 96, 24, 32))
-        pygame.draw.ellipse(self.screen, (255, 220, 90), (W // 2 - 150, 96, 24, 32), 3)
-        self.text(self.t("wallet", coins=self.wallet), self.font_hud,
-                  (255, 225, 120), W // 2 + 24, 112, shadow=False)
+        self.text(self.t("shop_title"), self.font_big, (255, 215, 80), W // 2, 44)
+        # محفظة داخل كبسولة مقاسة على قدّ النص حتى ما تتداخل العملة مع الكلام
+        wallet_txt = self.t("wallet", coins=self.wallet)
+        tw = self._text_w(wallet_txt, self.font_hud)
+        pill = pygame.Rect(W // 2 - (tw + 76) // 2, 86, tw + 76, 44)
+        pygame.draw.rect(self.screen, (40, 34, 74), pill, border_radius=22)
+        pygame.draw.rect(self.screen, (245, 195, 70), pill, 2, border_radius=22)
+        pygame.draw.ellipse(self.screen, (245, 190, 40), (pill.x + 14, pill.y + 7, 22, 30))
+        pygame.draw.ellipse(self.screen, (255, 220, 90), (pill.x + 14, pill.y + 7, 22, 30), 3)
+        self.text(wallet_txt, self.font_hud, (255, 225, 120),
+                  pill.centerx + 16, pill.centery, shadow=False)
         tab_keys = ["shop_powers", "shop_skins", "shop_themes"]
         for i, tkey in enumerate(tab_keys):
             rect = self.shop_tab_rect(i)
@@ -1526,9 +1574,12 @@ class Game:
             pygame.draw.rect(self.screen,
                              (245, 179, 1) if selected else
                              (74, 62, 128) if hover else (52, 42, 96),
-                             rect, border_radius=28)
-            pygame.draw.rect(self.screen, (245, 195, 70), rect, 3, border_radius=28)
-            self.text(self.t(tkey), self.font_mid,
+                             rect, border_radius=27)
+            pygame.draw.rect(self.screen, (245, 195, 70), rect, 3, border_radius=27)
+            tab_font = self._fit_font(self.t(tkey),
+                                      [self.font_hud, self.font_name, self.font_desc],
+                                      rect.w - 36)
+            self.text(self.t(tkey), tab_font,
                       (58, 28, 0) if selected else (255, 235, 170),
                       rect.centerx, rect.centery, shadow=False)
         prefixes = ["power_", "skin_", "theme_"]
@@ -1542,22 +1593,30 @@ class Game:
                              rect, border_radius=20)
             pygame.draw.rect(self.screen, (245, 195, 70) if selected else (90, 78, 140),
                              rect, 4 if selected else 2, border_radius=20)
-            self.text(ico, self.font_mid, (255, 255, 255), rect.x + 46, rect.y + 46,
+            # أيقونة داخل دائرة بزاوية البطاقة
+            pygame.draw.circle(self.screen, (28, 24, 52), (rect.x + 44, rect.y + 42), 29)
+            pygame.draw.circle(self.screen, (245, 195, 70), (rect.x + 44, rect.y + 42), 29, 2)
+            ico_font = self._fit_font(ico, [self.font_hud, self.font_name, self.font_desc],
+                                      46, arabic=False)
+            self.text(ico, ico_font, (255, 255, 255), rect.x + 44, rect.y + 42,
                       shadow=False, arabic=False)
             name = self.t(prefixes[self.shop_tab] + key)
             desc = self.t(prefixes[self.shop_tab] + key + "_desc")
+            name_font = self._fit_font(name, [self.font_hud, self.font_name, self.font_desc],
+                                       rect.w - 112)
+            lines = self._wrap_text(desc, self.font_desc, rect.w - 112)[:2]
             if self.lang == "ar":
-                self.text_right(name, self.font_hud, (255, 240, 200),
-                                rect.right - 24, rect.y + 40, shadow=False)
-                for j, line in enumerate(self._wrap_text(desc, self.font_small, 238)):
-                    self.text_right(line, self.font_small, (210, 220, 240),
-                                    rect.right - 24, rect.y + 76 + j * 28, shadow=False)
+                self.text_right(name, name_font, (255, 240, 200),
+                                rect.right - 20, rect.y + 38, shadow=False)
+                for j, line in enumerate(lines):
+                    self.text_right(line, self.font_desc, (210, 220, 240),
+                                    rect.right - 20, rect.y + 70 + j * 26, shadow=False)
             else:
-                self.text_left(name, self.font_hud, (255, 240, 200),
-                               rect.x + 96, rect.y + 40, shadow=False)
-                for j, line in enumerate(self._wrap_text(desc, self.font_small, 238)):
-                    self.text_left(line, self.font_small, (210, 220, 240),
-                                   rect.x + 24, rect.y + 76 + j * 28, shadow=False)
+                self.text_left(name, name_font, (255, 240, 200),
+                               rect.x + 86, rect.y + 38, shadow=False)
+                for j, line in enumerate(lines):
+                    self.text_left(line, self.font_desc, (210, 220, 240),
+                                   rect.x + 86, rect.y + 70 + j * 26, shadow=False)
             if self.shop_tab == 0:
                 status = self.t("owned", n=self.inventory[key])
                 action = self.t("buy", price=price)
@@ -1573,25 +1632,36 @@ class Game:
                     status = ""
                     action = self.t("free") if price == 0 else self.t("buy", price=price)
                     afford = self.wallet >= price
+            btn = pygame.Rect(rect.right - 162, rect.bottom - 56, 142, 44)
             if status:
-                self.text(status, self.font_small, (160, 240, 150),
-                          rect.x + 76, rect.bottom - 30, shadow=False)
-            btn = pygame.Rect(rect.right - 150, rect.bottom - 52, 128, 40)
+                st_font = self._fit_font(status, [self.font_desc, self.font_hint],
+                                         btn.x - rect.x - 36)
+                self.text_left(status, st_font, (160, 240, 150),
+                               rect.x + 20, btn.centery, shadow=False)
             pygame.draw.rect(self.screen,
                              (245, 179, 1) if afford else (90, 84, 100),
-                             btn, border_radius=20)
-            self.text(action, self.font_small,
+                             btn, border_radius=22)
+            act_font = self._fit_font(action, [self.font_desc, self.font_hint, self.font_key], btn.w - 24)
+            self.text(action, act_font,
                       (58, 28, 0) if afford else (200, 200, 210),
                       btn.centerx, btn.centery, shadow=False)
         if self.shop_msg_t > 0 and self.shop_msg:
-            self.text(self.shop_msg, self.font_hud, (160, 240, 150), W // 2, 606)
-        self.text(self.t("shop_hint"), self.font_small, (190, 205, 230), W // 2, 630)
+            mw = self._text_w(self.shop_msg, self.font_desc) + 44
+            mpill = pygame.Rect(W // 2 - mw // 2, 570, mw, 32)
+            pygame.draw.rect(self.screen, (24, 60, 40), mpill, border_radius=17)
+            pygame.draw.rect(self.screen, (120, 220, 140), mpill, 2, border_radius=17)
+            self.text(self.shop_msg, self.font_desc, (160, 240, 150),
+                      W // 2, mpill.centery, shadow=False)
+        hint_font = self._fit_font(self.t("shop_hint"),
+                                   [self.font_hint, self.font_key], W - 80)
+        self.text(self.t("shop_hint"), hint_font, (190, 205, 230), W // 2, 617,
+                  shadow=False)
         hover = self.shop_back_button.collidepoint(self.mouse_pos)
         pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
-                         self.shop_back_button, border_radius=25)
+                         self.shop_back_button, border_radius=24)
         pygame.draw.rect(self.screen, (120, 74, 0), self.shop_back_button, 4,
-                         border_radius=25)
-        self.text(self.t("back"), self.font_mid, (58, 28, 0), W // 2,
+                         border_radius=24)
+        self.text(self.t("back"), self.font_hud, (58, 28, 0), W // 2,
                   self.shop_back_button.centery, shadow=False)
 
     def draw_pause_menu(self):
@@ -1880,24 +1950,95 @@ class Game:
             pygame.draw.circle(self.screen, (232, 52, 72), (hx + 9, hy - 5), 11)
             pygame.draw.polygon(self.screen, (232, 52, 72),
                                 [(hx - 19, hy - 1), (hx + 19, hy - 1), (hx, hy + 20)])
-        pygame.draw.ellipse(self.screen, (245, 190, 40), (300, 13, 24, 32))
-        pygame.draw.ellipse(self.screen, (255, 220, 90), (300, 13, 24, 32), 3)
-        self.text(str(self.coins_total), self.font_hud, (255, 225, 120), 368, 30, shadow=False)
-        self.text(self.level_name(), self.font_hud, (255, 255, 255), W // 2, 30, shadow=False)
+        # ليرات الجولة ثم المحفظة بعدها مباشرة (مقاسة، بدون تداخل)
+        coin_x = 44 + max(self.hearts, 3) * 42 + 14
+        pygame.draw.ellipse(self.screen, (245, 190, 40), (coin_x, 13, 24, 32))
+        pygame.draw.ellipse(self.screen, (255, 220, 90), (coin_x, 13, 24, 32), 3)
+        coins_txt = str(self.coins_total)
+        self.text_left(coins_txt, self.font_hud, (255, 225, 120),
+                       coin_x + 32, 30, shadow=False)
+        wallet_x = coin_x + 32 + self._text_w(coins_txt, self.font_hud, arabic=False) + 26
+        wallet_txt = self.t("wallet", coins=self.wallet)
+        wallet_font = self._fit_font(wallet_txt, [self.font_desc, self.font_hint], 300)
+        self.text_left(wallet_txt, wallet_font, (255, 225, 120),
+                       wallet_x, 30, shadow=False)
+        wallet_end = wallet_x + self._text_w(wallet_txt, wallet_font)
         mm, ss = divmod(int(self.time), 60)
-        self.text(f"{mm:02d}:{ss:02d}", self.font_hud, (255, 255, 255), W - 90, 30, shadow=False)
+        time_txt = f"{mm:02d}:{ss:02d}"
+        self.text_right(time_txt, self.font_hud, (255, 255, 255), W - 24, 30,
+                        shadow=False)
+        # اسم المرحلة بالنص بين المحفظة والوقت، ويصغر إذا ضاق المكان
+        level_txt = self.level_name()
+        avail = (W - 130) - wallet_end - 24
+        level_font = self._fit_font(level_txt,
+                                    [self.font_hud, self.font_name, self.font_desc],
+                                    max(avail, 80))
+        self.text(level_txt, level_font, (255, 255, 255),
+                  (wallet_end + W - 130) // 2, 30, shadow=False)
         if self.big > 0:
-            self.text(self.t("falafel_shield"), self.font_small, (160, 240, 150), W - 250, 30, shadow=False)
-        self.text(self.t("wallet", coins=self.wallet), self.font_small,
-                  (255, 225, 120), 448, 30, shadow=False)
+            shield_txt = self.t("falafel_shield")
+            sw = self._text_w(shield_txt, self.font_desc)
+            pill = pygame.Rect(W - sw - 56, 68, sw + 32, 38)
+            pygame.draw.rect(self.screen, (24, 60, 40), pill, border_radius=19)
+            pygame.draw.rect(self.screen, (120, 220, 140), pill, 2, border_radius=19)
+            self.text(shield_txt, self.font_desc, (160, 240, 150),
+                      pill.centerx, pill.centery, shadow=False)
         if self.state in ("play", "pause"):
-            bar = pygame.Rect(190, H - 44, 900, 36)
-            pygame.draw.rect(self.screen, (30, 24, 44), bar, border_radius=18)
-            pygame.draw.rect(self.screen, (245, 195, 70), bar, 2, border_radius=18)
-            self.text(self.t("hud_powers", **self.inventory), self.font_small,
-                      (255, 240, 200), W // 2, H - 26, shadow=False)
+            self.draw_powers_bar()
         if self.toast_t > 0 and self.toast:
             self.text(self.toast, self.font_mid, (160, 240, 255), W // 2, 108)
+
+    def draw_powers_bar(self):
+        """شريط خاصيات: خانة مستقلة لكل خاصية (زر + أيقونة + اسم + عدد)."""
+        keys = {"heart": "1", "shield": "2", "freeze": "3/F",
+                "double": "4", "magnet": "5", "revive": self.t("power_auto")}
+        active = {"heart": False, "shield": self.shield_on,
+                  "freeze": self.freeze_t > 0, "double": self.double_on,
+                  "magnet": self.magnet_t > 0, "revive": False}
+        timers = {"freeze": self.freeze_t, "magnet": self.magnet_t}
+        slot_w, slot_h, gap = 196, 58, 10
+        x0 = (W - (6 * slot_w + 5 * gap)) // 2
+        y = H - slot_h - 10
+        for i, (key, _price, ico) in enumerate(SHOP_POWERS):
+            rect = pygame.Rect(x0 + i * (slot_w + gap), y, slot_w, slot_h)
+            count = self.inventory.get(key, 0)
+            is_active = active.get(key, False)
+            bg = pygame.Surface((slot_w, slot_h), pygame.SRCALPHA)
+            bg.fill((46, 90, 60, 235) if is_active else (30, 24, 44, 225))
+            self.screen.blit(bg, rect.topleft)
+            border = (120, 240, 150) if is_active else                 (245, 195, 70) if count > 0 else (110, 100, 130)
+            pygame.draw.rect(self.screen, border, rect, 3 if is_active else 2,
+                             border_radius=14)
+            # شارة رقم الزر
+            key_txt = keys[key]
+            kw = self._text_w(key_txt, self.font_key, arabic=False) + 16
+            badge = pygame.Rect(rect.x + 8, rect.y + 7, max(kw, 30), 24)
+            pygame.draw.rect(self.screen, (245, 240, 220), badge, border_radius=7)
+            pygame.draw.rect(self.screen, (150, 120, 70), badge, 2, border_radius=7)
+            self.text(key_txt, self.font_key, (58, 40, 10),
+                      badge.centerx, badge.centery, shadow=False,
+                      arabic=(key == "revive" and self.lang == "ar"))
+            # عدّاد الملكية / الوقت المتبقي
+            if key in timers and timers[key] > 0:
+                count_txt = f"{int(math.ceil(timers[key]))}s"
+            else:
+                count_txt = f"×{count}"
+            cw = self._text_w(count_txt, self.font_key, arabic=False) + 18
+            cbadge = pygame.Rect(rect.right - cw - 8, rect.y + 7, cw, 24)
+            pygame.draw.rect(self.screen,
+                             (245, 179, 1) if count > 0 or is_active else (80, 74, 96),
+                             cbadge, border_radius=12)
+            self.text(count_txt, self.font_key,
+                      (58, 28, 0) if count > 0 or is_active else (200, 200, 210),
+                      cbadge.centerx, cbadge.centery, shadow=False, arabic=False)
+            # الأيقونة والاسم بسطر واحد تحت الشارات
+            name = self.t("power_" + key + "_short")
+            label = f"{ico} {name}"
+            lab_font = self._fit_font(label, [self.font_slot, self.font_hint],
+                                      slot_w - 20)
+            color = (255, 255, 255) if count > 0 or is_active else (170, 165, 185)
+            self.text(label, lab_font, color, rect.centerx, rect.y + 43,
+                      shadow=False)
 
     def overlay(self, title, lines, color=(255, 215, 80)):
         veil = pygame.Surface((W, H), pygame.SRCALPHA)
@@ -1918,7 +2059,8 @@ class Game:
             if e["alive"]:
                 self.draw_enemy(e)
         self.draw_hero()
-        self.draw_hud()
+        if self.state not in ("menu", "shop", "patch", "settings"):
+            self.draw_hud()
         if self.state == "menu":
             veil = pygame.Surface((W, H), pygame.SRCALPHA)
             veil.fill((18, 14, 38, 120))

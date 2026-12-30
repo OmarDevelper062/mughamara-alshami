@@ -101,31 +101,46 @@
   }
   .touch button:active{background:rgba(242,179,61,.4)}
   .shop-overlay{position:absolute;inset:0;overflow:auto;padding:18px;line-height:1.5;
-    background:linear-gradient(180deg,rgba(10,22,28,.88),rgba(10,22,28,.95));z-index:5}
+    background:linear-gradient(180deg,rgba(10,22,28,.92),rgba(10,22,28,.97));z-index:5}
   .shop-overlay[hidden]{display:none}
-  .shop-overlay h2{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(26px,4vw,40px);margin:0;text-align:center;color:var(--gold)}
-  .shop-wallet{text-align:center;font-family:"Cairo",sans-serif;font-weight:900;font-size:20px;margin:4px 0 12px}
-  .shop-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
-  .shop-tabs button{font-family:"Cairo",sans-serif;font-weight:900;font-size:17px;cursor:pointer;min-height:48px;
-    color:var(--ink);background:rgba(255,247,232,.08);border:1px solid var(--line);border-radius:999px;padding:10px 26px}
+  .shop-overlay h2{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(26px,4vw,40px);line-height:1.35;margin:0;text-align:center;color:var(--gold)}
+  .shop-wallet{text-align:center;font-family:"Cairo",sans-serif;font-weight:900;font-size:20px;line-height:1.4;margin:6px auto 14px;
+    width:fit-content;max-width:100%;padding:6px 22px;border:1px solid var(--line);border-radius:999px;background:rgba(255,247,232,.07)}
+  .shop-tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+  .shop-tabs button{font-family:"Cairo",sans-serif;font-weight:900;font-size:17px;line-height:1.35;cursor:pointer;min-height:50px;
+    flex:1 1 150px;max-width:230px;padding:10px 14px;white-space:normal;overflow-wrap:break-word;
+    color:var(--ink);background:rgba(255,247,232,.08);border:1px solid var(--line);border-radius:999px}
   .shop-tabs button.active{background:var(--gold);color:#3a2403}
-  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:920px;margin:0 auto}
-  .shop-card{background:rgba(27,43,51,.92);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
-  .shop-card .ico{font-size:40px;line-height:1.2}
-  .shop-card h3{font-family:"Cairo",sans-serif;margin:4px 0;font-size:19px}
-  .shop-card p{color:var(--muted);margin:0 0 10px;font-size:14.5px;min-height:42px}
-  .shop-card .own{color:#a8d97a;font-weight:800;min-height:22px}
-  .shop-card button{font-family:"Cairo",sans-serif;font-weight:900;font-size:16px;cursor:pointer;min-height:46px;
-    background:linear-gradient(180deg,#ffc95e,#ef9f22);color:#3a2403;border:none;border-radius:999px;padding:10px 26px}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:14px;max-width:920px;margin:0 auto}
+  .shop-card{display:flex;flex-direction:column;align-items:center;gap:4px;
+    background:rgba(27,43,51,.92);border:1px solid var(--line);border-radius:16px;padding:18px 16px;text-align:center}
+  .shop-card .ico{font-size:38px;line-height:1.25}
+  .shop-card h3{font-family:"Cairo",sans-serif;margin:2px 0;font-size:19px;line-height:1.4;overflow-wrap:break-word;max-width:100%}
+  .shop-card p{color:var(--muted);margin:0;font-size:14.5px;line-height:1.65;flex:1;overflow-wrap:break-word;max-width:100%}
+  .shop-card .own{color:#a8d97a;font-weight:800;line-height:1.4;min-height:24px;margin-top:6px}
+  .shop-card button{font-family:"Cairo",sans-serif;font-weight:900;font-size:16px;line-height:1.35;cursor:pointer;min-height:48px;min-width:150px;max-width:100%;
+    background:linear-gradient(180deg,#ffc95e,#ef9f22);color:#3a2403;border:none;border-radius:999px;padding:10px 26px;white-space:normal}
   .shop-card button:disabled{background:#5a5464;color:#cfc9d8;cursor:not-allowed}
-  .shop-msg{text-align:center;font-weight:900;color:#a8d97a;min-height:26px;margin-top:10px}
+  .shop-msg{text-align:center;font-weight:900;color:#a8d97a;line-height:1.5;min-height:28px;margin-top:12px}
   .shop-back{display:block;margin:14px auto 4px}
-  .powerbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;
-    background:rgba(27,43,51,.75);border:1px solid var(--line);border-radius:14px;padding:10px 14px;
+  .powerbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px;align-items:stretch;margin-top:12px;
+    background:rgba(27,43,51,.75);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
     font-family:"Cairo",sans-serif;font-weight:800}
-  .powerbar button{font-family:"Cairo",sans-serif;font-weight:800;font-size:14.5px;cursor:pointer;min-height:44px;
-    color:var(--ink);background:rgba(255,247,232,.08);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
-  .powerbar button:disabled{opacity:.45;cursor:not-allowed}
+  .powerbar .pow-slot{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center;
+    font-family:"Cairo",sans-serif;font-weight:800;font-size:15px;line-height:1.4;cursor:pointer;min-height:64px;
+    color:var(--ink);background:rgba(255,247,232,.08);border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+  .powerbar .pow-slot:disabled{opacity:.5;cursor:not-allowed}
+  .powerbar .pow-slot.active{background:rgba(70,160,90,.35);border-color:#7ee2a0;color:#eaffef}
+  .powerbar .pow-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .powerbar .pow-count{background:var(--gold);color:#3a2403;border-radius:999px;padding:1px 12px;font-weight:900;min-width:44px}
+  .powerbar .pow-slot:disabled .pow-count{background:#5a5464;color:#cfc9d8}
+  .powerbar .pow-name{overflow-wrap:break-word}
+  .powerbar .pow-label{align-self:center;color:var(--muted);font-size:15px}
+  @media (max-width:640px){
+    .shop-overlay{padding:12px 10px}
+    .shop-tabs button{flex-basis:110px;font-size:15.5px;min-height:46px;padding:8px 8px}
+    .shop-card{padding:14px 12px}
+  }
   @media (pointer:coarse){ .touch{display:flex} }
   @media (max-width:640px){
     body{padding:14px 10px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
@@ -194,13 +209,12 @@
   </div>
 
   <div class="powerbar" aria-label="خاصيات المتجر">
-    <span>الخاصيات:</span>
-    <button type="button" data-power="heart">❤️ قلب <kbd>1</kbd> (<span id="pow-heart">0</span>)</button>
-    <button type="button" data-power="shield">🛡️ درع <kbd>2</kbd> (<span id="pow-shield">0</span>)</button>
-    <button type="button" data-power="freeze">❄️ تجميد الأعداء <kbd>3</kbd>/<kbd>F</kbd> (<span id="pow-freeze">0</span>)</button>
-    <button type="button" data-power="double">✨ مضاعفة الليرات <kbd>4</kbd> (<span id="pow-double">0</span>)</button>
-    <button type="button" data-power="magnet">🧲 مغناطيس <kbd>5</kbd> (<span id="pow-magnet">0</span>)</button>
-    <span>🛟 إنقاذ (<span id="pow-revive">0</span>)</span>
+    <button type="button" class="pow-slot" data-power="heart"><span class="pow-top"><kbd>1</kbd><span class="pow-count" id="pow-heart">×0</span></span><span class="pow-name">❤️ قلب إضافي</span></button>
+    <button type="button" class="pow-slot" data-power="shield"><span class="pow-top"><kbd>2</kbd><span class="pow-count" id="pow-shield">×0</span></span><span class="pow-name">🛡️ درع الحماية</span></button>
+    <button type="button" class="pow-slot" data-power="freeze"><span class="pow-top"><kbd>3</kbd>/<kbd>F</kbd><span class="pow-count" id="pow-freeze">×0</span></span><span class="pow-name">❄️ تجميد الأعداء</span></button>
+    <button type="button" class="pow-slot" data-power="double"><span class="pow-top"><kbd>4</kbd><span class="pow-count" id="pow-double">×0</span></span><span class="pow-name">✨ مضاعفة الليرات</span></button>
+    <button type="button" class="pow-slot" data-power="magnet"><span class="pow-top"><kbd>5</kbd><span class="pow-count" id="pow-magnet">×0</span></span><span class="pow-name">🧲 مغناطيس الليرات</span></button>
+    <div class="pow-slot" id="powReviveSlot"><span class="pow-top"><span class="pow-label">تلقائي</span><span class="pow-count" id="pow-revive">×0</span></span><span class="pow-name">🛟 إنقاذ</span></div>
   </div>
 
   <div class="touch" aria-hidden="false">
@@ -539,13 +553,23 @@ function updateHud(){
   hudHearts.textContent = hearts || '—';
   hudTime.textContent = Math.max(0, Math.ceil(timeLeft));
   document.getElementById('hudWallet').textContent = save.wallet;
+  var activeMap = {heart:false, shield:shieldOn, freeze:freezeT > 0,
+                   double:doubleOn, magnet:magnetT > 0, revive:false};
+  var timerMap = {freeze:freezeT, magnet:magnetT};
   SHOP_POWERS.forEach(function(it){
     var el = document.getElementById('pow-' + it.id);
-    if(el) el.textContent = save.inventory[it.id];
+    if(el){
+      el.textContent = (timerMap[it.id] > 0)
+        ? Math.ceil(timerMap[it.id]) + 's'
+        : '×' + save.inventory[it.id];
+    }
   });
   document.querySelectorAll('[data-power]').forEach(function(b){
-    b.disabled = save.inventory[b.dataset.power] <= 0;
+    b.disabled = save.inventory[b.dataset.power] <= 0 && !activeMap[b.dataset.power];
+    b.classList.toggle('active', !!activeMap[b.dataset.power]);
   });
+  var reviveSlot = document.getElementById('powReviveSlot');
+  if(reviveSlot) reviveSlot.style.opacity = save.inventory.revive > 0 ? '1' : '.55';
 }
 function showOverlay(title, text, btn){
   ovTitle.textContent = title;
@@ -715,8 +739,10 @@ function update(dt){
   if(state !== 'playing') return;
 
   timeLeft -= dt;
+  var _powSec = Math.ceil(freezeT) + ':' + Math.ceil(magnetT);
   freezeT = Math.max(0, freezeT - dt);
   magnetT = Math.max(0, magnetT - dt);
+  if(_powSec !== Math.ceil(freezeT) + ':' + Math.ceil(magnetT)) updateHud();
   if(timeLeft <= 0){ timeLeft = 0; updateHud(); die(); return; }
   if(Math.ceil(timeLeft) !== +hudTime.textContent) updateHud();
   musicTick(dt);
