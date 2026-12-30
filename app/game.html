@@ -100,6 +100,32 @@
     touch-action:none;-webkit-user-select:none;user-select:none;
   }
   .touch button:active{background:rgba(242,179,61,.4)}
+  .shop-overlay{position:absolute;inset:0;overflow:auto;padding:18px;line-height:1.5;
+    background:linear-gradient(180deg,rgba(10,22,28,.88),rgba(10,22,28,.95));z-index:5}
+  .shop-overlay[hidden]{display:none}
+  .shop-overlay h2{font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(26px,4vw,40px);margin:0;text-align:center;color:var(--gold)}
+  .shop-wallet{text-align:center;font-family:"Cairo",sans-serif;font-weight:900;font-size:20px;margin:4px 0 12px}
+  .shop-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+  .shop-tabs button{font-family:"Cairo",sans-serif;font-weight:900;font-size:17px;cursor:pointer;min-height:48px;
+    color:var(--ink);background:rgba(255,247,232,.08);border:1px solid var(--line);border-radius:999px;padding:10px 26px}
+  .shop-tabs button.active{background:var(--gold);color:#3a2403}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:920px;margin:0 auto}
+  .shop-card{background:rgba(27,43,51,.92);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+  .shop-card .ico{font-size:40px;line-height:1.2}
+  .shop-card h3{font-family:"Cairo",sans-serif;margin:4px 0;font-size:19px}
+  .shop-card p{color:var(--muted);margin:0 0 10px;font-size:14.5px;min-height:42px}
+  .shop-card .own{color:#a8d97a;font-weight:800;min-height:22px}
+  .shop-card button{font-family:"Cairo",sans-serif;font-weight:900;font-size:16px;cursor:pointer;min-height:46px;
+    background:linear-gradient(180deg,#ffc95e,#ef9f22);color:#3a2403;border:none;border-radius:999px;padding:10px 26px}
+  .shop-card button:disabled{background:#5a5464;color:#cfc9d8;cursor:not-allowed}
+  .shop-msg{text-align:center;font-weight:900;color:#a8d97a;min-height:26px;margin-top:10px}
+  .shop-back{display:block;margin:14px auto 4px}
+  .powerbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;
+    background:rgba(27,43,51,.75);border:1px solid var(--line);border-radius:14px;padding:10px 14px;
+    font-family:"Cairo",sans-serif;font-weight:800}
+  .powerbar button{font-family:"Cairo",sans-serif;font-weight:800;font-size:14.5px;cursor:pointer;min-height:44px;
+    color:var(--ink);background:rgba(255,247,232,.08);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+  .powerbar button:disabled{opacity:.45;cursor:not-allowed}
   @media (pointer:coarse){ .touch{display:flex} }
   @media (max-width:640px){
     body{padding:14px 10px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
@@ -135,7 +161,9 @@
     </div>
     <div class="stat"><small>القلوب</small><span class="hearts" id="hudHearts">♥♥♥</span></div>
     <div class="stat"><small>الوقت</small><span id="hudTime">300</span></div>
+    <div class="stat"><small>المحفظة</small><span id="hudWallet">0</span><small>ليرة</small></div>
     <div class="spacer"></div>
+    <button type="button" id="btnShop">🛒 المتجر</button>
     <button type="button" id="btnPause">إيقاف مؤقت</button>
     <button type="button" id="btnRestart">إعادة المرحلة</button>
     <button type="button" id="btnSound">الصوت: شغّال</button>
@@ -150,7 +178,29 @@
         <button type="button" class="big-btn" id="ovBtn">ابدأ اللعب</button>
         <div class="hint">أو اضغط <kbd>Enter</kbd> للبدء</div>
       </div>
+      <div class="shop-overlay" id="shopOverlay" hidden>
+        <h2>🛒 متجر الشامي</h2>
+        <div class="shop-wallet">محفظتك: <span id="shopWallet">0</span> ليرة</div>
+        <div class="shop-tabs" role="tablist">
+          <button type="button" data-tab="powers" class="active">الخاصيات</button>
+          <button type="button" data-tab="skins">السكنات</button>
+          <button type="button" data-tab="themes">الثيمات</button>
+        </div>
+        <div class="shop-grid" id="shopGrid"></div>
+        <div class="shop-msg" id="shopMsg" aria-live="polite"></div>
+        <button type="button" class="big-btn shop-back" id="shopBack">رجوع</button>
+      </div>
     </div>
+  </div>
+
+  <div class="powerbar" aria-label="خاصيات المتجر">
+    <span>الخاصيات:</span>
+    <button type="button" data-power="heart">❤️ قلب <kbd>1</kbd> (<span id="pow-heart">0</span>)</button>
+    <button type="button" data-power="shield">🛡️ درع <kbd>2</kbd> (<span id="pow-shield">0</span>)</button>
+    <button type="button" data-power="freeze">❄️ تجميد الأعداء <kbd>3</kbd>/<kbd>F</kbd> (<span id="pow-freeze">0</span>)</button>
+    <button type="button" data-power="double">✨ مضاعفة الليرات <kbd>4</kbd> (<span id="pow-double">0</span>)</button>
+    <button type="button" data-power="magnet">🧲 مغناطيس <kbd>5</kbd> (<span id="pow-magnet">0</span>)</button>
+    <span>🛟 إنقاذ (<span id="pow-revive">0</span>)</span>
   </div>
 
   <div class="touch" aria-hidden="false">
@@ -170,6 +220,8 @@
     <span class="grp">إيقاف مؤقت <kbd>P</kbd></span>
     <span class="grp">إعادة <kbd>R</kbd></span>
     <span class="grp">كتم الصوت <kbd>M</kbd></span>
+    <span class="grp">المتجر <kbd>S</kbd></span>
+    <span class="grp">الخاصيات <kbd>1</kbd>–<kbd>5</kbd> و<kbd>F</kbd> للتجميد</span>
   </div>
 
   <p class="goal">الهدف: اوصل لنافورة الساحة بنهاية كل مرحلة. <b>سندويشة الفلافل</b> بتكبّرك وبتحميك من ضربة، و<b>كاسة الشاي</b> بتعطيك قلب إضافي. كل ٣٠ ليرة = قلب جديد. انتبه من الحفر والعقارب!</p>
@@ -327,6 +379,139 @@ var player, items = [], particles = [], popups = [], bumpAnims = {};
 var keys = {left:false, right:false, jump:false, run:false};
 var jumpBuffer = 0, coyote = 0, deathTimer = 0, clearTimer = 0;
 
+/* ---------- متجر الشامي ---------- */
+var SHOP_POWERS = [
+  {id:'heart', price:25, ico:'❤️', name:'قلب إضافي', desc:'زر 1: قلب إضافي أثناء اللعب'},
+  {id:'shield', price:30, ico:'🛡️', name:'درع الحماية', desc:'زر 2: درع يحميك من ضربة'},
+  {id:'freeze', price:20, ico:'❄️', name:'تجميد الأعداء', desc:'زر 3 أو F: يوقف الأعداء 5 ثوانٍ'},
+  {id:'double', price:40, ico:'✨', name:'مضاعفة الليرات', desc:'زر 4: الليرات ضعفين لباقي الجولة'},
+  {id:'magnet', price:35, ico:'🧲', name:'مغناطيس الليرات', desc:'زر 5: يجذب الليرات القريبة 20 ثانية'},
+  {id:'revive', price:60, ico:'🛟', name:'إنقاذ', desc:'قلبين تلقائيًا إذا خلصت قلوبك'}
+];
+var SHOP_SKINS = [
+  {id:'classic', price:0, ico:'🧑', name:'الشامي الكلاسيكي', desc:'الطربوش والصديرية الأصلية'},
+  {id:'hero', price:80, ico:'🦸', name:'البطل', desc:'عباية زرقا وحمرا كبطل خارق'},
+  {id:'ninja', price:120, ico:'🥷', name:'النينجا', desc:'لبس أسود وقناع غامض'},
+  {id:'golden', price:250, ico:'👑', name:'الذهبي', desc:'طربوش وصديرية من ذهب'}
+];
+var SHOP_THEMES = [
+  {id:'default', price:0, ico:'🌍', name:'الشام النهارية', desc:'سماء كل مرحلة الأصلية'},
+  {id:'sunset', price:60, ico:'🌅', name:'الغروب', desc:'سماء برتقالية دافية'},
+  {id:'night', price:90, ico:'🌙', name:'الليل', desc:'سماء ليلية وقمر ونجوم'},
+  {id:'spring', price:140, ico:'🌿', name:'الربيع', desc:'سماء خضرا منعشة'}
+];
+var SKIN_COLORS = {
+  classic:{vest:'#14665a', trim:'#f2b33d', belt:'#c93b2e', hat:'#c93b2e', hat2:'#a02c20', pants:'#4a3b63', cape:null},
+  hero:{vest:'#1e50c8', trim:'#f2b33d', belt:'#f2b33d', hat:'#1e50c8', hat2:'#163a8f', pants:'#233c9e', cape:'#c93b2e'},
+  ninja:{vest:'#23232d', trim:'#c93b2e', belt:'#c93b2e', hat:'#191920', hat2:'#23232d', pants:'#23232d', cape:null},
+  golden:{vest:'#d4a020', trim:'#fff0be', belt:'#a06e0a', hat:'#e8b830', hat2:'#c9971c', pants:'#a87c14', cape:'#fff0be'}
+};
+var THEME_SKIES = {
+  sunset:{sky1:'#fa8c46', sky2:'#ffcd96', sun:'#fff0c0', far:'#d98a5a', mid:'#b97f52', roof:'#8a5636'},
+  night:{sky1:'#10163a', sky2:'#343e6e', sun:'#f5f2e1', far:'#3a4470', mid:'#5a4a6e', roof:'#3d3350'},
+  spring:{sky1:'#5ac8aa', sky2:'#d7fae1', sun:'#fff3b0', far:'#7ab894', mid:'#c9a87c', roof:'#7a9a52'}
+};
+var SAVE_KEY = 'mughamara-shop-v1';
+var save = {wallet:0, inventory:{heart:0,shield:0,freeze:0,double:0,magnet:0,revive:0},
+            skinsOwned:['classic'], skin:'classic', themesOwned:['default'], theme:'default'};
+try{
+  var _saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+  if(_saved && typeof _saved === 'object'){
+    if(typeof _saved.wallet === 'number') save.wallet = Math.max(0, _saved.wallet|0);
+    if(_saved.inventory) SHOP_POWERS.forEach(function(it){
+      save.inventory[it.id] = Math.max(0, (_saved.inventory[it.id]|0) || 0);
+    });
+    if(Array.isArray(_saved.skinsOwned)) save.skinsOwned = _saved.skinsOwned;
+    if(Array.isArray(_saved.themesOwned)) save.themesOwned = _saved.themesOwned;
+    if(save.skinsOwned.indexOf('classic') < 0) save.skinsOwned.push('classic');
+    if(save.themesOwned.indexOf('default') < 0) save.themesOwned.push('default');
+    save.skin = save.skinsOwned.indexOf(_saved.skin) >= 0 ? _saved.skin : 'classic';
+    save.theme = save.themesOwned.indexOf(_saved.theme) >= 0 ? _saved.theme : 'default';
+  }
+}catch(e){}
+function saveShop(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
+var shieldOn = false, freezeT = 0, doubleOn = false, magnetT = 0;
+var shopTab = 'powers';
+function shopItems(){ return shopTab==='powers' ? SHOP_POWERS : shopTab==='skins' ? SHOP_SKINS : SHOP_THEMES; }
+function renderShop(){
+  document.getElementById('shopWallet').textContent = save.wallet;
+  document.querySelectorAll('.shop-tabs button').forEach(function(b){
+    b.classList.toggle('active', b.dataset.tab === shopTab);
+  });
+  var grid = document.getElementById('shopGrid');
+  grid.innerHTML = '';
+  shopItems().forEach(function(it){
+    var card = document.createElement('div'); card.className = 'shop-card';
+    var own = '', label, disabled = false;
+    if(shopTab === 'powers'){
+      own = 'عندك: ' + save.inventory[it.id];
+      label = it.price + ' ليرة';
+      disabled = save.wallet < it.price;
+    } else {
+      var owned = shopTab==='skins' ? save.skinsOwned : save.themesOwned;
+      var current = shopTab==='skins' ? save.skin : save.theme;
+      if(it.id === current){ label = 'مفعّل ✓'; disabled = true; }
+      else if(owned.indexOf(it.id) >= 0){ label = 'فعّل'; }
+      else { label = it.price === 0 ? 'مجاني' : it.price + ' ليرة'; disabled = save.wallet < it.price; }
+    }
+    card.innerHTML = '<div class="ico">'+it.ico+'</div><h3>'+it.name+'</h3><p>'+it.desc+'</p><div class="own">'+own+'</div>';
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = label; btn.disabled = disabled;
+    btn.addEventListener('click', function(){ shopActivate(it); });
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+  updateHud();
+}
+function shopActivate(it){
+  var msg = document.getElementById('shopMsg');
+  if(shopTab === 'powers'){
+    if(save.wallet < it.price){ msg.textContent = 'ليراتك ما بتكفي!'; return; }
+    save.wallet -= it.price;
+    save.inventory[it.id]++;
+    msg.textContent = 'اشتريت ' + it.name + '!';
+    sfx.power();
+  } else {
+    var owned = shopTab==='skins' ? save.skinsOwned : save.themesOwned;
+    if(owned.indexOf(it.id) < 0){
+      if(save.wallet < it.price){ msg.textContent = 'ليراتك ما بتكفي!'; return; }
+      save.wallet -= it.price;
+      owned.push(it.id);
+      msg.textContent = 'اشتريت ' + it.name + '!';
+      sfx.power();
+    } else {
+      msg.textContent = 'فعّلت ' + it.name;
+    }
+    if(shopTab === 'skins') save.skin = it.id; else save.theme = it.id;
+  }
+  saveShop(); renderShop();
+}
+function openShop(){
+  audio();
+  document.getElementById('shopMsg').textContent = '';
+  renderShop();
+  document.getElementById('shopOverlay').hidden = false;
+}
+function closeShop(){
+  document.getElementById('shopOverlay').hidden = true;
+  cv.focus();
+}
+function usePower(kind){
+  if(state !== 'playing') return;
+  if(kind === 'heart' && lives >= 6) return;
+  if(kind === 'shield' && shieldOn) return;
+  if(kind === 'double' && doubleOn) return;
+  if(save.inventory[kind] <= 0){ sfx.bump(); return; }
+  save.inventory[kind]--;
+  if(kind === 'heart'){ lives = Math.min(6, lives+1); popup(player.x+17, player.y-16, 'قلب إضافي!', '#ff9d94'); }
+  else if(kind === 'shield'){ shieldOn = true; popup(player.x+17, player.y-16, 'الدرع مفعّل', '#aee3ef'); }
+  else if(kind === 'freeze'){ freezeT = 5; popup(player.x+17, player.y-16, 'تجمّد الأعداء!', '#aee3ef'); }
+  else if(kind === 'double'){ doubleOn = true; popup(player.x+17, player.y-16, 'الليرات ضعفين!', '#ffe9a8'); }
+  else if(kind === 'magnet'){ magnetT = 20; popup(player.x+17, player.y-16, 'المغناطيس مفعّل', '#ffd9a0'); }
+  sfx.power();
+  saveShop(); updateHud();
+}
+
 function newPlayer(){
   return {x:2*T, y:8*T, w:34, h:44, vx:0, vy:0, face:1, onGround:false,
           big:false, invuln:0, animT:0, dead:false};
@@ -353,6 +538,14 @@ function updateHud(){
   for(var i=0;i<Math.max(0,lives);i++) hearts += '♥';
   hudHearts.textContent = hearts || '—';
   hudTime.textContent = Math.max(0, Math.ceil(timeLeft));
+  document.getElementById('hudWallet').textContent = save.wallet;
+  SHOP_POWERS.forEach(function(it){
+    var el = document.getElementById('pow-' + it.id);
+    if(el) el.textContent = save.inventory[it.id];
+  });
+  document.querySelectorAll('[data-power]').forEach(function(b){
+    b.disabled = save.inventory[b.dataset.power] <= 0;
+  });
 }
 function showOverlay(title, text, btn){
   ovTitle.textContent = title;
@@ -363,6 +556,7 @@ function showOverlay(title, text, btn){
 function hideOverlay(){ overlay.hidden = true; }
 function startGame(idx){
   audio();
+  shieldOn = false; freezeT = 0; doubleOn = false; magnetT = 0;
   loadLevel(idx, false);
   state = 'playing';
   hideOverlay();
@@ -377,9 +571,11 @@ function burst(x,y,color,n){
 }
 function addScore(n,x,y){ score += n; if(x!==undefined) popup(x,y,'+'+n,'#ffe9a8'); updateHud(); }
 function addCoin(x,y){
-  coinCount++; addScore(200,x,y); sfx.coin();
+  var n = doubleOn ? 2 : 1;
+  coinCount += n; save.wallet += n; saveShop();
+  addScore(200,x,y); sfx.coin();
   burst(x,y,'#f2b33d',8);
-  if(coinCount % 30 === 0){ lives++; popup(player.x+17,player.y-16,'قلب إضافي!','#ff9d94'); sfx.power(); }
+  if(Math.floor(coinCount/30) > Math.floor((coinCount-n)/30)){ lives++; popup(player.x+17,player.y-16,'قلب إضافي!','#ff9d94'); sfx.power(); }
   updateHud();
 }
 
@@ -447,7 +643,12 @@ function overlap(a,b){ return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h &&
 
 function hurtPlayer(){
   if(player.invuln > 0 || state !== 'playing') return;
-  if(player.big){
+  if(shieldOn){
+    shieldOn = false;
+    player.invuln = 2; sfx.shrink();
+    popup(player.x+17, player.y-14, 'الدرع حماك!', '#aee3ef');
+    updateHud();
+  } else if(player.big){
     player.big = false;
     player.y += (player.h - 44); player.h = 44;
     player.invuln = 2; sfx.shrink();
@@ -490,7 +691,16 @@ function update(dt){
     player.vy += GRAV*dt; player.y += player.vy*dt;
     if(deathTimer > 1.5){
       lives--; updateHud();
-      if(lives < 0){
+      if(lives < 0 && save.inventory.revive > 0){
+        save.inventory.revive--; saveShop();
+        lives = 2; updateHud();
+        var rs = score, rc = coinCount;
+        loadLevel(levelIdx, true);
+        score = rs; coinCount = rc; lives = 2; updateHud();
+        state = 'playing'; hideOverlay();
+        popup(player.x+17, player.y-16, 'الإنقاذ اشتغل! قلبين رجعوا', '#a8d97a');
+        sfx.power();
+      } else if(lives < 0){
         state = 'over'; sfx.lose();
         showOverlay('انتهت اللعبة', 'خلصت قلوبك يا بطل. نقاطك: <b>'+score+'</b> · ليراتك: <b>'+coinCount+'</b><br>جرّب مرة تانية، الشام بتستناك!', 'العب من جديد');
       } else {
@@ -505,6 +715,8 @@ function update(dt){
   if(state !== 'playing') return;
 
   timeLeft -= dt;
+  freezeT = Math.max(0, freezeT - dt);
+  magnetT = Math.max(0, magnetT - dt);
   if(timeLeft <= 0){ timeLeft = 0; updateHud(); die(); return; }
   if(Math.ceil(timeLeft) !== +hudTime.textContent) updateHud();
   musicTick(dt);
@@ -543,7 +755,13 @@ function update(dt){
 
   /* الليرات والفلافل على الأرض */
   level.coins.forEach(function(c){
-    if(!c.taken && Math.abs(c.x-(player.x+17)) < 34 && Math.abs(c.y-(player.y+player.h/2)) < 42){
+    if(c.taken) return;
+    if(magnetT > 0){
+      var dx = (player.x+17)-c.x, dy = (player.y+player.h/2)-c.y;
+      var dist = Math.hypot(dx,dy);
+      if(dist > 1 && dist < 260){ c.x += dx/dist*520*dt; c.y += dy/dist*520*dt; }
+    }
+    if(Math.abs(c.x-(player.x+17)) < 34 && Math.abs(c.y-(player.y+player.h/2)) < 42){
       c.taken = true; addCoin(c.x, c.y-16);
     }
   });
@@ -583,6 +801,18 @@ function update(dt){
   /* الأعداء */
   level.foes.forEach(function(f){
     if(!f.alive){ if(f.squashed > 0) f.squashed -= dt; return; }
+    if(freezeT > 0){
+      if(overlap(player, f)){
+        var stompF = player.vy > 120 && (player.y + player.h) - f.y < 30;
+        if(stompF){
+          f.alive = false; f.squashed = 0.45;
+          player.vy = keys.jump ? -800 : -540;
+          addScore(f.kind === 'scorpion' ? 300 : 200, f.x+f.w/2, f.y-8);
+          sfx.stomp(); burst(f.x+f.w/2, f.y+10, '#aee3ef', 10);
+        } else hurtPlayer();
+      }
+      return;
+    }
     f.t += dt;
     if(f.x > camX + VW + 160 || f.x < camX - 320) return;   /* نايم برا الشاشة */
     if(f.kind === 'bee'){
@@ -631,7 +861,7 @@ function rr(x,y,w,h,r){
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
 function drawBackground(theme){
-  var th = THEMES[theme];
+  var th = THEME_SKIES[save.theme] || THEMES[theme];
   var g = ctx.createLinearGradient(0,0,0,VH);
   g.addColorStop(0, th.sky1); g.addColorStop(0.65, th.sky2); g.addColorStop(1, '#f7e8c8');
   ctx.fillStyle = g; ctx.fillRect(0,0,VW,VH);
@@ -641,8 +871,18 @@ function drawBackground(theme){
   ctx.beginPath(); ctx.arc(sunX, 86, 40, 0, Math.PI*2); ctx.fill();
   ctx.fillStyle = 'rgba(255,243,176,.35)';
   ctx.beginPath(); ctx.arc(sunX, 86, 58, 0, Math.PI*2); ctx.fill();
+  if(save.theme === 'night'){
+    ctx.fillStyle = '#fffbe0';
+    for(var si=0; si<70; si++){
+      ctx.beginPath();
+      ctx.arc((si*173+41)%VW, (si*97+23)%280, 1.8, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.fillStyle = th.sky1;
+    ctx.beginPath(); ctx.arc(sunX+18, 74, 34, 0, Math.PI*2); ctx.fill();
+  }
   /* غيوم */
-  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.fillStyle = save.theme === 'night' ? 'rgba(200,210,240,.35)' : 'rgba(255,255,255,.85)';
   for(var i=0;i<6;i++){
     var cx = ((i*340 + 90 - camX*0.12) % (VW+340) + VW+340) % (VW+340) - 170;
     var cy = 52 + (i%3)*44;
@@ -861,13 +1101,20 @@ function drawHero(){
   var running = Math.abs(p.vx) > 25 && p.onGround;
   var legSwing = running ? Math.sin(p.animT*2.4)*11 : 0;
   var airPose = !p.onGround;
+  var col = SKIN_COLORS[save.skin] || SKIN_COLORS.classic;
   ctx.save();
   ctx.translate(x,y); ctx.scale(p.face*s, s);
+  if(col.cape){
+    ctx.fillStyle = col.cape;
+    ctx.beginPath();
+    ctx.moveTo(-8,-42); ctx.lineTo(-30,-4); ctx.lineTo(-4,-12);
+    ctx.closePath(); ctx.fill();
+  }
   /* ظل */
   ctx.fillStyle = 'rgba(0,0,0,.18)';
   ctx.beginPath(); ctx.ellipse(0,2,17,4.5,0,0,Math.PI*2); ctx.fill();
   /* رجلين: سروال شامي واسع */
-  ctx.strokeStyle = '#4a3b63'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  ctx.strokeStyle = col.pants; ctx.lineWidth = 9; ctx.lineCap = 'round';
   ctx.beginPath();
   if(airPose){ ctx.moveTo(-3,-16); ctx.lineTo(9,-6); ctx.moveTo(3,-16); ctx.lineTo(-8,-9); }
   else { ctx.moveTo(-3,-17); ctx.lineTo(-3+legSwing,-2); ctx.moveTo(4,-17); ctx.lineTo(4-legSwing,-2); }
@@ -877,15 +1124,15 @@ function drawHero(){
   if(airPose){ rr(4,-9,13,6,3); ctx.fill(); rr(-15,-12,12,6,3); ctx.fill(); }
   else { rr(-8+legSwing,-6,14,6,3); ctx.fill(); rr(-1-legSwing,-6,14,6,3); ctx.fill(); }
   /* عباية/صديرية مطرزة */
-  ctx.fillStyle = '#14665a';
+  ctx.fillStyle = col.vest;
   rr(-13,-40,27,26,7); ctx.fill();
-  ctx.fillStyle = '#f2b33d';
+  ctx.fillStyle = col.trim;
   ctx.fillRect(-2,-40,4,26);
-  ctx.strokeStyle = '#f2b33d'; ctx.lineWidth = 2;
+  ctx.strokeStyle = col.trim; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(-11,-36); ctx.lineTo(-6,-31); ctx.lineTo(-11,-26); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(12,-36); ctx.lineTo(7,-31); ctx.lineTo(12,-26); ctx.stroke();
   /* حزام */
-  ctx.fillStyle = '#c93b2e'; ctx.fillRect(-13,-19,27,6);
+  ctx.fillStyle = col.belt; ctx.fillRect(-13,-19,27,6);
   /* إيدين */
   ctx.strokeStyle = '#e8a87c'; ctx.lineWidth = 7;
   var armSwing = running ? Math.sin(p.animT*2.4)*9 : 0;
@@ -906,16 +1153,26 @@ function drawHero(){
   ctx.strokeStyle = '#d99a68'; ctx.lineWidth = 2.2;
   ctx.beginPath(); ctx.moveTo(12,-50); ctx.lineTo(14.5,-47); ctx.stroke();
   /* طربوش */
-  ctx.fillStyle = '#c93b2e';
+  ctx.fillStyle = col.hat;
   ctx.beginPath();
   ctx.moveTo(-11,-58); ctx.lineTo(-8,-76); ctx.lineTo(11,-76); ctx.lineTo(14,-58);
   ctx.quadraticCurveTo(1,-53,-11,-58); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#a02c20'; ctx.fillRect(-11,-61,25,4.5);
+  ctx.fillStyle = col.hat2; ctx.fillRect(-11,-61,25,4.5);
   ctx.strokeStyle = '#2b2b30'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(1,-76); ctx.quadraticCurveTo(12,-78,14,-68); ctx.stroke();
   ctx.fillStyle = '#2b2b30';
   ctx.beginPath(); ctx.arc(14,-66,3,0,Math.PI*2); ctx.fill();
+  if(save.skin === 'ninja'){
+    ctx.fillStyle = '#191920';
+    rr(-11,-56,25,9,4); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(7,-52,2.1,0,Math.PI*2); ctx.fill();
+  }
   ctx.restore();
+  if(shieldOn){
+    ctx.strokeStyle = 'rgba(120,220,255,.9)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y-30*s, 42*s, 0, Math.PI*2); ctx.stroke();
+  }
 }
 function drawFoe(f){
   var x = f.x - camX, y = f.y;
@@ -1021,6 +1278,12 @@ function drawFoe(f){
     ctx.moveTo(x+17-dir*16,y+13); ctx.lineTo(x+17-dir*25,y+17); ctx.lineTo(x+17-dir*15,y+20);
     ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.arc(x+17+dir*10,y+13,2.5,0,Math.PI*2); ctx.fill();
+  }
+  if(freezeT > 0 && f.alive){
+    ctx.fillStyle = 'rgba(150,220,255,.45)';
+    rr(x-6, y-18, f.w+12, f.h+24, 10); ctx.fill();
+    ctx.strokeStyle = '#beeBff'; ctx.lineWidth = 2.5;
+    rr(x-6, y-18, f.w+12, f.h+24, 10); ctx.stroke();
   }
   ctx.restore();
 }
@@ -1146,7 +1409,15 @@ document.addEventListener('keydown', function(e){
   if(e.repeat) return;
   if(k === 'jump'){ pressJump(); return; }
   if(k){ keys[k] = true; return; }
-  if(e.code === 'Enter' && state !== 'playing' && state !== 'paused') ovBtn.click();
+  var shopOpen = !document.getElementById('shopOverlay').hidden;
+  if(shopOpen && (e.code === 'Escape' || e.code === 'KeyS')){ closeShop(); return; }
+  if(e.code === 'KeyS' && !shopOpen){ openShop(); return; }
+  if(e.code === 'Digit1') usePower('heart');
+  else if(e.code === 'Digit2') usePower('shield');
+  else if(e.code === 'Digit3' || e.code === 'KeyF') usePower('freeze');
+  else if(e.code === 'Digit4') usePower('double');
+  else if(e.code === 'Digit5') usePower('magnet');
+  else if(e.code === 'Enter' && state !== 'playing' && state !== 'paused') ovBtn.click();
   else if(e.code === 'KeyP' || e.code === 'Escape') togglePause();
   else if(e.code === 'KeyR' && (state==='playing' || state==='paused')) restartLevel();
   else if(e.code === 'KeyM') toggleSound();
@@ -1176,6 +1447,14 @@ function toggleSound(){
   document.getElementById('btnSound').textContent = muted ? 'الصوت: مكتوم' : 'الصوت: شغّال';
   if(!muted) audio();
 }
+document.getElementById('btnShop').addEventListener('click', openShop);
+document.getElementById('shopBack').addEventListener('click', closeShop);
+document.querySelectorAll('.shop-tabs button').forEach(function(b){
+  b.addEventListener('click', function(){ shopTab = b.dataset.tab; renderShop(); });
+});
+document.querySelectorAll('[data-power]').forEach(function(b){
+  b.addEventListener('click', function(){ audio(); usePower(b.dataset.power); cv.focus(); });
+});
 document.getElementById('btnPause').addEventListener('click', function(){ audio(); togglePause(); });
 document.getElementById('btnRestart').addEventListener('click', function(){
   audio();

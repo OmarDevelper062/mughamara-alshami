@@ -21,13 +21,34 @@ import pygame
 W, H = 1280, 720
 FPS = 60
 GRAV = 2200.0
-VERSION = "1.2"
+VERSION = "1.3"
 UPDATE_INFO_URL = ("https://raw.githubusercontent.com/OmarDevelper062/"
                    "mughamara-alshami/main/version.json")
 
 
 # ملاحظات التحديث: أضف إصدارًا جديدًا في أول القائمة عند كل تحديث.
 PATCH_NOTES = [
+    {
+        "version": "1.3",
+        "title": "متجر الشامي",
+        "title_en": "AlShami Shop",
+        "items": [
+            "متجر جديد داخل اللعبة من زر «المتجر» في القائمة الرئيسية",
+            "محفظة ليرات دائمة: الليرات اللي بتجمعها بتنحفظ وبتقدر تصرفها بالمتجر",
+            "خاصيات جديدة: قلب إضافي، درع حماية، تجميد الأعداء، مضاعفة الليرات، مغناطيس ليرات، وإنقاذ عند انتهاء القلوب",
+            "سكنات للبطل: الشامي الكلاسيكي، البطل، النينجا، والذهبي",
+            "ثيمات تغيّر شكل اللعبة: الغروب، الليل، والربيع",
+            "استعمل الخاصيات أثناء اللعب بمفاتيح 1 إلى 5، وزر F لتجميد الأعداء",
+        ],
+        "items_en": [
+            "A new in-game shop from the Shop button in the main menu",
+            "A permanent lira wallet: liras you collect are saved and can be spent in the shop",
+            "New powers: extra heart, protection shield, freeze enemies, double liras, lira magnet, and revive when hearts run out",
+            "Hero skins: Classic Shami, Hero, Ninja, and Golden",
+            "Themes that change the game look: Sunset, Night, and Spring",
+            "Use powers during play with keys 1 to 5, and F to freeze enemies",
+        ],
+    },
     {
         "version": "1.2",
         "title": "شاشة الإعدادات",
@@ -114,6 +135,54 @@ TEXTS = {
         "subtitle": "لعبة منصات عربية سورية",
         "tagline": "اقفز فوق أزقة الشام، واجمع الليرات في سوق الحميدية، ووصل لقلعة حلب",
         "start": "ابدأ اللعب",
+        "shop_button": "المتجر",
+        "shop_title": "متجر الشامي",
+        "wallet": "محفظتك: {coins} ليرة",
+        "shop_powers": "الخاصيات",
+        "shop_skins": "السكنات",
+        "shop_themes": "الثيمات",
+        "shop_hint": "الأسهم للاختيار   •   Enter للشراء/اللبس   •   Tab لتبديل القسم   •   Esc للرجوع",
+        "owned": "عندك: {n}",
+        "equipped": "مفعّل ✓",
+        "equip": "فعّل",
+        "buy": "{price} ليرة",
+        "not_enough": "ليراتك ما بتكفي!",
+        "bought": "اشتريت {name}!",
+        "power_heart": "قلب إضافي",
+        "power_heart_desc": "زر 1: قلب إضافي أثناء اللعب",
+        "power_shield": "درع الحماية",
+        "power_shield_desc": "زر 2: درع يحميك من ضربة",
+        "power_freeze": "تجميد الأعداء",
+        "power_freeze_desc": "زر 3 أو F: يوقف الأعداء 5 ثوانٍ",
+        "power_double": "مضاعفة الليرات",
+        "power_double_desc": "زر 4: الليرات ضعفين لباقي الجولة",
+        "power_magnet": "مغناطيس الليرات",
+        "power_magnet_desc": "زر 5: يجذب الليرات 20 ثانية",
+        "power_revive": "إنقاذ",
+        "power_revive_desc": "قلبين تلقائيًا إذا خلصت قلوبك",
+        "skin_classic": "الشامي الكلاسيكي",
+        "skin_classic_desc": "الطربوش والصديرية الأصلية",
+        "skin_hero": "البطل",
+        "skin_hero_desc": "عباية زرقا وحمرا كبطل خارق",
+        "skin_ninja": "النينجا",
+        "skin_ninja_desc": "لبس أسود وقناع غامض",
+        "skin_golden": "الذهبي",
+        "skin_golden_desc": "طربوش وصديرية من ذهب",
+        "theme_default": "الشام النهارية",
+        "theme_default_desc": "سماء كل مرحلة الأصلية",
+        "theme_sunset": "الغروب",
+        "theme_sunset_desc": "سماء برتقالية دافية",
+        "theme_night": "الليل",
+        "theme_night_desc": "سماء ليلية وقمر ونجوم",
+        "theme_spring": "الربيع",
+        "theme_spring_desc": "سماء خضرا منعشة",
+        "free": "مجاني",
+        "hud_powers": "1 قلب({heart})  2 درع({shield})  3/F تجميد({freeze})  4 مضاعفة({double})  5 مغناطيس({magnet})  إنقاذ({revive})",
+        "revived": "الإنقاذ اشتغل! رجع لك قلبين",
+        "frozen": "تجمّد الأعداء!",
+        "shield_on": "الدرع مفعّل",
+        "double_on": "الليرات صارت ضعفين!",
+        "magnet_on": "المغناطيس مفعّل",
         "patch_button": "ملاحظات التحديث",
         "settings_button": "الإعدادات",
         "settings_title": "الإعدادات",
@@ -132,7 +201,7 @@ TEXTS = {
         "quality_low": "منخفضة",
         "settings_hint": "الأسهم للاختيار والتعديل   •   Esc للرجوع",
         "quit_button": "خروج",
-        "menu_keys": "Enter للبدء   •   N لملاحظات التحديث   •   L لتبديل اللغة   •   Esc للإعدادات",
+        "menu_keys": "Enter للبدء   •   S للمتجر   •   N لملاحظات التحديث   •   L للغة   •   Esc للإعدادات",
         "controls_move": "الأسهم أو A/D للمشي   •   مسافة أو W للقفز   •   Shift للركض",
         "controls_other": "Esc أو P إيقاف مؤقت   •   R إعادة المرحلة   •   M الصوت",
         "controls_screen": "F11 ملء الشاشة   •   كبّر النافذة بسحب أطرافها",
@@ -163,6 +232,54 @@ TEXTS = {
         "subtitle": "A Syrian Arabic platformer",
         "tagline": "Jump through Damascus, collect liras in the souq, reach Aleppo Citadel",
         "start": "Start Game",
+        "shop_button": "Shop",
+        "shop_title": "AlShami Shop",
+        "wallet": "Wallet: {coins} liras",
+        "shop_powers": "Powers",
+        "shop_skins": "Skins",
+        "shop_themes": "Themes",
+        "shop_hint": "Arrows to select   •   Enter to buy/equip   •   Tab to switch section   •   Esc to go back",
+        "owned": "Owned: {n}",
+        "equipped": "Equipped ✓",
+        "equip": "Equip",
+        "buy": "{price} liras",
+        "not_enough": "Not enough liras!",
+        "bought": "Bought {name}!",
+        "power_heart": "Extra Heart",
+        "power_heart_desc": "Key 1: gain a heart in play",
+        "power_shield": "Protection Shield",
+        "power_shield_desc": "Key 2: shield blocks one hit",
+        "power_freeze": "Freeze Enemies",
+        "power_freeze_desc": "Key 3/F: stop enemies 5s",
+        "power_double": "Double Liras",
+        "power_double_desc": "Key 4: double liras this run",
+        "power_magnet": "Lira Magnet",
+        "power_magnet_desc": "Key 5: attract liras 20s",
+        "power_revive": "Revive",
+        "power_revive_desc": "Two hearts back automatically",
+        "skin_classic": "Classic Shami",
+        "skin_classic_desc": "The original tarboush and vest",
+        "skin_hero": "Hero",
+        "skin_hero_desc": "A blue and red superhero cape",
+        "skin_ninja": "Ninja",
+        "skin_ninja_desc": "Black outfit and a mysterious mask",
+        "skin_golden": "Golden",
+        "skin_golden_desc": "A tarboush and vest of gold",
+        "theme_default": "Daytime Damascus",
+        "theme_default_desc": "Each level's original sky",
+        "theme_sunset": "Sunset",
+        "theme_sunset_desc": "A warm orange sky",
+        "theme_night": "Night",
+        "theme_night_desc": "A night sky with moon and stars",
+        "theme_spring": "Spring",
+        "theme_spring_desc": "A fresh green sky",
+        "free": "Free",
+        "hud_powers": "1 Heart({heart})  2 Shield({shield})  3/F Freeze({freeze})  4 Double({double})  5 Magnet({magnet})  Revive({revive})",
+        "revived": "Revive worked! Two hearts back",
+        "frozen": "Enemies frozen!",
+        "shield_on": "Shield active",
+        "double_on": "Liras are doubled!",
+        "magnet_on": "Magnet active",
         "patch_button": "Patch Notes",
         "settings_button": "Settings",
         "settings_title": "Settings",
@@ -181,7 +298,7 @@ TEXTS = {
         "quality_low": "Low",
         "settings_hint": "Arrows to select and adjust   •   Esc to go back",
         "quit_button": "Exit",
-        "menu_keys": "Enter to start   •   N for patch notes   •   L language   •   Esc settings",
+        "menu_keys": "Enter to start   •   S shop   •   N patch notes   •   L language   •   Esc settings",
         "controls_move": "Arrows or A/D to move   •   Space or W to jump   •   Shift to run",
         "controls_other": "Esc or P pause   •   R restart level   •   M sound",
         "controls_screen": "F11 fullscreen   •   Drag the window edges to resize",
@@ -221,6 +338,33 @@ def settings_path():
     return os.path.join(os.path.expanduser("~"), ".mughamara-alshami", "settings.json")
 
 
+# ---------------------------------------------------------------- المتجر
+SHOP_POWERS = [
+    ("heart", 25, "♥"), ("shield", 30, "◉"), ("freeze", 20, "❄"),
+    ("double", 40, "×2"), ("magnet", 35, "◎"), ("revive", 60, "✚"),
+]
+SHOP_SKINS = [
+    ("classic", 0, "★"), ("hero", 80, "⚑"), ("ninja", 120, "☾"), ("golden", 250, "♛"),
+]
+SHOP_THEMES = [
+    ("default", 0, "☀"), ("sunset", 60, "◐"), ("night", 90, "☾"), ("spring", 140, "❀"),
+]
+SKIN_COLORS = {
+    "classic": {"vest": (128, 30, 44), "shirt": (250, 246, 235), "belt": (190, 40, 45),
+                "hat": (205, 32, 42), "hat2": (225, 52, 60), "pants": (240, 236, 225), "cape": None},
+    "hero": {"vest": (30, 80, 200), "shirt": (40, 110, 235), "belt": (245, 195, 70),
+             "hat": (30, 80, 200), "hat2": (60, 130, 245), "pants": (35, 60, 160), "cape": (205, 32, 42)},
+    "ninja": {"vest": (35, 35, 45), "shirt": (45, 45, 58), "belt": (205, 32, 42),
+              "hat": (25, 25, 32), "hat2": (45, 45, 58), "pants": (35, 35, 45), "cape": None},
+    "golden": {"vest": (212, 160, 32), "shirt": (255, 225, 130), "belt": (160, 110, 10),
+               "hat": (232, 184, 48), "hat2": (255, 215, 90), "pants": (240, 210, 120), "cape": (255, 240, 190)},
+}
+THEME_SKIES = {
+    "sunset": ((250, 140, 70), (255, 205, 150)),
+    "night": ((16, 22, 58), (52, 62, 110)),
+    "spring": ((90, 200, 170), (215, 250, 225)),
+}
+
 DEFAULT_SETTINGS = {
     "language": "ar",
     "sfx_volume": 0.8,
@@ -229,6 +373,12 @@ DEFAULT_SETTINGS = {
     "fullscreen": False,
     "window_size": [1280, 720],
     "quality": "high",
+    "wallet": 0,
+    "inventory": {"heart": 0, "shield": 0, "freeze": 0, "double": 0, "magnet": 0, "revive": 0},
+    "skins_owned": ["classic"],
+    "skin": "classic",
+    "themes_owned": ["default"],
+    "theme": "default",
 }
 WINDOW_SIZES = [(1280, 720), (1600, 900), (1920, 1080)]
 
@@ -258,6 +408,27 @@ def load_settings():
     settings["window_size"] = list(size if size in WINDOW_SIZES else (1280, 720))
     if settings["quality"] not in ("high", "low"):
         settings["quality"] = "high"
+    try:
+        settings["wallet"] = max(0, int(settings["wallet"]))
+    except (TypeError, ValueError):
+        settings["wallet"] = 0
+    inv = settings["inventory"] if isinstance(settings["inventory"], dict) else {}
+    settings["inventory"] = {k: max(0, int(inv.get(k, 0) or 0))
+                             for k, _, _ in SHOP_POWERS}
+    skin_ids = [k for k, _, _ in SHOP_SKINS]
+    theme_ids = [k for k, _, _ in SHOP_THEMES]
+    settings["skins_owned"] = [k for k in settings["skins_owned"] if k in skin_ids] \
+        if isinstance(settings["skins_owned"], list) else []
+    if "classic" not in settings["skins_owned"]:
+        settings["skins_owned"].append("classic")
+    if settings["skin"] not in settings["skins_owned"]:
+        settings["skin"] = "classic"
+    settings["themes_owned"] = [k for k in settings["themes_owned"] if k in theme_ids] \
+        if isinstance(settings["themes_owned"], list) else []
+    if "default" not in settings["themes_owned"]:
+        settings["themes_owned"].append("default")
+    if settings["theme"] not in settings["themes_owned"]:
+        settings["theme"] = "default"
     return settings
 
 
@@ -451,16 +622,34 @@ class Game:
             self.sounds, self.music = {}, None
         self.lang = self.settings["language"]
         self.apply_audio_settings()
-        self.state = "menu"   # menu / patch / settings / play / pause / clear / over / win
+        self.state = "menu"   # menu / shop / patch / settings / play / pause / clear / over / win
+        self.wallet = self.settings["wallet"]
+        self.inventory = dict(self.settings["inventory"])
+        self.skins_owned = list(self.settings["skins_owned"])
+        self.skin = self.settings["skin"]
+        self.themes_owned = list(self.settings["themes_owned"])
+        self.theme = self.settings["theme"]
+        self.shop_tab = 0          # 0 powers / 1 skins / 2 themes
+        self.shop_index = 0
+        self.shop_msg = ""
+        self.shop_msg_t = 0.0
+        self.shield_on = False
+        self.freeze_t = 0.0
+        self.double_on = False
+        self.magnet_t = 0.0
+        self.toast = ""
+        self.toast_t = 0.0
         self.settings_return = "menu"
         self.settings_index = 0
         self.pause_index = 0
         self.display_request = None   # يستهلكه main: ("fullscreen", bool) أو ("window", (w, h))
         self.patch_scroll = 0.0
         self.mouse_pos = (0, 0)
-        self.start_button = pygame.Rect(W // 2 - 170, 310, 340, 66)
-        self.patch_button = pygame.Rect(W // 2 - 170, 386, 340, 54)
-        self.settings_button = pygame.Rect(W // 2 - 170, 448, 340, 54)
+        self.start_button = pygame.Rect(W // 2 - 170, 292, 340, 60)
+        self.shop_button = pygame.Rect(W // 2 - 170, 360, 340, 54)
+        self.patch_button = pygame.Rect(W // 2 - 170, 422, 340, 50)
+        self.settings_button = pygame.Rect(W // 2 - 170, 480, 340, 50)
+        self.shop_back_button = pygame.Rect(W // 2 - 130, 648, 260, 50)
         self.pause_buttons = [pygame.Rect(W // 2 - 190, 300 + i * 78, 380, 62)
                               for i in range(3)]
         self.settings_back_button = pygame.Rect(W // 2 - 130, 632, 260, 54)
@@ -505,6 +694,10 @@ class Game:
     def start_game(self):
         self.hearts = 3
         self.coins_total = 0
+        self.shield_on = False
+        self.freeze_t = 0.0
+        self.double_on = False
+        self.magnet_t = 0.0
         self.time = 0.0
         self.load_level(0)
         self.state = "play"
@@ -522,7 +715,105 @@ class Game:
     def save_all_settings(self):
         self.settings["language"] = self.lang
         self.settings["muted"] = self.muted
+        self.settings["wallet"] = self.wallet
+        self.settings["inventory"] = dict(self.inventory)
+        self.settings["skins_owned"] = list(self.skins_owned)
+        self.settings["skin"] = self.skin
+        self.settings["themes_owned"] = list(self.themes_owned)
+        self.settings["theme"] = self.theme
         save_settings(self.settings)
+
+    # ---------- المتجر
+    def shop_items(self):
+        return (SHOP_POWERS, SHOP_SKINS, SHOP_THEMES)[self.shop_tab]
+
+    def shop_card_rect(self, i):
+        cols = 3
+        cw, ch, gap = 360, 168, 24
+        x0 = (W - (cols * cw + (cols - 1) * gap)) // 2
+        return pygame.Rect(x0 + (i % cols) * (cw + gap),
+                           214 + (i // cols) * (ch + gap), cw, ch)
+
+    def shop_tab_rect(self, i):
+        return pygame.Rect(W // 2 - 330 + i * 226, 146, 212, 52)
+
+    def open_shop(self):
+        self.state = "shop"
+        self.shop_msg = ""
+        self.play("coin")
+
+    def shop_activate(self, i):
+        items = self.shop_items()
+        if not (0 <= i < len(items)):
+            return
+        self.shop_index = i
+        key, price, _ico = items[i]
+        if self.shop_tab == 0:
+            if self.wallet < price:
+                self.shop_msg = self.t("not_enough")
+                self.play("hurt")
+                return
+            self.wallet -= price
+            self.inventory[key] += 1
+            self.shop_msg = self.t("bought", name=self.t("power_" + key))
+            self.play("power")
+        else:
+            owned = self.skins_owned if self.shop_tab == 1 else self.themes_owned
+            prefix = "skin_" if self.shop_tab == 1 else "theme_"
+            if key not in owned:
+                if self.wallet < price:
+                    self.shop_msg = self.t("not_enough")
+                    self.play("hurt")
+                    return
+                self.wallet -= price
+                owned.append(key)
+                self.shop_msg = self.t("bought", name=self.t(prefix + key))
+                self.play("power")
+            if self.shop_tab == 1:
+                self.skin = key
+            else:
+                self.theme = key
+            self.play("coin")
+        self.shop_msg_t = 2.5
+        self.save_all_settings()
+
+    def add_liras(self, n):
+        if self.double_on:
+            n *= 2
+        self.coins_total += n
+        self.wallet += n
+        self.save_all_settings()
+
+    def use_power(self, kind):
+        if self.state != "play":
+            return
+        if kind == "heart" and self.hearts >= 5:
+            return
+        if kind == "shield" and self.shield_on:
+            return
+        if kind == "double" and self.double_on:
+            return
+        if self.inventory.get(kind, 0) <= 0:
+            self.play("hurt")
+            return
+        self.inventory[kind] -= 1
+        if kind == "heart":
+            self.hearts = min(5, self.hearts + 1)
+        elif kind == "shield":
+            self.shield_on = True
+            self.toast = self.t("shield_on")
+        elif kind == "freeze":
+            self.freeze_t = 5.0
+            self.toast = self.t("frozen")
+        elif kind == "double":
+            self.double_on = True
+            self.toast = self.t("double_on")
+        elif kind == "magnet":
+            self.magnet_t = 20.0
+            self.toast = self.t("magnet_on")
+        self.toast_t = 2.0
+        self.play("power")
+        self.save_all_settings()
 
     def open_settings(self, return_to):
         self.settings_return = return_to
@@ -679,6 +970,24 @@ class Game:
                 self.state = "patch"
                 self.patch_scroll = 0.0
                 self.play("coin")
+            elif self.state == "menu" and self.shop_button.collidepoint(ev.pos):
+                self.open_shop()
+            elif self.state == "shop":
+                if self.shop_back_button.collidepoint(ev.pos):
+                    self.state = "menu"
+                    self.play("coin")
+                else:
+                    for i in range(3):
+                        if self.shop_tab_rect(i).collidepoint(ev.pos):
+                            self.shop_tab = i
+                            self.shop_index = 0
+                            self.play("coin")
+                            break
+                    else:
+                        for i in range(len(self.shop_items())):
+                            if self.shop_card_rect(i).collidepoint(ev.pos):
+                                self.shop_activate(i)
+                                break
             elif self.state == "menu" and self.start_button.collidepoint(ev.pos):
                 self.start_game()
             elif self.state == "menu" and self.settings_button.collidepoint(ev.pos):
@@ -737,6 +1046,26 @@ class Game:
                 self.patch_scroll = self._patch_max_scroll()
             self._clamp_patch_scroll()
             return True
+        if self.state == "shop":
+            items = self.shop_items()
+            if ev.key == pygame.K_ESCAPE:
+                self.state = "menu"
+            elif ev.key == pygame.K_TAB:
+                self.shop_tab = (self.shop_tab + 1) % 3
+                self.shop_index = 0
+                self.play("coin")
+            elif ev.key in (pygame.K_LEFT, pygame.K_RIGHT):
+                step = -1 if ev.key == pygame.K_LEFT else 1
+                if self.lang == "ar":
+                    step = -step
+                self.shop_index = (self.shop_index + step) % len(items)
+            elif ev.key == pygame.K_DOWN:
+                self.shop_index = min(len(items) - 1, self.shop_index + 3)
+            elif ev.key == pygame.K_UP:
+                self.shop_index = max(0, self.shop_index - 3)
+            elif ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                self.shop_activate(self.shop_index)
+            return True
         if self.state == "settings":
             rows = self.settings_rows()
             if ev.key == pygame.K_ESCAPE:
@@ -776,6 +1105,14 @@ class Game:
             self.set_language("en" if self.lang == "ar" else "ar")
         elif ev.key == pygame.K_u and self.state == "menu":
             self.start_update_download()
+        elif self.state == "menu" and ev.key == pygame.K_s:
+            self.open_shop()
+        elif self.state == "play" and ev.key in (pygame.K_1, pygame.K_2, pygame.K_3,
+                                                   pygame.K_4, pygame.K_5, pygame.K_f):
+            kind = {pygame.K_1: "heart", pygame.K_2: "shield", pygame.K_3: "freeze",
+                    pygame.K_4: "double", pygame.K_5: "magnet",
+                    pygame.K_f: "freeze"}[ev.key]
+            self.use_power(kind)
         elif self.state == "menu" and ev.key == pygame.K_n:
             self.state = "patch"
             self.patch_scroll = 0.0
@@ -886,6 +1223,10 @@ class Game:
         self.level_time += dt
         self.invuln = max(0.0, self.invuln - dt)
         self.big = max(0.0, self.big - dt)
+        self.freeze_t = max(0.0, self.freeze_t - dt)
+        self.magnet_t = max(0.0, self.magnet_t - dt)
+        self.toast_t = max(0.0, self.toast_t - dt)
+        self.shop_msg_t = max(0.0, self.shop_msg_t - dt)
         self.coyote = max(0.0, self.coyote - dt)
         self.jump_buffer = max(0.0, self.jump_buffer - dt)
         run = pygame.K_LSHIFT in keys or pygame.K_RSHIFT in keys
@@ -930,9 +1271,18 @@ class Game:
         center = (self.px + self.pw / 2, self.py + self.ph / 2)
 
         for c in self.lv["coins"]:
-            if not c[2] and abs(c[0] - center[0]) < 48 and abs(c[1] - center[1]) < 62:
+            if c[2]:
+                continue
+            if self.magnet_t > 0:
+                dx, dy = center[0] - c[0], center[1] - c[1]
+                dist = math.hypot(dx, dy)
+                if 1 < dist < 300:
+                    pull = 560 * dt / dist
+                    c[0] += dx * pull
+                    c[1] += dy * pull
+            if abs(c[0] - center[0]) < 48 and abs(c[1] - center[1]) < 62:
                 c[2] = True
-                self.coins_total += 1
+                self.add_liras(1)
                 self.play("coin")
 
         for pw in self.lv["powers"]:
@@ -947,8 +1297,9 @@ class Game:
         for e in self.lv["enemies"]:
             if not e["alive"]:
                 continue
-            e["phase"] += dt * 6
-            e["x"] += e["dir"] * e["speed"] * dt
+            if self.freeze_t <= 0:
+                e["phase"] += dt * 6
+                e["x"] += e["dir"] * e["speed"] * dt
             if e["x"] < e["x0"] or e["x"] > e["x1"]:
                 e["dir"] *= -1
                 e["x"] = max(e["x0"], min(e["x"], e["x1"]))
@@ -958,10 +1309,12 @@ class Game:
                 if self.vy > 120 and prect.bottom - erect.top < 34:
                     e["alive"] = False
                     self.vy = -640
-                    self.coins_total += 2
+                    self.add_liras(2)
                     self.play("stomp")
                 elif self.invuln <= 0:
-                    if self.big > 0:
+                    if self.shield_on:
+                        self.shield_on = False
+                    elif self.big > 0:
                         self.big = 0
                     else:
                         self.hearts -= 1
@@ -969,7 +1322,16 @@ class Game:
                     self.vy = -520
                     self.play("hurt")
                     if self.hearts <= 0:
-                        self.state = "over"
+                        if self.inventory.get("revive", 0) > 0:
+                            self.inventory["revive"] -= 1
+                            self.hearts = 2
+                            self.invuln = 3.0
+                            self.toast = self.t("revived")
+                            self.toast_t = 2.5
+                            self.play("power")
+                            self.save_all_settings()
+                        else:
+                            self.state = "over"
 
         if self.px + self.pw >= self.lv["goal_x"]:
             self.state = "clear"
@@ -1147,6 +1509,91 @@ class Game:
         self.text(self.t("back"), self.font_mid, (58, 28, 0), W // 2,
                   self.settings_back_button.centery, shadow=False)
 
+    def draw_shop(self):
+        veil = pygame.Surface((W, H), pygame.SRCALPHA)
+        veil.fill((14, 12, 34, 225))
+        self.screen.blit(veil, (0, 0))
+        self.text(self.t("shop_title"), self.font_big, (255, 215, 80), W // 2, 52)
+        pygame.draw.ellipse(self.screen, (245, 190, 40), (W // 2 - 150, 96, 24, 32))
+        pygame.draw.ellipse(self.screen, (255, 220, 90), (W // 2 - 150, 96, 24, 32), 3)
+        self.text(self.t("wallet", coins=self.wallet), self.font_hud,
+                  (255, 225, 120), W // 2 + 24, 112, shadow=False)
+        tab_keys = ["shop_powers", "shop_skins", "shop_themes"]
+        for i, tkey in enumerate(tab_keys):
+            rect = self.shop_tab_rect(i)
+            selected = i == self.shop_tab
+            hover = rect.collidepoint(self.mouse_pos)
+            pygame.draw.rect(self.screen,
+                             (245, 179, 1) if selected else
+                             (74, 62, 128) if hover else (52, 42, 96),
+                             rect, border_radius=28)
+            pygame.draw.rect(self.screen, (245, 195, 70), rect, 3, border_radius=28)
+            self.text(self.t(tkey), self.font_mid,
+                      (58, 28, 0) if selected else (255, 235, 170),
+                      rect.centerx, rect.centery, shadow=False)
+        prefixes = ["power_", "skin_", "theme_"]
+        for i, (key, price, ico) in enumerate(self.shop_items()):
+            rect = self.shop_card_rect(i)
+            selected = i == self.shop_index
+            hover = rect.collidepoint(self.mouse_pos)
+            pygame.draw.rect(self.screen,
+                             (74, 62, 128) if selected else
+                             (58, 48, 102) if hover else (40, 34, 74),
+                             rect, border_radius=20)
+            pygame.draw.rect(self.screen, (245, 195, 70) if selected else (90, 78, 140),
+                             rect, 4 if selected else 2, border_radius=20)
+            self.text(ico, self.font_mid, (255, 255, 255), rect.x + 46, rect.y + 46,
+                      shadow=False, arabic=False)
+            name = self.t(prefixes[self.shop_tab] + key)
+            desc = self.t(prefixes[self.shop_tab] + key + "_desc")
+            if self.lang == "ar":
+                self.text_right(name, self.font_hud, (255, 240, 200),
+                                rect.right - 24, rect.y + 40, shadow=False)
+                for j, line in enumerate(self._wrap_text(desc, self.font_small, 238)):
+                    self.text_right(line, self.font_small, (210, 220, 240),
+                                    rect.right - 24, rect.y + 76 + j * 28, shadow=False)
+            else:
+                self.text_left(name, self.font_hud, (255, 240, 200),
+                               rect.x + 96, rect.y + 40, shadow=False)
+                for j, line in enumerate(self._wrap_text(desc, self.font_small, 238)):
+                    self.text_left(line, self.font_small, (210, 220, 240),
+                                   rect.x + 24, rect.y + 76 + j * 28, shadow=False)
+            if self.shop_tab == 0:
+                status = self.t("owned", n=self.inventory[key])
+                action = self.t("buy", price=price)
+                afford = self.wallet >= price
+            else:
+                owned = self.skins_owned if self.shop_tab == 1 else self.themes_owned
+                current = self.skin if self.shop_tab == 1 else self.theme
+                if key == current:
+                    status, action, afford = "", self.t("equipped"), True
+                elif key in owned:
+                    status, action, afford = "", self.t("equip"), True
+                else:
+                    status = ""
+                    action = self.t("free") if price == 0 else self.t("buy", price=price)
+                    afford = self.wallet >= price
+            if status:
+                self.text(status, self.font_small, (160, 240, 150),
+                          rect.x + 76, rect.bottom - 30, shadow=False)
+            btn = pygame.Rect(rect.right - 150, rect.bottom - 52, 128, 40)
+            pygame.draw.rect(self.screen,
+                             (245, 179, 1) if afford else (90, 84, 100),
+                             btn, border_radius=20)
+            self.text(action, self.font_small,
+                      (58, 28, 0) if afford else (200, 200, 210),
+                      btn.centerx, btn.centery, shadow=False)
+        if self.shop_msg_t > 0 and self.shop_msg:
+            self.text(self.shop_msg, self.font_hud, (160, 240, 150), W // 2, 606)
+        self.text(self.t("shop_hint"), self.font_small, (190, 205, 230), W // 2, 630)
+        hover = self.shop_back_button.collidepoint(self.mouse_pos)
+        pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
+                         self.shop_back_button, border_radius=25)
+        pygame.draw.rect(self.screen, (120, 74, 0), self.shop_back_button, 4,
+                         border_radius=25)
+        self.text(self.t("back"), self.font_mid, (58, 28, 0), W // 2,
+                  self.shop_back_button.centery, shadow=False)
+
     def draw_pause_menu(self):
         veil = pygame.Surface((W, H), pygame.SRCALPHA)
         veil.fill((18, 14, 38, 190))
@@ -1172,12 +1619,20 @@ class Game:
         idx = self.level_idx
         skies = [((70, 150, 230), (190, 230, 250)), ((90, 120, 190), (240, 210, 160)),
                  ((60, 130, 215), (200, 235, 245))]
-        top, bot = skies[idx]
+        top, bot = THEME_SKIES.get(self.theme, skies[idx])
         for i in range(24):
             c = tuple(int(top[j] + (bot[j] - top[j]) * i / 23) for j in range(3))
             pygame.draw.rect(self.screen, c, (0, i * H // 24, W, H // 24 + 1))
-        pygame.draw.circle(self.screen, (255, 236, 150), (1120, 105), 52)
-        pygame.draw.circle(self.screen, (255, 248, 200), (1120, 105), 40)
+        if self.theme == "night":
+            for i in range(70):
+                sx = (i * 173 + 41) % W
+                sy = (i * 97 + 23) % 300
+                pygame.draw.circle(self.screen, (255, 250, 220), (sx, sy), 2)
+            pygame.draw.circle(self.screen, (245, 242, 225), (1120, 105), 42)
+            pygame.draw.circle(self.screen, top, (1142, 92), 36)
+        else:
+            pygame.draw.circle(self.screen, (255, 236, 150), (1120, 105), 52)
+            pygame.draw.circle(self.screen, (255, 248, 200), (1120, 105), 40)
         cam = round(self.cam)
         # مبانٍ بعيدة (بارالاكس)
         for i in range(14):
@@ -1337,6 +1792,12 @@ class Game:
             pygame.draw.polygon(self.screen, (45, 38, 30),
                                 [(x + 30 - d * 26, y + 14), (x + 30 - d * 42, y + 19),
                                  (x + 30 - d * 26, y + 24)])
+        if self.freeze_t > 0:
+            ice = pygame.Surface((74, 74), pygame.SRCALPHA)
+            ice.fill((150, 220, 255, 110))
+            self.screen.blit(ice, (x - 8, y - 22))
+            pygame.draw.rect(self.screen, (190, 235, 255), (x - 8, y - 22, 74, 74), 3,
+                             border_radius=12)
 
     def draw_hero(self):
         if self.invuln > 0 and int(pygame.time.get_ticks() / 110) % 2 == 0:
@@ -1347,20 +1808,26 @@ class Game:
         f = self.facing
         moving = abs(self.anim_speed) > 25 and self.on_ground
         swing = math.sin(self.walk_phase) * (16 if moving else 0)
+        col = SKIN_COLORS.get(self.skin, SKIN_COLORS["classic"])
+        if col["cape"]:
+            pygame.draw.polygon(self.screen, col["cape"],
+                                [(cx - f * 16 * s, feet - 74 * s),
+                                 (cx - f * 52 * s, feet - 18 * s),
+                                 (cx - f * 8 * s, feet - 26 * s)])
         # أرجل وحذاء
         for side, sw in ((-1, swing), (1, -swing)):
             hip = (cx + side * 10 * s, feet - 34 * s)
             foot = (cx + side * 12 * s + (sw if self.on_ground else side * 8), feet - 4)
-            pygame.draw.line(self.screen, (240, 236, 225), hip, foot, int(13 * s))
+            pygame.draw.line(self.screen, col["pants"], hip, foot, int(13 * s))
             pygame.draw.ellipse(self.screen, (120, 74, 40),
                                 (foot[0] - 11 * s + f * 4, feet - 10 * s, 26 * s, 11 * s))
         # جسم وصديرية مطرزة
         body = pygame.Rect(cx - 21 * s, feet - 76 * s, 42 * s, 46 * s)
-        pygame.draw.rect(self.screen, (250, 246, 235), body, border_radius=int(12 * s))
-        pygame.draw.polygon(self.screen, (128, 30, 44),
+        pygame.draw.rect(self.screen, col["shirt"], body, border_radius=int(12 * s))
+        pygame.draw.polygon(self.screen, col["vest"],
                             [(cx - 21 * s, feet - 76 * s), (cx - 4 * s, feet - 76 * s),
                              (cx - 8 * s, feet - 30 * s), (cx - 21 * s, feet - 30 * s)])
-        pygame.draw.polygon(self.screen, (128, 30, 44),
+        pygame.draw.polygon(self.screen, col["vest"],
                             [(cx + 21 * s, feet - 76 * s), (cx + 4 * s, feet - 76 * s),
                              (cx + 8 * s, feet - 30 * s), (cx + 21 * s, feet - 30 * s)])
         for gy in range(3):
@@ -1368,13 +1835,13 @@ class Game:
                                (int(cx - 14 * s), int(feet - (66 - gy * 14) * s)), max(2, int(3 * s)))
             pygame.draw.circle(self.screen, (245, 195, 70),
                                (int(cx + 14 * s), int(feet - (66 - gy * 14) * s)), max(2, int(3 * s)))
-        pygame.draw.rect(self.screen, (190, 40, 45), (cx - 22 * s, feet - 36 * s, 44 * s, 9 * s))
+        pygame.draw.rect(self.screen, col["belt"], (cx - 22 * s, feet - 36 * s, 44 * s, 9 * s))
         # ذراعان
         for side, sw in ((-1, -swing), (1, swing)):
             sh = (cx + side * 20 * s, feet - 70 * s)
             hand = (cx + side * 30 * s + (sw * 0.7 if self.on_ground else side * 4),
                     feet - (46 if self.on_ground else 84) * s)
-            pygame.draw.line(self.screen, (250, 246, 235), sh, hand, int(11 * s))
+            pygame.draw.line(self.screen, col["shirt"], sh, hand, int(11 * s))
             pygame.draw.circle(self.screen, (244, 194, 152), (int(hand[0]), int(hand[1])), int(7 * s))
         # رأس ووجه
         hy = feet - 96 * s
@@ -1385,11 +1852,20 @@ class Game:
         pygame.draw.arc(self.screen, (150, 84, 60),
                         (cx - 9 * s + f * 5 * s, hy + 2 * s, 18 * s, 13 * s), 3.4, 6.0, 3)
         pygame.draw.circle(self.screen, (248, 170, 150), (int(cx - 13 * s), int(hy + 7 * s)), int(5 * s))
+        if self.skin == "ninja":
+            pygame.draw.rect(self.screen, (25, 25, 32),
+                             (cx - 20 * s, hy - 8 * s, 40 * s, 13 * s),
+                             border_radius=int(6 * s))
+            pygame.draw.circle(self.screen, (255, 255, 255),
+                               (int(cx + f * 8 * s), int(hy - 2 * s)), max(2, int(3 * s)))
+        if self.shield_on:
+            pygame.draw.circle(self.screen, (120, 220, 255),
+                               (int(cx), int(feet - 52 * s)), int(58 * s), 4)
         # طربوش أحمر مع شرّابة
-        pygame.draw.polygon(self.screen, (205, 32, 42),
+        pygame.draw.polygon(self.screen, col["hat"],
                             [(cx - 19 * s, hy - 14 * s), (cx - 14 * s, hy - 44 * s),
                              (cx + 14 * s, hy - 44 * s), (cx + 19 * s, hy - 14 * s)])
-        pygame.draw.ellipse(self.screen, (225, 52, 60),
+        pygame.draw.ellipse(self.screen, col["hat2"],
                             (cx - 14 * s, hy - 50 * s, 28 * s, 12 * s))
         tx = cx - f * 12 * s
         pygame.draw.line(self.screen, (40, 34, 60), (cx, hy - 46 * s), (tx, hy - 26 * s), 4)
@@ -1412,6 +1888,16 @@ class Game:
         self.text(f"{mm:02d}:{ss:02d}", self.font_hud, (255, 255, 255), W - 90, 30, shadow=False)
         if self.big > 0:
             self.text(self.t("falafel_shield"), self.font_small, (160, 240, 150), W - 250, 30, shadow=False)
+        self.text(self.t("wallet", coins=self.wallet), self.font_small,
+                  (255, 225, 120), 448, 30, shadow=False)
+        if self.state in ("play", "pause"):
+            bar = pygame.Rect(190, H - 44, 900, 36)
+            pygame.draw.rect(self.screen, (30, 24, 44), bar, border_radius=18)
+            pygame.draw.rect(self.screen, (245, 195, 70), bar, 2, border_radius=18)
+            self.text(self.t("hud_powers", **self.inventory), self.font_small,
+                      (255, 240, 200), W // 2, H - 26, shadow=False)
+        if self.toast_t > 0 and self.toast:
+            self.text(self.toast, self.font_mid, (160, 240, 255), W // 2, 108)
 
     def overlay(self, title, lines, color=(255, 215, 80)):
         veil = pygame.Surface((W, H), pygame.SRCALPHA)
@@ -1468,6 +1954,17 @@ class Game:
             pygame.draw.rect(self.screen, (120, 74, 0), self.start_button, 4, border_radius=36)
             self.text(self.t("start"), self.font_mid, (58, 28, 0), W // 2,
                       self.start_button.centery, shadow=False)
+            hover = self.shop_button.collidepoint(self.mouse_pos)
+            pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
+                             self.shop_button, border_radius=29)
+            pygame.draw.rect(self.screen, (120, 74, 0), self.shop_button, 4,
+                             border_radius=29)
+            self.text(self.t("shop_button"), self.font_mid, (58, 28, 0), W // 2,
+                      self.shop_button.centery, shadow=False)
+            pygame.draw.ellipse(self.screen, (245, 190, 40), (34, 132, 24, 32))
+            pygame.draw.ellipse(self.screen, (255, 220, 90), (34, 132, 24, 32), 3)
+            self.text_left(self.t("wallet", coins=self.wallet), self.font_hud,
+                           (255, 225, 120), 68, 148, shadow=False)
             hover = self.patch_button.collidepoint(self.mouse_pos)
             pygame.draw.rect(self.screen, (74, 62, 128) if hover else (52, 42, 96),
                              self.patch_button, border_radius=29)
@@ -1482,13 +1979,13 @@ class Game:
             self.text(self.t("settings_button"), self.font_mid, (255, 235, 170),
                       W // 2, self.settings_button.centery, shadow=False)
             self.text(self.t("menu_keys"), self.font_small,
-                      (255, 255, 255), W // 2, 532)
+                      (255, 255, 255), W // 2, 556)
             self.text(self.t("controls_move"),
-                      self.font_small, (220, 230, 245), W // 2, 568)
+                      self.font_small, (220, 230, 245), W // 2, 588)
             self.text(self.t("controls_other"),
-                      self.font_small, (220, 230, 245), W // 2, 602)
+                      self.font_small, (220, 230, 245), W // 2, 618)
             self.text(self.t("controls_screen"),
-                      self.font_small, (220, 230, 245), W // 2, 636)
+                      self.font_small, (220, 230, 245), W // 2, 646)
             if self.update_state == "available":
                 pygame.draw.rect(self.screen, (24, 90, 50),
                                  (W // 2 - 330, 668, 660, 42), border_radius=21)
@@ -1506,6 +2003,8 @@ class Game:
             elif self.update_state == "error":
                 self.text(self.t("update_error"),
                           self.font_small, (255, 150, 150), W // 2, 690)
+        elif self.state == "shop":
+            self.draw_shop()
         elif self.state == "patch":
             self.draw_patch_notes()
         elif self.state == "settings":
