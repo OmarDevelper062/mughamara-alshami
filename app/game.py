@@ -21,13 +21,36 @@ import pygame
 W, H = 1280, 720
 FPS = 60
 GRAV = 2200.0
-VERSION = "1.4"
+VERSION = "1.5"
 UPDATE_INFO_URL = ("https://raw.githubusercontent.com/OmarDevelper062/"
                    "mughamara-alshami/main/version.json")
 
 
 # ملاحظات التحديث: أضف إصدارًا جديدًا في أول القائمة عند كل تحديث.
 PATCH_NOTES = [
+    {
+        "version": "1.5",
+        "title": "15 مرحلة عبر كل سوريا",
+        "title_en": "15 levels across all of Syria",
+        "items": [
+            "صارت اللعبة 15 مرحلة تغطي محافظات سوريا الـ14 كلها، وتدمر هي الختام الكبير",
+            "المراحل 1-8: أزقة الشام (دمشق)، معلولا (ريف دمشق)، قلعة حلب (حلب)، نواعير حماة (حماة)، قلعة الحصن (حمص)، المدن الميتة (إدلب)، كورنيش اللاذقية (اللاذقية)، جزيرة أرواد (طرطوس)",
+            "المراحل 9-15: المدرج الروماني ببصرى (درعا)، قنوات الرومانية (السويداء)، قلعة جعبر (الرقة)، الجسر المعلق بدير الزور (دير الزور)، نهر الخابور (الحسكة)، تلال القنيطرة (القنيطرة)، وتدمر (حمص)",
+            "خلفيات جديدة مرسومة بطبقات لكل معلم: نواعير تدور، بحر ومنارة، جسر معلق، أعمدة تدمر، وتلال خضرا وجبل ثلجي",
+            "شكل جديد للبطل أجمل وأوضح: وجه وشارب وطربوش وصديرية مطرزة، وحركته صارت أنعم مع قفز وهبوط حيوي",
+            "الأعداء والليرات والمنصات صار شكلها أنظف ومظلل، وكل مرحلة أطول وأصعب شوي من اللي قبلها",
+            "تقدمك بينحفظ تلقائيًا، ومحفظتك وسكناتك وثيماتك بيضلوا مثل ما هم، وأول 3 مراحل مفتوحة",
+        ],
+        "items_en": [
+            "The game now has 15 levels covering all 14 Syrian governorates, with Palmyra as the grand finale",
+            "Levels 1-8: Damascus Alleys (Damascus), Maaloula (Rif Dimashq), Aleppo Citadel (Aleppo), Hama Norias (Hama), Krak des Chevaliers (Homs), Dead Cities (Idlib), Latakia Corniche (Latakia), Arwad Island (Tartus)",
+            "Levels 9-15: Bosra Roman Theatre (Daraa), Roman Qanawat (As-Suwayda), Qal'at Ja'bar (Raqqa), Deir ez-Zor Suspension Bridge (Deir ez-Zor), Khabur River (Hasakah), Quneitra Hills (Quneitra), and Palmyra (Homs)",
+            "New layered illustrated backgrounds for every landmark: turning norias, sea and lighthouse, a suspension bridge, Palmyra's columns, green hills and a snowy mountain",
+            "A nicer, clearer new hero: face, mustache, tarboush and embroidered vest, with livelier run, jump and landing motion",
+            "Enemies, liras and platforms look cleaner and shaded, and each level is a bit longer and harder than the one before",
+            "Your progress is saved automatically, your wallet, skins and themes stay as they are, and the first 3 levels are open",
+        ],
+    },
     {
         "version": "1.4",
         "title": "إصلاح شكل المتجر",
@@ -150,8 +173,13 @@ TEXTS = {
     "ar": {
         "title": "مغامرة الشامي",
         "subtitle": "لعبة منصات عربية سورية",
-        "tagline": "اقفز فوق أزقة الشام، واجمع الليرات في سوق الحميدية، ووصل لقلعة حلب",
+        "tagline": "15 مرحلة عبر محافظات سوريا الـ14: من أزقة الشام حتى تدمر",
         "start": "ابدأ اللعب",
+        "levels_button": "المراحل",
+        "levels_title": "اختيار المرحلة",
+        "levels_hint": "الأسهم للاختيار  •  Enter للعب  •  Esc رجوع",
+        "level_locked": "مقفلة",
+        "level_done": "خلصتها ✓",
         "shop_button": "المتجر",
         "shop_title": "متجر الشامي",
         "wallet": "محفظتك: {coins} ليرة",
@@ -222,7 +250,7 @@ TEXTS = {
         "quality_low": "منخفضة",
         "settings_hint": "الأسهم للاختيار والتعديل   •   Esc للرجوع",
         "quit_button": "خروج",
-        "menu_keys": "Enter للبدء   •   S للمتجر   •   N لملاحظات التحديث   •   L للغة   •   Esc للإعدادات",
+        "menu_keys": "Enter للبدء   •   V للمراحل   •   S للمتجر   •   N لملاحظات التحديث   •   Esc للإعدادات",
         "controls_move": "الأسهم أو A/D للمشي   •   مسافة أو W للقفز   •   Shift للركض",
         "controls_other": "Esc أو P إيقاف مؤقت   •   R إعادة المرحلة   •   M الصوت",
         "controls_screen": "F11 ملء الشاشة   •   كبّر النافذة بسحب أطرافها",
@@ -251,8 +279,13 @@ TEXTS = {
     "en": {
         "title": "Mughamara AlShami",
         "subtitle": "A Syrian Arabic platformer",
-        "tagline": "Jump through Damascus, collect liras in the souq, reach Aleppo Citadel",
+        "tagline": "15 levels across all 14 Syrian governorates: Damascus to Palmyra",
         "start": "Start Game",
+        "levels_button": "Levels",
+        "levels_title": "Level Select",
+        "levels_hint": "Arrows select  •  Enter play  •  Esc back",
+        "level_locked": "Locked",
+        "level_done": "Done ✓",
         "shop_button": "Shop",
         "shop_title": "AlShami Shop",
         "wallet": "Wallet: {coins} liras",
@@ -323,7 +356,7 @@ TEXTS = {
         "quality_low": "Low",
         "settings_hint": "Arrows to select and adjust   •   Esc to go back",
         "quit_button": "Exit",
-        "menu_keys": "Enter to start   •   S shop   •   N patch notes   •   L language   •   Esc settings",
+        "menu_keys": "Enter start   •   V levels   •   S shop   •   N patch notes   •   Esc settings",
         "controls_move": "Arrows or A/D to move   •   Space or W to jump   •   Shift to run",
         "controls_other": "Esc or P pause   •   R restart level   •   M sound",
         "controls_screen": "F11 fullscreen   •   Drag the window edges to resize",
@@ -376,13 +409,21 @@ SHOP_THEMES = [
 ]
 SKIN_COLORS = {
     "classic": {"vest": (128, 30, 44), "shirt": (250, 246, 235), "belt": (190, 40, 45),
-                "hat": (205, 32, 42), "hat2": (225, 52, 60), "pants": (240, 236, 225), "cape": None},
+                "hat": (205, 32, 42), "hat2": (225, 52, 60), "pants": (240, 236, 225),
+                "cape": None, "trim": (245, 195, 70), "shoe": (128, 78, 42),
+                "skin": (246, 196, 154), "hair": (52, 36, 28)},
     "hero": {"vest": (30, 80, 200), "shirt": (40, 110, 235), "belt": (245, 195, 70),
-             "hat": (30, 80, 200), "hat2": (60, 130, 245), "pants": (35, 60, 160), "cape": (205, 32, 42)},
+             "hat": (30, 80, 200), "hat2": (60, 130, 245), "pants": (35, 60, 160),
+             "cape": (205, 32, 42), "trim": (255, 225, 120), "shoe": (176, 36, 44),
+             "skin": (246, 196, 154), "hair": (44, 32, 26)},
     "ninja": {"vest": (35, 35, 45), "shirt": (45, 45, 58), "belt": (205, 32, 42),
-              "hat": (25, 25, 32), "hat2": (45, 45, 58), "pants": (35, 35, 45), "cape": None},
+              "hat": (25, 25, 32), "hat2": (45, 45, 58), "pants": (35, 35, 45),
+              "cape": None, "trim": (205, 52, 58), "shoe": (28, 28, 36),
+              "skin": (240, 188, 146), "hair": (24, 20, 20)},
     "golden": {"vest": (212, 160, 32), "shirt": (255, 225, 130), "belt": (160, 110, 10),
-               "hat": (232, 184, 48), "hat2": (255, 215, 90), "pants": (240, 210, 120), "cape": (255, 240, 190)},
+               "hat": (232, 184, 48), "hat2": (255, 215, 90), "pants": (240, 210, 120),
+               "cape": (238, 210, 134), "trim": (255, 244, 190), "shoe": (176, 124, 22),
+               "skin": (248, 202, 160), "hair": (74, 50, 28)},
 }
 THEME_SKIES = {
     "sunset": ((250, 140, 70), (255, 205, 150)),
@@ -404,6 +445,8 @@ DEFAULT_SETTINGS = {
     "skin": "classic",
     "themes_owned": ["default"],
     "theme": "default",
+    "unlocked_level": 2,
+    "completed_levels": [],
 }
 WINDOW_SIZES = [(1280, 720), (1600, 900), (1920, 1080)]
 
@@ -454,6 +497,16 @@ def load_settings():
         settings["themes_owned"].append("default")
     if settings["theme"] not in settings["themes_owned"]:
         settings["theme"] = "default"
+    try:
+        settings["unlocked_level"] = max(0, min(LEVEL_COUNT - 1,
+                                                int(settings["unlocked_level"])))
+    except (TypeError, ValueError):
+        settings["unlocked_level"] = 2
+    done = settings["completed_levels"]
+    settings["completed_levels"] = sorted(
+        {int(x) for x in done if isinstance(x, int)
+         and 0 <= x <= LEVEL_COUNT - 1}
+    ) if isinstance(done, list) else []
     return settings
 
 
@@ -576,21 +629,80 @@ def music_loop(rate=22050):
 
 
 # ---------------------------------------------------------------- المراحل
+# (الاسم عربي، الاسم إنجليزي، المحافظة عربي، المحافظة إنجليزي، العرض،
+#  سماء علوية، سماء سفلية، لون الطبقة البعيدة، الديكور، أنواع الأعداء)
+# 15 مرحلة تغطي محافظات سوريا الـ14 كلها + تدمر ختامًا (حمص مرتين).
+LEVEL_DEFS = [
+    ("أزقة الشام", "Damascus Alleys", "دمشق", "Damascus", 3400,
+     (66, 144, 224), (196, 230, 248), (188, 158, 118), "alleys",
+     ["rat", "bee"]),
+    ("معلولا", "Maaloula", "ريف دمشق", "Rif Dimashq", 3650,
+     (78, 152, 218), (214, 238, 240), (196, 168, 128), "maaloula",
+     ["rat", "scorpion", "bee"]),
+    ("قلعة حلب", "Aleppo Citadel", "حلب", "Aleppo", 3900,
+     (58, 130, 212), (202, 234, 244), (190, 160, 116), "citadel",
+     ["scorpion", "bee", "rat"]),
+    ("نواعير حماة", "Hama Norias", "حماة", "Hama", 4150,
+     (70, 164, 216), (206, 242, 236), (168, 178, 138), "norias",
+     ["rat", "bee", "scorpion"]),
+    ("قلعة الحصن", "Krak des Chevaliers", "حمص", "Homs", 4400,
+     (72, 148, 206), (212, 236, 224), (158, 172, 122), "krak",
+     ["scorpion", "rat", "bee"]),
+    ("المدن الميتة", "Dead Cities", "إدلب", "Idlib", 4650,
+     (96, 146, 200), (238, 224, 188), (198, 178, 138), "deadcities",
+     ["scorpion", "bee", "rat", "scorpion"]),
+    ("كورنيش اللاذقية", "Latakia Corniche", "اللاذقية", "Latakia", 4900,
+     (56, 166, 228), (192, 240, 250), (176, 196, 198), "coast",
+     ["bee", "rat", "bee"]),
+    ("جزيرة أرواد", "Arwad Island", "طرطوس", "Tartus", 5150,
+     (62, 158, 222), (200, 240, 246), (182, 188, 168), "arwad",
+     ["rat", "bee", "scorpion"]),
+    ("المدرج الروماني ببصرى", "Bosra Roman Theatre", "درعا", "Daraa", 5400,
+     (108, 150, 198), (248, 226, 182), (128, 118, 112), "bosra",
+     ["rat", "scorpion", "bee", "scorpion"]),
+    ("قنوات الرومانية", "Roman Qanawat", "السويداء", "As-Suwayda", 5650,
+     (92, 142, 198), (236, 224, 198), (140, 128, 118), "qanawat",
+     ["scorpion", "rat", "bee", "scorpion"]),
+    ("قلعة جعبر", "Qal'at Ja'bar", "الرقة", "Raqqa", 5900,
+     (84, 152, 210), (222, 238, 232), (188, 170, 130), "jabar",
+     ["bee", "scorpion", "rat", "bee"]),
+    ("الجسر المعلق بدير الزور", "Deir ez-Zor Bridge",
+     "دير الزور", "Deir ez-Zor", 6150,
+     (116, 154, 194), (250, 216, 172), (196, 172, 132), "bridge",
+     ["scorpion", "bee", "rat", "scorpion"]),
+    ("نهر الخابور", "Khabur River", "الحسكة", "Hasakah", 6400,
+     (74, 168, 214), (214, 244, 230), (186, 190, 128), "khabur",
+     ["rat", "bee", "scorpion", "bee"]),
+    ("تلال القنيطرة", "Quneitra Hills", "القنيطرة", "Quneitra", 6600,
+     (80, 156, 208), (216, 240, 228), (150, 176, 132), "quneitra",
+     ["scorpion", "bee", "rat", "scorpion", "bee"]),
+    ("تدمر", "Palmyra", "حمص", "Homs", 6800,
+     (126, 160, 200), (255, 226, 176), (220, 198, 152), "palmyra",
+     ["scorpion", "bee", "scorpion", "rat", "bee"]),
+]
+LEVEL_COUNT = len(LEVEL_DEFS)
+
+
 def make_level(idx):
     rng = random.Random(1000 + idx * 77)
-    names = [("أزقة الشام", "Damascus Alleys"), ("سوق الحميدية", "Souq al-Hamidiyah"),
-             ("قلعة حلب", "Aleppo Citadel")]
-    widths = [3400, 3800, 4200]
-    width = widths[idx]
+    (name, name_en, gov, gov_en, width, sky_top, sky_bot,
+     far, decor, kinds) = LEVEL_DEFS[idx]
     ground_y = 620
     plats = [pygame.Rect(0, ground_y, width, H - ground_y)]
+    height_sets = [
+        [500, 430, 360, 470, 400],
+        [470, 390, 500, 340, 430],
+        [520, 440, 380, 320, 460],
+        [450, 360, 490, 400, 330],
+    ]
+    heights = height_sets[idx % len(height_sets)]
     x = 420
     while x < width - 500:
-        y = rng.choice([500, 430, 360, 470, 400])
+        y = rng.choice(heights)
         w = rng.choice([180, 240, 300])
         plats.append(pygame.Rect(x, y, w, 34))
-        if rng.random() < 0.6:
-            plats.append(pygame.Rect(x + w + 90, y - 110, 170, 30))
+        if rng.random() < 0.6 + min(0.25, idx * 0.02):
+            plats.append(pygame.Rect(x + w + 90, max(240, y - 110), 170, 30))
         x += w + rng.choice([260, 340, 420])
     coins = []
     for p in plats[1:]:
@@ -598,25 +710,74 @@ def make_level(idx):
             coins.append([cx, p.y - 42, False])
     for cx in range(600, width - 400, 700):
         coins.append([cx, ground_y - 60, False])
-    kinds = [["rat", "bee"], ["rat", "scorpion", "bee"], ["scorpion", "bee", "rat"]][idx]
     enemies = []
     ex = 900
     i = 0
+    gap_lo = max(320, 540 - idx * 14)
+    speed_base = min(210, 68 + idx * 10)
     while ex < width - 600:
         kind = kinds[i % len(kinds)]
         y = ground_y - 46 if kind != "bee" else rng.choice([330, 400])
+        speed = min(240, speed_base + (30 if kind == "bee" else 0))
         enemies.append({"kind": kind, "x": float(ex), "y": float(y),
                         "x0": ex - 130, "x1": ex + 130, "dir": 1,
-                        "speed": 70 + idx * 25 + (30 if kind == "bee" else 0),
+                        "speed": speed,
                         "alive": True, "phase": rng.uniform(0, 6)})
-        ex += rng.choice([520, 640, 760]); i += 1
+        ex += rng.choice([gap_lo, gap_lo + 120, gap_lo + 240]); i += 1
     powers = [
         {"kind": "falafel", "x": width // 3, "y": 300, "taken": False},
         {"kind": "tea", "x": 2 * width // 3, "y": 300, "taken": False},
     ]
-    return {"name": names[idx][0], "name_en": names[idx][1], "width": width, "ground_y": ground_y,
+    if idx >= 6:
+        powers.append({"kind": "falafel", "x": width // 2, "y": 280, "taken": False})
+    return {"name": name, "name_en": name_en, "gov": gov, "gov_en": gov_en,
+            "width": width, "ground_y": ground_y,
             "plats": plats, "coins": coins, "enemies": enemies,
-            "powers": powers, "goal_x": width - 260}
+            "powers": powers, "goal_x": width - 260,
+            "sky": (sky_top, sky_bot), "far": far, "decor": decor}
+
+
+# ---------------------------------------------------------------- ألوان الرسم
+def _shade(color, factor):
+    """لون أفتح (factor>1) أو أغمق (factor<1) مع قصّ للقيم."""
+    return tuple(max(0, min(255, int(c * factor))) for c in color[:3])
+
+
+def _mix(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def _muted(color, t=0.35):
+    """اخفت اللون نحو الرمادي حتى تبقى الخلفية وراء اللعب بصريًا."""
+    gray = sum(color[:3]) // 3
+    return tuple(int(c + (gray - c) * t) for c in color[:3])
+
+
+_VIGNETTE = None
+_SURF_CACHE = {}
+
+
+def _cached(key, maker):
+    surf = _SURF_CACHE.get(key)
+    if surf is None:
+        surf = maker()
+        _SURF_CACHE[key] = surf
+    return surf
+
+
+def _vignette_surface():
+    global _VIGNETTE
+    if _VIGNETTE is None:
+        surf = pygame.Surface((W, H), pygame.SRCALPHA)
+        steps = 26
+        for i in range(steps):
+            alpha = int(74 * (1 - i / steps) ** 2)
+            inset = i * 4
+            pygame.draw.rect(surf, (16, 10, 34, alpha),
+                             (inset, inset, W - inset * 2, H - inset * 2), 4)
+        _VIGNETTE = surf
+    return _VIGNETTE
+
 
 
 # ---------------------------------------------------------------- اللعبة
@@ -652,7 +813,7 @@ class Game:
             self.sounds, self.music = {}, None
         self.lang = self.settings["language"]
         self.apply_audio_settings()
-        self.state = "menu"   # menu / shop / patch / settings / play / pause / clear / over / win
+        self.state = "menu"   # menu / levels / shop / patch / settings / play / pause / clear / over / win
         self.wallet = self.settings["wallet"]
         self.inventory = dict(self.settings["inventory"])
         self.skins_owned = list(self.settings["skins_owned"])
@@ -675,10 +836,15 @@ class Game:
         self.display_request = None   # يستهلكه main: ("fullscreen", bool) أو ("window", (w, h))
         self.patch_scroll = 0.0
         self.mouse_pos = (0, 0)
-        self.start_button = pygame.Rect(W // 2 - 170, 292, 340, 60)
-        self.shop_button = pygame.Rect(W // 2 - 170, 360, 340, 54)
-        self.patch_button = pygame.Rect(W // 2 - 170, 422, 340, 50)
-        self.settings_button = pygame.Rect(W // 2 - 170, 480, 340, 50)
+        self.unlocked_level = self.settings["unlocked_level"]
+        self.completed_levels = list(self.settings["completed_levels"])
+        self.levels_index = min(self.unlocked_level, LEVEL_COUNT - 1)
+        self.start_button = pygame.Rect(W // 2 - 170, 288, 340, 58)
+        self.levels_button = pygame.Rect(W // 2 - 170, 356, 164, 50)
+        self.shop_button = pygame.Rect(W // 2 + 6, 356, 164, 50)
+        self.patch_button = pygame.Rect(W // 2 - 170, 416, 164, 50)
+        self.settings_button = pygame.Rect(W // 2 + 6, 416, 164, 50)
+        self.levels_back_button = pygame.Rect(W // 2 - 130, 626, 260, 50)
         self.shop_back_button = pygame.Rect(W // 2 - 130, 634, 260, 48)
         self.pause_buttons = [pygame.Rect(W // 2 - 190, 300 + i * 78, 380, 62)
                               for i in range(3)]
@@ -720,8 +886,20 @@ class Game:
         self.jump_held = False
         self.jump_cut = False
         self.anim_speed = 0.0    # السرعة الأفقية الفعلية للأنيميشن
+        self.squash_t = 0.0      # انضغاط الهبوط (squash and stretch)
 
-    def start_game(self):
+    def continue_level(self):
+        for i in range(LEVEL_COUNT):
+            if i <= self.unlocked_level and i not in self.completed_levels:
+                return i
+        return 0
+
+    def start_game(self, idx=None):
+        if idx is None:
+            idx = self.continue_level()
+        idx = max(0, min(LEVEL_COUNT - 1, idx))
+        if idx > self.unlocked_level:
+            idx = self.unlocked_level
         self.hearts = 3
         self.coins_total = 0
         self.shield_on = False
@@ -729,8 +907,27 @@ class Game:
         self.double_on = False
         self.magnet_t = 0.0
         self.time = 0.0
-        self.load_level(0)
+        self.load_level(idx)
         self.state = "play"
+
+    def level_card_rect(self, i):
+        cols, cw, ch, gap = 5, 224, 118, 16
+        x0 = (W - (cols * cw + (cols - 1) * gap)) // 2
+        return pygame.Rect(x0 + (i % cols) * (cw + gap),
+                           148 + (i // cols) * (ch + gap), cw, ch)
+
+    def open_levels(self):
+        self.state = "levels"
+        self.levels_index = self.continue_level()
+        self.play("coin")
+
+    def mark_level_cleared(self):
+        if self.level_idx not in self.completed_levels:
+            self.completed_levels.append(self.level_idx)
+            self.completed_levels.sort()
+        self.unlocked_level = max(
+            self.unlocked_level, min(LEVEL_COUNT - 1, self.level_idx + 1))
+        self.save_all_settings()
 
     def play(self, name):
         if not self.muted and name in self.sounds:
@@ -751,6 +948,8 @@ class Game:
         self.settings["skin"] = self.skin
         self.settings["themes_owned"] = list(self.themes_owned)
         self.settings["theme"] = self.theme
+        self.settings["unlocked_level"] = self.unlocked_level
+        self.settings["completed_levels"] = list(self.completed_levels)
         save_settings(self.settings)
 
     # ---------- المتجر
@@ -897,6 +1096,9 @@ class Game:
     def level_name(self):
         return self.lv["name"] if self.lang == "ar" else self.lv["name_en"]
 
+    def level_governorate(self):
+        return self.lv["gov"] if self.lang == "ar" else self.lv["gov_en"]
+
     def set_language(self, lang):
         if lang in TEXTS and lang != self.lang:
             self.lang = lang
@@ -1000,6 +1202,21 @@ class Game:
                 self.state = "patch"
                 self.patch_scroll = 0.0
                 self.play("coin")
+            elif self.state == "menu" and self.levels_button.collidepoint(ev.pos):
+                self.open_levels()
+            elif self.state == "levels":
+                if self.levels_back_button.collidepoint(ev.pos):
+                    self.state = "menu"
+                    self.play("coin")
+                else:
+                    for i in range(LEVEL_COUNT):
+                        if self.level_card_rect(i).collidepoint(ev.pos):
+                            self.levels_index = i
+                            if i <= self.unlocked_level:
+                                self.start_game(i)
+                            else:
+                                self.play("hurt")
+                            break
             elif self.state == "menu" and self.shop_button.collidepoint(ev.pos):
                 self.open_shop()
             elif self.state == "shop":
@@ -1076,6 +1293,25 @@ class Game:
                 self.patch_scroll = self._patch_max_scroll()
             self._clamp_patch_scroll()
             return True
+        if self.state == "levels":
+            if ev.key == pygame.K_ESCAPE:
+                self.state = "menu"
+            elif ev.key in (pygame.K_LEFT, pygame.K_RIGHT):
+                step = -1 if ev.key == pygame.K_LEFT else 1
+                if self.lang == "ar":
+                    step = -step
+                self.levels_index = max(0, min(LEVEL_COUNT - 1,
+                                               self.levels_index + step))
+            elif ev.key == pygame.K_DOWN:
+                self.levels_index = min(LEVEL_COUNT - 1, self.levels_index + 5)
+            elif ev.key == pygame.K_UP:
+                self.levels_index = max(0, self.levels_index - 5)
+            elif ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                if self.levels_index <= self.unlocked_level:
+                    self.start_game(self.levels_index)
+                else:
+                    self.play("hurt")
+            return True
         if self.state == "shop":
             items = self.shop_items()
             if ev.key == pygame.K_ESCAPE:
@@ -1135,6 +1371,8 @@ class Game:
             self.set_language("en" if self.lang == "ar" else "ar")
         elif ev.key == pygame.K_u and self.state == "menu":
             self.start_update_download()
+        elif self.state == "menu" and ev.key == pygame.K_v:
+            self.open_levels()
         elif self.state == "menu" and ev.key == pygame.K_s:
             self.open_shop()
         elif self.state == "play" and ev.key in (pygame.K_1, pygame.K_2, pygame.K_3,
@@ -1159,12 +1397,12 @@ class Game:
         elif self.state in ("play", "pause") and ev.key == pygame.K_r:
             self.load_level(self.level_idx); self.state = "play"
         elif self.state == "clear" and ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
-            if self.level_idx >= 2:
+            if self.level_idx >= LEVEL_COUNT - 1:
                 self.state = "win"; self.play("win")
             else:
                 self.load_level(self.level_idx + 1); self.state = "play"
         elif self.state in ("over", "win") and ev.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
-            self.start_game()
+            self.start_game(0)
         return True
 
     # ---------- تحديث
@@ -1259,6 +1497,7 @@ class Game:
         self.shop_msg_t = max(0.0, self.shop_msg_t - dt)
         self.coyote = max(0.0, self.coyote - dt)
         self.jump_buffer = max(0.0, self.jump_buffer - dt)
+        self.squash_t = max(0.0, self.squash_t - dt)
         run = pygame.K_LSHIFT in keys or pygame.K_RSHIFT in keys
         move = 0
         if pygame.K_LEFT in keys or pygame.K_a in keys:
@@ -1283,10 +1522,14 @@ class Game:
             self.play("jump")
 
         start_x = self.px
+        was_grounded = self.on_ground
+        fall_speed = self.vy
         steps = max(1, int(dt / (1 / 120)) + 1)   # خطوات فرعية ضد الاختراق
         h = dt / steps
         for _ in range(steps):
             self._physics_step(h, move, run)
+        if self.on_ground and not was_grounded and fall_speed > 320:
+            self.squash_t = 0.18   # انضغاط عند الهبوط من قفزة
         dx = self.px - start_x
         self.anim_speed = dx / dt if dt > 0 else 0.0
         if self.on_ground and abs(dx) > 0.01:
@@ -1365,6 +1608,7 @@ class Game:
 
         if self.px + self.pw >= self.lv["goal_x"]:
             self.state = "clear"
+            self.mark_level_cleared()
             self.play("win")
 
     # ---------- رسم مساعد
@@ -1664,6 +1908,68 @@ class Game:
         self.text(self.t("back"), self.font_hud, (58, 28, 0), W // 2,
                   self.shop_back_button.centery, shadow=False)
 
+    def draw_levels(self):
+        veil = pygame.Surface((W, H), pygame.SRCALPHA)
+        veil.fill((14, 12, 34, 246))
+        self.screen.blit(veil, (0, 0))
+        self.text(self.t("levels_title"), self.font_big, (255, 215, 80), W // 2, 66)
+        self.text(self.t("levels_hint"), self.font_small, (200, 212, 232), W // 2, 118)
+        for i, (name, name_en, gov, gov_en, *_rest) in enumerate(LEVEL_DEFS):
+            rect = self.level_card_rect(i)
+            locked = i > self.unlocked_level
+            done = i in self.completed_levels
+            selected = i == self.levels_index
+            hover = rect.collidepoint(self.mouse_pos)
+            bg = (52, 48, 66) if locked else (58, 48, 102) if hover else (40, 34, 74)
+            pygame.draw.rect(self.screen, bg, rect, border_radius=18)
+            pygame.draw.rect(self.screen, _shade(bg, 1.18),
+                             (rect.x, rect.y, rect.w, 34),
+                             border_top_left_radius=18, border_top_right_radius=18)
+            border = (245, 195, 70) if selected else (110, 100, 130) if locked else (150, 130, 190)
+            pygame.draw.rect(self.screen, border, rect, 4 if selected else 2,
+                             border_radius=18)
+            num_col = (150, 145, 165) if locked else (255, 215, 80)
+            self.text(str(i + 1), self.font_hud, num_col,
+                      rect.centerx, rect.y + 19, shadow=False, arabic=False)
+            label = name if self.lang == "ar" else name_en
+            lab_col = (165, 160, 180) if locked else (255, 244, 214)
+            if self._text_w(label, self.font_desc) <= rect.w - 18:
+                lab_font = self._fit_font(label, [self.font_name, self.font_desc],
+                                          rect.w - 18)
+                self.text(label, lab_font, lab_col,
+                          rect.centerx, rect.y + 46, shadow=False)
+                gov_y = rect.y + 72
+            else:
+                lines = self._wrap_text(label, self.font_hint, rect.w - 18)[:2]
+                for li, line in enumerate(lines):
+                    self.text(line, self.font_hint, lab_col,
+                              rect.centerx, rect.y + 38 + li * 22, shadow=False)
+                gov_y = rect.y + 80
+            gov_label = gov if self.lang == "ar" else gov_en
+            gov_font = self._fit_font(gov_label, [self.font_hint, self.font_key],
+                                      rect.w - 18)
+            self.text(gov_label, gov_font,
+                      (140, 136, 156) if locked else (178, 216, 240),
+                      rect.centerx, gov_y, shadow=False)
+            if locked:
+                lx, ly = rect.centerx, rect.y + 100
+                pygame.draw.arc(self.screen, (190, 185, 205),
+                                (lx - 11, ly - 14, 22, 22), 0, math.pi, 4)
+                pygame.draw.rect(self.screen, (190, 185, 205),
+                                 (lx - 14, ly - 4, 28, 18), border_radius=4)
+                pygame.draw.circle(self.screen, (52, 48, 66), (lx, ly + 4), 4)
+            elif done:
+                self.text(self.t("level_done"), self.font_hint, (150, 240, 160),
+                          rect.centerx, rect.y + 100, shadow=False)
+        hover = self.levels_back_button.collidepoint(self.mouse_pos)
+        pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
+                         self.levels_back_button, border_radius=25)
+        pygame.draw.rect(self.screen, (120, 74, 0), self.levels_back_button, 4,
+                         border_radius=25)
+        self.text(self.t("back"), self.font_mid, (58, 28, 0),
+                  self.levels_back_button.centerx,
+                  self.levels_back_button.centery, shadow=False)
+
     def draw_pause_menu(self):
         veil = pygame.Surface((W, H), pygame.SRCALPHA)
         veil.fill((18, 14, 38, 190))
@@ -1685,115 +1991,958 @@ class Game:
         self.text(self.t("pause_resume"), self.font_small, (220, 230, 245), W // 2, 560)
         self.text(self.t("pause_restart"), self.font_small, (220, 230, 245), W // 2, 600)
 
-    def draw_background(self):
-        idx = self.level_idx
-        skies = [((70, 150, 230), (190, 230, 250)), ((90, 120, 190), (240, 210, 160)),
-                 ((60, 130, 215), (200, 235, 245))]
-        top, bot = THEME_SKIES.get(self.theme, skies[idx])
-        for i in range(24):
-            c = tuple(int(top[j] + (bot[j] - top[j]) * i / 23) for j in range(3))
-            pygame.draw.rect(self.screen, c, (0, i * H // 24, W, H // 24 + 1))
-        if self.theme == "night":
-            for i in range(70):
-                sx = (i * 173 + 41) % W
-                sy = (i * 97 + 23) % 300
-                pygame.draw.circle(self.screen, (255, 250, 220), (sx, sy), 2)
-            pygame.draw.circle(self.screen, (245, 242, 225), (1120, 105), 42)
-            pygame.draw.circle(self.screen, top, (1142, 92), 36)
-        else:
-            pygame.draw.circle(self.screen, (255, 236, 150), (1120, 105), 52)
-            pygame.draw.circle(self.screen, (255, 248, 200), (1120, 105), 40)
+    # ---------- رسم الخلفيات التراثية
+    def _rep_x(self, spacing, factor, offset=0):
+        """مواضع x لعنصر يتكرر مع بارالاكس بعامل factor."""
         cam = round(self.cam)
-        # مبانٍ بعيدة (بارالاكس)
-        for i in range(14):
-            bx = int(i * 260 - (cam * 0.3) % 260) - 200
-            bh = 190 + (i * 53) % 130
-            pygame.draw.rect(self.screen, (196, 168, 128), (bx, 620 - bh, 210, bh))
-            pygame.draw.polygon(self.screen, (150, 118, 84),
-                                [(bx - 8, 620 - bh), (bx + 105, 620 - bh - 52), (bx + 218, 620 - bh)])
-            for wy in range(620 - bh + 36, 590, 58):
-                pygame.draw.rect(self.screen, (110, 84, 58), (bx + 34, wy, 30, 42),
-                                 border_top_left_radius=14, border_top_right_radius=14)
-                pygame.draw.rect(self.screen, (110, 84, 58), (bx + 130, wy, 30, 42),
-                                 border_top_left_radius=14, border_top_right_radius=14)
-        if idx == 0:      # أزقة الشام: أقواس وفوانيس
+        start = -int((cam * factor + offset) % spacing) - spacing
+        x = start
+        while x < W + spacing:
+            yield x
+            x += spacing
+
+    def _landmark_x(self, base, factor, span, margin):
+        return int(base - round(self.cam) * factor) % span - margin
+
+    def _arch_win(self, x, y, w, h, color, frame=None):
+        if frame:
+            pygame.draw.rect(self.screen, frame, (x - 3, y - 3, w + 6, h + 6),
+                             border_top_left_radius=w // 2 + 3,
+                             border_top_right_radius=w // 2 + 3)
+        pygame.draw.rect(self.screen, color, (x, y, w, h),
+                         border_top_left_radius=w // 2,
+                         border_top_right_radius=w // 2)
+        pygame.draw.line(self.screen, _shade(color, 1.7),
+                         (x + w // 2, y + 4), (x + w // 2, y + h - 3), 2)
+
+    def _house(self, x, base, w, h, wall, roof=(150, 104, 72), windows=2,
+               balcony=False):
+        """بيت حجري بوجه مضاء ووجه مظلل وسقف ونوافذ مقوسة."""
+        s = self.screen
+        pygame.draw.rect(s, _shade(wall, 0.78), (x + w - 14, base - h + 10, 14, h - 10))
+        pygame.draw.rect(s, wall, (x, base - h, w, h))
+        pygame.draw.rect(s, _shade(wall, 1.12), (x, base - h, 10, h))
+        pygame.draw.polygon(s, roof, [(x - 8, base - h), (x + w // 2, base - h - 30),
+                                      (x + w + 8, base - h)])
+        pygame.draw.polygon(s, _shade(roof, 0.72),
+                             [(x + w // 2, base - h - 30), (x + w + 8, base - h),
+                              (x + w // 2, base - h)])
+        for row in range(1, 4):
+            yy = base - h + row * h // 4
+            pygame.draw.line(s, _shade(wall, 0.86), (x + 4, yy), (x + w - 18, yy), 2)
+        for i in range(windows):
+            wx = x + 16 + i * max(34, (w - 52) // max(1, windows))
+            self._arch_win(wx, base - h + 26, 24, 40, (86, 64, 48),
+                           _shade(wall, 1.18))
+            if h > 150:
+                self._arch_win(wx, base - 74, 24, 40, (86, 64, 48),
+                               _shade(wall, 1.18))
+        if balcony:
+            by = base - h + 78
+            pygame.draw.rect(s, (122, 84, 52), (x + 10, by, w - 34, 12))
+            for bx in range(x + 14, x + w - 28, 12):
+                pygame.draw.line(s, (96, 64, 38), (bx, by - 22), (bx, by), 3)
+            pygame.draw.rect(s, (96, 64, 38), (x + 10, by - 26, w - 34, 5))
+        pygame.draw.rect(s, (96, 64, 38), (x + w // 2 - 15, base - 52, 30, 52),
+                         border_top_left_radius=15, border_top_right_radius=15)
+
+    def _tree(self, x, base, scale=1.0, leaf=(74, 148, 78), trunk=(104, 74, 46)):
+        s = self.screen
+        th = int(74 * scale)
+        pygame.draw.polygon(s, trunk, [(x - 6 * scale, base), (x - 3 * scale, base - th),
+                                       (x + 4 * scale, base - th), (x + 8 * scale, base)])
+        pygame.draw.line(s, trunk, (x, base - th + 14), (x - 26 * scale, base - th - 16),
+                         max(3, int(6 * scale)))
+        pygame.draw.line(s, trunk, (x, base - th + 10), (x + 28 * scale, base - th - 20),
+                         max(3, int(6 * scale)))
+        for dx, dy, r, f in ((-30, -8, 34, 0.82), (30, -12, 36, 0.9),
+                             (0, -38, 44, 1.0), (-14, -24, 34, 1.12),
+                             (16, -30, 30, 1.18)):
+            pygame.draw.circle(s, _shade(leaf, f),
+                               (int(x + dx * scale), int(base - th + dy * scale)),
+                               int(r * scale))
+        for dx, dy in ((-18, -52), (10, -64), (26, -36)):
+            pygame.draw.circle(s, _shade(leaf, 1.32),
+                               (int(x + dx * scale), int(base - th + dy * scale)),
+                               max(3, int(7 * scale)))
+
+    def _palm(self, x, base, scale=1.0):
+        s = self.screen
+        top = (x + 22 * scale, base - 150 * scale)
+        pts = [(x + 22 * scale * (t / 8) ** 2, base - 150 * scale * t / 8)
+               for t in range(9)]
+        pygame.draw.lines(s, (128, 94, 58), False, pts, max(4, int(9 * scale)))
+        for a in (-2.7, -2.1, -1.5, -0.9, -0.3, 0.25):
+            pts = []
+            for t in range(9):
+                tt = t / 8
+                pts.append((top[0] + math.cos(a) * 86 * scale * tt,
+                            top[1] + math.sin(a) * 46 * scale * tt
+                            + 52 * scale * tt * tt))
+            pygame.draw.lines(s, (62, 146, 76), False, pts, max(3, int(6 * scale)))
+        for dx in (-8, 4, 14):
+            pygame.draw.circle(s, (150, 104, 52),
+                               (int(top[0] + dx * scale), int(top[1] + 10 * scale)),
+                               max(3, int(7 * scale)))
+
+    def _cypress(self, x, base, scale=1.0):
+        s = self.screen
+        pygame.draw.rect(s, (104, 74, 46), (x - 4, base - 26 * scale, 8, 26 * scale))
+        for i, f in enumerate((0.8, 0.95, 1.1)):
+            wdt = (30 - i * 7) * scale
+            y0 = base - (26 + i * 52) * scale
+            pygame.draw.polygon(s, _shade((52, 116, 66), f),
+                                 [(x - wdt / 2, y0), (x, y0 - 78 * scale),
+                                  (x + wdt / 2, y0)])
+
+    def _column(self, x, base, h, color, broken=False):
+        s = self.screen
+        w = 30
+        pygame.draw.rect(s, _shade(color, 0.8), (x - 7, base - 14, w + 14, 14))
+        pygame.draw.rect(s, color, (x, base - h, w, h - 12))
+        pygame.draw.rect(s, _shade(color, 1.14), (x, base - h, 8, h - 12))
+        pygame.draw.rect(s, _shade(color, 0.72), (x + w - 8, base - h, 8, h - 12))
+        for fx in range(7, w, 7):
+            pygame.draw.line(s, _shade(color, 0.84), (x + fx, base - h + 8),
+                             (x + fx, base - 16), 2)
+        if broken:
+            pygame.draw.polygon(s, _shade(color, 1.05),
+                                [(x - 3, base - h), (x + 10, base - h - 16),
+                                 (x + 22, base - h - 6), (x + w + 3, base - h - 20),
+                                 (x + w + 3, base - h)])
+        else:
+            pygame.draw.rect(s, _shade(color, 1.06), (x - 8, base - h - 20, w + 16, 20))
+            pygame.draw.rect(s, _shade(color, 0.82), (x - 8, base - h - 6, w + 16, 6))
+
+    def _lantern(self, x, y, scale=1.0, glow=True):
+        s = self.screen
+        if glow:
+            def _make_halo():
+                halo = pygame.Surface((90, 90), pygame.SRCALPHA)
+                pygame.draw.circle(halo, (255, 196, 84, 46), (45, 45), 44)
+                pygame.draw.circle(halo, (255, 214, 120, 60), (45, 45), 27)
+                return halo
+            s.blit(_cached("lantern_halo", _make_halo), (x - 45, y - 45))
+        pygame.draw.polygon(s, (92, 62, 34),
+                            [(x - 17 * scale, y - 20 * scale),
+                             (x + 17 * scale, y - 20 * scale),
+                             (x + 11 * scale, y + 22 * scale),
+                             (x - 11 * scale, y + 22 * scale)])
+        pygame.draw.polygon(s, (255, 198, 84),
+                            [(x - 12 * scale, y - 14 * scale),
+                             (x + 12 * scale, y - 14 * scale),
+                             (x + 8 * scale, y + 17 * scale),
+                             (x - 8 * scale, y + 17 * scale)])
+        pygame.draw.circle(s, (255, 240, 186), (int(x), int(y + 2)), int(7 * scale))
+        pygame.draw.line(s, (92, 62, 34), (x, y - 20 * scale), (x, y - 30 * scale), 3)
+        pygame.draw.circle(s, (92, 62, 34), (int(x), int(y - 33 * scale)), 4)
+
+    def _castle(self, x, base, w, h, wall, flag=True, round_towers=False):
+        """قلعة حجرية: سور بشرفات وبرجان وبوابة وعلم."""
+        s = self.screen
+        pygame.draw.rect(s, _shade(wall, 0.76), (x + w - 26, base - h + 16, 26, h - 16))
+        pygame.draw.rect(s, wall, (x, base - h, w, h))
+        pygame.draw.rect(s, _shade(wall, 1.12), (x, base - h, 16, h))
+        for row in range(1, 5):
+            yy = base - h + row * h // 5
+            pygame.draw.line(s, _shade(wall, 0.87), (x + 6, yy), (x + w - 30, yy), 3)
+            for bx in range(x + 30 + (row % 2) * 26, x + w - 40, 58):
+                pygame.draw.line(s, _shade(wall, 0.87), (bx, yy - h // 5 + 4),
+                                 (bx, yy - 3), 2)
+        for bx in range(x + 4, x + w - 20, 36):
+            pygame.draw.rect(s, _shade(wall, 1.05), (bx, base - h - 24, 20, 26))
+        for tx, tw, th in ((x - 44, 72, h + 64), (x + w - 28, 72, h + 48)):
+            if round_towers:
+                pygame.draw.ellipse(s, _shade(wall, 0.9),
+                                    (tx, base - th, tw, 34))
+                pygame.draw.rect(s, _shade(wall, 0.96), (tx, base - th + 16, tw, th - 16))
+                pygame.draw.rect(s, _shade(wall, 1.14), (tx + 6, base - th + 20, 14, th - 24))
+                pygame.draw.rect(s, _shade(wall, 0.72), (tx + tw - 16, base - th + 20, 16, th - 24))
+                pygame.draw.ellipse(s, _shade(wall, 1.08), (tx - 5, base - th - 12, tw + 10, 30))
+            else:
+                pygame.draw.rect(s, _shade(wall, 0.94), (tx, base - th, tw, th))
+                pygame.draw.rect(s, _shade(wall, 1.14), (tx, base - th, 14, th))
+                pygame.draw.rect(s, _shade(wall, 0.72), (tx + tw - 14, base - th, 14, th))
+                for bx in range(tx + 2, tx + tw - 12, 20):
+                    pygame.draw.rect(s, _shade(wall, 1.05), (bx, base - th - 20, 13, 22))
+            self._arch_win(tx + tw // 2 - 9, base - th + 44, 18, 34, (70, 54, 40),
+                           _shade(wall, 1.16))
+            self._arch_win(tx + tw // 2 - 9, base - th + 118, 18, 34, (70, 54, 40),
+                           _shade(wall, 1.16))
+        gx = x + w // 2
+        pygame.draw.rect(s, (82, 60, 40), (gx - 34, base - 104, 68, 104),
+                         border_top_left_radius=34, border_top_right_radius=34)
+        pygame.draw.rect(s, (58, 42, 28), (gx - 24, base - 92, 48, 92),
+                         border_top_left_radius=24, border_top_right_radius=24)
+        for wx in (x + 52, x + w - 78):
+            self._arch_win(wx, base - h + 40, 22, 38, (70, 54, 40),
+                           _shade(wall, 1.16))
+        if flag:
+            fx = x + w // 2
+            fy = base - h - 24
+            pygame.draw.line(s, (74, 54, 34), (fx, fy), (fx, fy - 74), 5)
+            wave = math.sin(pygame.time.get_ticks() / 260) * 6
+            pygame.draw.polygon(s, (206, 48, 44),
+                                [(fx, fy - 74), (fx + 58, fy - 60 + wave),
+                                 (fx, fy - 44)])
+            pygame.draw.polygon(s, (245, 240, 228),
+                                [(fx, fy - 64), (fx + 40, fy - 56 + wave * 0.7),
+                                 (fx, fy - 50)])
+
+    def _boat(self, x, y, scale=1.0, hull=(128, 84, 50), sail=True):
+        s = self.screen
+        pygame.draw.polygon(s, _shade(hull, 0.78),
+                            [(x, y), (x + 118 * scale, y),
+                             (x + 94 * scale, y + 30 * scale),
+                             (x + 22 * scale, y + 30 * scale)])
+        pygame.draw.polygon(s, hull, [(x, y), (x + 118 * scale, y),
+                                       (x + 104 * scale, y + 16 * scale),
+                                       (x + 12 * scale, y + 16 * scale)])
+        pygame.draw.rect(s, _shade(hull, 1.25), (x - 4, y - 7 * scale, 126 * scale, 8 * scale))
+        if sail:
+            mx = x + 58 * scale
+            pygame.draw.line(s, (92, 64, 38), (mx, y - 6), (mx, y - 104 * scale), 5)
+            pygame.draw.polygon(s, (250, 246, 234),
+                                [(mx + 5, y - 100 * scale), (mx + 5, y - 14 * scale),
+                                 (mx + 52 * scale, y - 14 * scale)])
+            pygame.draw.polygon(s, (238, 228, 208),
+                                [(mx - 5, y - 92 * scale), (mx - 5, y - 14 * scale),
+                                 (mx - 40 * scale, y - 14 * scale)])
+            pygame.draw.polygon(s, (206, 48, 44),
+                                [(mx, y - 104 * scale), (mx + 30 * scale, y - 96 * scale),
+                                 (mx, y - 88 * scale)])
+
+    def _water(self, y, h, color=(52, 152, 198), factor=0.55):
+        s = self.screen
+        pygame.draw.rect(s, color, (0, y, W, h))
+        pygame.draw.rect(s, _shade(color, 1.16), (0, y, W, 10))
+        pygame.draw.rect(s, _shade(color, 0.82), (0, y + h - 16, W, 16))
+        for i, wx in enumerate(self._rep_x(118, factor)):
+            for row in range(3):
+                wy = y + 22 + row * max(18, (h - 36) // 3) + (i % 2) * 6
+                if wy < y + h - 8:
+                    pygame.draw.arc(s, (196, 238, 252), (wx, wy, 64, 17),
+                                    0.15, math.pi - 0.15, 3)
+        # لمعة الشمس على الماء
+        for i in range(7):
+            sx = 1040 + (i * 37) % 170
+            sy = y + 16 + i * max(12, h // 8)
+            if sy < y + h - 6:
+                pygame.draw.line(s, (255, 244, 190), (sx, sy), (sx + 34 - i * 3, sy), 3)
+
+    def _hill_band(self, base, peak, color, factor, offset=0, bumps=5):
+        cam = round(self.cam)
+        pts = [(-60, base)]
+        for x in range(-60, W + 80, 40):
+            t = (x + cam * factor + offset) / 310.0
+            hgt = (base - peak) * (0.60 + 0.34 * math.sin(t)
+                                   + 0.13 * math.sin(t * 2.7 + 1.3))
+            pts.append((x, base - max(16.0, hgt)))
+        pts.append((W + 60, base))
+        pygame.draw.polygon(self.screen, color, pts)
+
+    def _far_skyline(self, color, factor=0.22, base=620, min_h=150, seed=3):
+        """صف مبانٍ بعيدة باهتة مع قباب ومآذن خفيفة."""
+        rng = random.Random(seed)
+        heights = [min_h + rng.randrange(0, 150) for _ in range(9)]
+        for i, bx in enumerate(self._rep_x(238, factor)):
+            bh = heights[i % len(heights)]
+            c = _muted(color, 0.42)
+            pygame.draw.rect(self.screen, c, (bx, base - bh, 218, bh))
+            pygame.draw.rect(self.screen, _shade(c, 1.1), (bx, base - bh, 12, bh))
+            if i % 3 == 1:
+                pygame.draw.arc(self.screen, _shade(c, 0.92),
+                                (bx + 52, base - bh - 74, 116, 110), 0, math.pi, 30)
+                pygame.draw.line(self.screen, _shade(c, 0.85),
+                                 (bx + 110, base - bh - 72), (bx + 110, base - bh - 98), 4)
+            if i % 4 == 3:
+                tx = bx + 178
+                pygame.draw.rect(self.screen, c, (tx, base - bh - 118, 22, bh + 118))
+                pygame.draw.polygon(self.screen, _shade(c, 0.88),
+                                     [(tx - 5, base - bh - 118), (tx + 11, base - bh - 168),
+                                      (tx + 27, base - bh - 118)])
+            for wy in range(base - bh + 34, base - 44, 56):
+                for wx in (bx + 34, bx + 96, bx + 154):
+                    pygame.draw.rect(self.screen, _shade(c, 0.72), (wx, wy, 24, 36),
+                                     border_top_left_radius=12,
+                                     border_top_right_radius=12)
+
+    def draw_background(self):
+        s = self.screen
+        decor = self.lv["decor"]
+        far = self.lv["far"]
+        top, bot = THEME_SKIES.get(self.theme, self.lv["sky"])
+        for i in range(28):
+            c = _mix(top, bot, i / 27)
+            pygame.draw.rect(s, c, (0, i * H // 28, W, H // 28 + 1))
+        high = self.settings.get("quality") == "high"
+        # شمس بهالة / قمر ونجوم
+        if self.theme == "night":
+            for i in range(90):
+                sx = (i * 173 + 41) % W
+                sy = (i * 97 + 23) % 320
+                r = 2 if i % 5 else 3
+                pygame.draw.circle(s, (255, 250, 222), (sx, sy), r)
+            def _make_moon_halo():
+                halo = pygame.Surface((240, 240), pygame.SRCALPHA)
+                pygame.draw.circle(halo, (220, 230, 255, 42), (120, 120), 118)
+                pygame.draw.circle(halo, (235, 240, 255, 54), (120, 120), 76)
+                return halo
+            s.blit(_cached("moon_halo", _make_moon_halo), (1000, -14))
+            pygame.draw.circle(s, (246, 243, 228), (1120, 106), 42)
+            pygame.draw.circle(s, (228, 224, 206), (1106, 94), 9)
+            pygame.draw.circle(s, (228, 224, 206), (1134, 120), 7)
+            pygame.draw.circle(s, top, (1146, 92), 36)
+        else:
+            def _make_sun_halo():
+                halo = pygame.Surface((360, 360), pygame.SRCALPHA)
+                pygame.draw.circle(halo, (255, 226, 140, 40), (180, 180), 178)
+                pygame.draw.circle(halo, (255, 236, 160, 58), (180, 180), 118)
+                pygame.draw.circle(halo, (255, 244, 190, 76), (180, 180), 76)
+                return halo
+            s.blit(_cached("sun_halo", _make_sun_halo), (940, -74))
+            pygame.draw.circle(s, (255, 238, 158), (1120, 106), 54)
+            pygame.draw.circle(s, (255, 250, 206), (1120, 106), 43)
+            pygame.draw.circle(s, (255, 255, 238), (1106, 92), 16)
+        # غيوم بارالاكس بطيئة + طيور
+        cloud_col = (240, 244, 252) if self.theme != "night" else (70, 80, 120)
+        for i, cx in enumerate(self._rep_x(430, 0.08, 60)):
+            cy = 74 + (i * 53) % 130
+            sc = 0.8 + (i % 3) * 0.22
+            for dx, dy, r in ((-52, 10, 30), (0, -8, 42), (54, 8, 32), (8, 14, 36)):
+                pygame.draw.circle(s, cloud_col,
+                                   (int(cx + dx * sc), int(cy + dy * sc)), int(r * sc))
+            pygame.draw.ellipse(s, _shade(cloud_col, 0.96),
+                                (cx - 78 * sc, cy + 8 * sc, 156 * sc, 30 * sc))
+        if high and self.theme != "night":
+            tick = pygame.time.get_ticks() / 900
+            for i in range(5):
+                bx = int((i * 290 + tick * 26) % (W + 160)) - 80
+                by = 120 + (i * 47) % 120 + math.sin(tick * 2 + i) * 6
+                flap = math.sin(tick * 7 + i * 1.7) * 6
+                pygame.draw.lines(s, (70, 84, 104), False,
+                                  [(bx - 15, by - flap), (bx - 4, by + 2),
+                                   (bx + 3, by - 2), (bx + 15, by - flap)], 3)
+
+        GY = 620
+        # ---------------- طبقة المَعلم البعيد + الطبقة الوسطى لكل ديكور
+        if decor == "alleys":
+            self._far_skyline(far, 0.2, GY, 170, seed=11)
+            for i, hx in enumerate(self._rep_x(360, 0.48)):
+                wall = (206, 178, 136) if i % 2 == 0 else (196, 164, 122)
+                self._house(hx, GY, 250, 300 + (i % 3) * 36, _muted(wall, 0.18),
+                            windows=3, balcony=(i % 2 == 0))
+            for ax in self._rep_x(560, 0.62, 120):
+                stone = _muted((178, 146, 104), 0.14)
+                pygame.draw.rect(s, stone, (ax, 300, 52, GY - 300))
+                pygame.draw.rect(s, _shade(stone, 0.78), (ax + 38, 300, 14, GY - 300))
+                pygame.draw.rect(s, stone, (ax + 330, 300, 52, GY - 300))
+                pygame.draw.rect(s, _shade(stone, 0.78), (ax + 368, 300, 14, GY - 300))
+                pygame.draw.arc(s, stone, (ax, 150, 382, 310), 0, math.pi, 52)
+                pygame.draw.arc(s, _shade(stone, 1.14), (ax + 18, 168, 346, 276),
+                                0, math.pi, 8)
+                for lx, ly in ((ax + 96, 252), (ax + 191, 226), (ax + 286, 252)):
+                    pygame.draw.line(s, (66, 46, 28), (lx, ly - 46), (lx, ly - 30), 3)
+                    self._lantern(lx, ly, 0.95)
+                # ياسمين متسلق
+                for j in range(9):
+                    vx = ax + 12 + (j * 29) % 44
+                    vy = 470 - j * 22
+                    pygame.draw.circle(s, (84, 154, 84), (vx, vy), 11)
+                    pygame.draw.circle(s, (252, 250, 240), (vx + 7, vy - 6), 4)
+        elif decor == "maaloula":
+            self._hill_band(GY, 300, _muted((188, 164, 128), 0.4), 0.16, 40)
+            cx = self._landmark_x(1120, 0.3, 1750, 560)
+            # جرف صخري بطبقات
+            cliff = [(cx - 430, GY), (cx - 300, 300), (cx - 90, 190),
+                     (cx + 330, 210), (cx + 520, 380), (cx + 560, GY)]
+            pygame.draw.polygon(s, _muted((196, 164, 124), 0.22), cliff)
+            pygame.draw.polygon(s, _muted((214, 184, 142), 0.22),
+                                [(cx - 300, 300), (cx - 90, 190), (cx + 60, 200),
+                                 (cx - 60, GY), (cx - 330, GY)])
             for i in range(7):
-                ax = int(i * 420 - (cam * 0.55) % 420) - 160
-                pygame.draw.rect(self.screen, (170, 140, 102), (ax, 250, 46, 370))
-                pygame.draw.rect(self.screen, (170, 140, 102), (ax + 250, 250, 46, 370))
-                pygame.draw.arc(self.screen, (170, 140, 102), (ax, 130, 296, 260), 0, math.pi, 40)
-                lx = ax + 148
-                pygame.draw.line(self.screen, (60, 40, 20), (lx, 168), (lx, 216), 4)
-                pygame.draw.polygon(self.screen, (255, 190, 70),
-                                    [(lx - 20, 216), (lx + 20, 216), (lx + 13, 262), (lx - 13, 262)])
-                pygame.draw.circle(self.screen, (255, 230, 150), (lx, 240), 10)
-        elif idx == 1:    # سوق الحميدية: سقف مقبب وبسطات
-            pygame.draw.rect(self.screen, (120, 92, 66), (0, 0, W, 86))
-            for i in range(10):
-                ax = int(i * 300 - (cam * 0.5) % 300) - 120
-                pygame.draw.arc(self.screen, (150, 118, 84), (ax, 10, 280, 190), math.pi, 2 * math.pi, 26)
-                pygame.draw.line(self.screen, (60, 40, 20), (ax + 140, 86), (ax + 140, 128), 4)
-                pygame.draw.polygon(self.screen, (255, 190, 70),
-                                    [(ax + 122, 128), (ax + 158, 128), (ax + 150, 168), (ax + 130, 168)])
+                yy = 268 + i * 52
+                pygame.draw.line(s, _muted((164, 132, 96), 0.2),
+                                 (cx - 340 + i * 16, yy), (cx + 500 - i * 10, yy - 26), 5)
+            rng = random.Random(5)
+            for _ in range(26):
+                rx = cx + rng.randrange(-360, 500)
+                ry = rng.randrange(300, 600)
+                pygame.draw.polygon(s, _muted((172, 140, 104), 0.25),
+                                    [(rx, ry), (rx + 34, ry - 10), (rx + 52, ry + 14),
+                                     (rx + 12, ry + 20)])
+            # بيوت مكدسة على مصاطب الجرف
+            terraces = [(-300, 560, 150, 120), (-150, 500, 140, 118),
+                        (6, 448, 148, 122), (166, 402, 138, 116),
+                        (-218, 420, 126, 104), (-70, 368, 132, 108),
+                        (76, 326, 126, 102), (226, 330, 120, 98),
+                        (-128, 292, 118, 96), (8, 262, 122, 96)]
+            for i, (dx, base, w, h) in enumerate(terraces):
+                wall = (232, 214, 182) if i % 2 == 0 else (222, 196, 160)
+                self._house(cx + dx, base, w, h, _muted(wall, 0.16),
+                            roof=(164, 110, 76), windows=2)
+            # برج كنيسة بقبة على القمة
+            tx = cx + 300
+            pygame.draw.rect(s, _muted((236, 220, 190), 0.14), (tx, 196, 74, 150))
+            pygame.draw.rect(s, _muted((214, 194, 162), 0.14), (tx + 56, 196, 18, 150))
+            self._arch_win(tx + 24, 222, 26, 52, (96, 72, 50), (250, 240, 214))
+            pygame.draw.arc(s, _muted((112, 158, 148), 0.18), (tx - 8, 128, 90, 96),
+                            0, math.pi, 34)
+            pygame.draw.line(s, (96, 72, 50), (tx + 37, 130), (tx + 37, 102), 5)
+            pygame.draw.circle(s, (245, 195, 70), (tx + 37, 96), 7)
+            for tx2 in self._rep_x(330, 0.6, 80):
+                self._tree(tx2, GY, 0.92, leaf=(86, 150, 84))
+        elif decor == "citadel":
+            self._far_skyline(far, 0.18, GY, 140, seed=23)
+            hx = self._landmark_x(1120, 0.28, 1750, 560)
+            pygame.draw.polygon(s, _muted((172, 150, 104), 0.24),
+                                 [(hx - 480, GY), (hx - 190, 392), (hx + 430, 392),
+                                  (hx + 660, GY)])
+            pygame.draw.polygon(s, _muted((190, 168, 120), 0.24),
+                                 [(hx - 480, GY), (hx - 190, 392), (hx + 40, 392),
+                                  (hx - 120, GY)])
             for i in range(8):
-                sx = int(i * 380 - (cam * 0.7) % 380) - 140
-                pygame.draw.rect(self.screen, (140, 96, 58), (sx, 520, 230, 100))
-                for s in range(6):
-                    col = (196, 60, 52) if s % 2 == 0 else (245, 235, 210)
-                    pygame.draw.polygon(self.screen, col,
-                                        [(sx + s * 40, 520), (sx + s * 40 + 40, 520),
-                                         (sx + s * 40 + 30, 472), (sx + s * 40 + 10, 472)])
-                for j, col in enumerate([(240, 170, 40), (210, 70, 60), (90, 170, 80)]):
-                    pygame.draw.circle(self.screen, col, (sx + 45 + j * 70, 545), 20)
-        else:             # قلعة حلب على تل
-            hx = int(760 - cam * 0.25) % 1700 - 300
-            pygame.draw.polygon(self.screen, (168, 150, 104),
-                                [(hx - 320, 620), (hx + 120, 300), (hx + 560, 620)])
-            pygame.draw.rect(self.screen, (186, 160, 116), (hx - 40, 190, 320, 150))
-            for tx in (hx - 70, hx + 250):
-                pygame.draw.rect(self.screen, (176, 148, 106), (tx, 140, 64, 200))
-                for b in range(4):
-                    pygame.draw.rect(self.screen, (176, 148, 106), (tx + b * 17, 122, 11, 20))
-            for b in range(10):
-                pygame.draw.rect(self.screen, (186, 160, 116), (hx - 36 + b * 33, 172, 18, 20))
-            pygame.draw.rect(self.screen, (90, 66, 42), (hx + 96, 262, 48, 78),
-                             border_top_left_radius=22, border_top_right_radius=22)
-            pygame.draw.line(self.screen, (70, 50, 30), (hx + 120, 122), (hx + 120, 66), 5)
-            pygame.draw.polygon(self.screen, (210, 50, 45),
-                                [(hx + 120, 66), (hx + 176, 80), (hx + 120, 96)])
+                yy = 440 + i * 24
+                pygame.draw.line(s, _muted((146, 124, 86), 0.22),
+                                 (hx - 420 + i * 34, yy), (hx + 600 - i * 30, yy), 4)
+            # جسر منحدر للبوابة
+            pygame.draw.polygon(s, _muted((198, 172, 128), 0.18),
+                                 [(hx + 60, 500), (hx + 210, 404), (hx + 262, 404),
+                                  (hx + 150, 530)])
+            for i in range(5):
+                pygame.draw.rect(s, _muted((178, 152, 112), 0.18),
+                                 (hx + 96 + i * 30, 492 - i * 20, 16, 52 + i * 4))
+            self._castle(hx - 170, 404, 560, 168, _muted((196, 166, 120), 0.16))
+            for i, bx in enumerate(self._rep_x(320, 0.55, 40)):
+                self._house(bx, GY, 210, 190 + (i % 2) * 34,
+                            _muted((204, 176, 134), 0.2), windows=2)
+            for tx in self._rep_x(420, 0.68, 200):
+                self._cypress(tx, GY, 0.95)
+        elif decor == "norias":
+            self._hill_band(GY, 360, _muted((150, 176, 120), 0.34), 0.16, 10)
+            self._far_skyline((196, 182, 146), 0.2, 520, 120, seed=31)
+            self._water(512, 108, (56, 158, 196), 0.5)
+            # قناة مائية بأقواس
+            for ax in self._rep_x(190, 0.42):
+                pygame.draw.rect(s, _muted((202, 182, 146), 0.18), (ax, 438, 34, 86))
+                pygame.draw.arc(s, _muted((202, 182, 146), 0.18),
+                                (ax + 24, 402, 150, 96), math.pi, 2 * math.pi, 18)
+            pygame.draw.rect(s, _muted((212, 192, 154), 0.16), (0, 392, W, 20))
+            # نواعير خشبية ضخمة تدور ببطء
+            tick = pygame.time.get_ticks() / 1000
+            for i, nx in enumerate(self._rep_x(640, 0.46, 160)):
+                cy, r = 452, 128 - (i % 2) * 18
+                wood = _muted((146, 102, 62), 0.12)
+                dark = _muted((112, 76, 44), 0.12)
+                pygame.draw.polygon(s, dark, [(nx - 12, cy), (nx - 44, 560),
+                                              (nx - 16, 560)])
+                pygame.draw.polygon(s, dark, [(nx + 12, cy), (nx + 44, 560),
+                                              (nx + 16, 560)])
+                ang = tick * 0.24 + i * 1.3
+                for k in range(12):
+                    a = ang + k * math.pi / 6
+                    x2, y2 = nx + math.cos(a) * r, cy + math.sin(a) * r
+                    pygame.draw.line(s, wood, (nx, cy), (x2, y2), 8)
+                    px, py = nx + math.cos(a) * (r + 8), cy + math.sin(a) * (r + 8)
+                    pygame.draw.rect(s, dark, (px - 15, py - 10, 30, 20),
+                                     border_radius=5)
+                pygame.draw.circle(s, wood, (nx, cy), r, 13)
+                pygame.draw.circle(s, _shade(wood, 1.22), (nx, cy), r - 26, 7)
+                pygame.draw.circle(s, dark, (nx, cy), 24)
+                pygame.draw.circle(s, _shade(wood, 1.3), (nx, cy), 11)
+                for k in range(4):
+                    a = ang * 1.0 + k * 1.7
+                    dx = nx + math.cos(a) * (r + 22)
+                    pygame.draw.line(s, (190, 232, 250), (dx, cy + r * 0.55),
+                                     (dx, 540), 3)
+            for tx in self._rep_x(300, 0.66, 90):
+                self._tree(tx, 560, 0.9, leaf=(76, 152, 82))
+        elif decor == "krak":
+            self._hill_band(GY, 330, _muted((138, 172, 112), 0.3), 0.15, 70)
+            self._hill_band(GY, 430, _muted((112, 158, 96), 0.24), 0.26, 190)
+            hx = self._landmark_x(1120, 0.3, 1750, 560)
+            pygame.draw.polygon(s, _muted((126, 168, 100), 0.18),
+                                 [(hx - 520, GY), (hx - 240, 420), (hx + 420, 420),
+                                  (hx + 700, GY)])
+            pygame.draw.polygon(s, _muted((146, 186, 114), 0.18),
+                                 [(hx - 520, GY), (hx - 240, 420), (hx + 30, 420),
+                                  (hx - 160, GY)])
+            # سور خارجي منحدر + قلعة داخلية بأبراج دائرية
+            pygame.draw.polygon(s, _muted((206, 192, 158), 0.16),
+                                 [(hx - 300, 470), (hx + 360, 470), (hx + 430, 540),
+                                  (hx - 380, 540)])
+            for bx in range(hx - 280, hx + 350, 44):
+                pygame.draw.rect(s, _muted((216, 202, 168), 0.16), (bx, 446, 24, 26))
+            self._castle(hx - 180, 472, 520, 176, _muted((214, 198, 162), 0.14),
+                         round_towers=True)
+            for i, bx in enumerate(self._rep_x(340, 0.56, 30)):
+                self._house(bx, GY, 200, 168 + (i % 2) * 30,
+                            _muted((226, 208, 176), 0.2), roof=(172, 106, 72),
+                            windows=2)
+            for tx in self._rep_x(270, 0.7, 130):
+                self._cypress(tx, GY, 1.0)
+        elif decor == "deadcities":
+            self._hill_band(GY, 380, _muted((206, 184, 140), 0.34), 0.16, 30)
+            self._hill_band(GY, 470, _muted((196, 172, 126), 0.26), 0.28, 150)
+            for i, hx in enumerate(self._rep_x(430, 0.44, 60)):
+                stone = _muted((212, 190, 150), 0.18)
+                hh = 210 + (i % 3) * 44
+                # جدار منزل مهدم بنوافذ فارغة
+                pygame.draw.polygon(s, stone,
+                                    [(hx, GY), (hx, GY - hh), (hx + 70, GY - hh - 26),
+                                     (hx + 150, GY - hh + 18), (hx + 226, GY - hh - 8),
+                                     (hx + 226, GY)])
+                pygame.draw.polygon(s, _shade(stone, 0.8),
+                                    [(hx + 226, GY - hh - 8), (hx + 262, GY - hh + 30),
+                                     (hx + 262, GY), (hx + 226, GY)])
+                for row in range(1, 5):
+                    yy = GY - hh + row * hh // 5
+                    pygame.draw.line(s, _shade(stone, 0.86), (hx + 6, yy),
+                                     (hx + 220, yy), 3)
+                self._arch_win(hx + 34, GY - hh + 44, 38, 66, (74, 62, 50),
+                               _shade(stone, 1.14))
+                self._arch_win(hx + 132, GY - hh + 44, 38, 66, (74, 62, 50),
+                               _shade(stone, 1.14))
+                pygame.draw.rect(s, (74, 62, 50), (hx + 86, GY - 96, 52, 96),
+                                 border_top_left_radius=26, border_top_right_radius=26)
+                if i % 2 == 0:
+                    self._column(hx + 300, GY, 250, stone, broken=True)
+                    self._column(hx + 356, GY, 150, stone, broken=True)
+                    pygame.draw.rect(s, stone, (hx + 292, GY - 292, 96, 22))
+            for tx in self._rep_x(360, 0.66, 180):
+                self._tree(tx, GY, 0.86, leaf=(116, 152, 92))
+            for i, rx in enumerate(self._rep_x(230, 0.78, 40)):
+                pygame.draw.polygon(s, _muted((198, 176, 136), 0.16),
+                                    [(rx, GY), (rx + 26, GY - 30 - (i % 3) * 10),
+                                     (rx + 66, GY - 18), (rx + 84, GY)])
+        elif decor == "coast":
+            self._far_skyline((196, 200, 196), 0.16, 452, 130, seed=41)
+            self._water(448, 172, (44, 148, 202), 0.5)
+            # كورنيش: رصيف ودرابزين وفوانيس ونخيل
+            pygame.draw.rect(s, _muted((214, 202, 180), 0.16), (0, 540, W, 80))
+            pygame.draw.rect(s, _muted((232, 222, 200), 0.14), (0, 540, W, 14))
+            for bx in range(0, W, 86):
+                pygame.draw.line(s, _muted((188, 174, 150), 0.16),
+                                 (bx, 556), (bx - 18, GY), 3)
+            for rx in range(0, W + 40, 44):
+                pygame.draw.line(s, (84, 96, 110), (rx, 500), (rx, 542), 4)
+            pygame.draw.line(s, (84, 96, 110), (0, 502), (W, 502), 5)
+            pygame.draw.line(s, (104, 116, 130), (0, 524), (W, 524), 4)
+            for lx in self._rep_x(340, 0.62, 80):
+                pygame.draw.line(s, (70, 80, 94), (lx, 548), (lx, 428), 7)
+                pygame.draw.arc(s, (70, 80, 94), (lx, 408, 54, 44), 0, math.pi / 2, 6)
+                self._lantern(lx + 52, 442, 0.85)
+            for tx in self._rep_x(430, 0.58, 260):
+                self._palm(tx, 566, 0.94)
+            lx = self._landmark_x(980, 0.24, 1900, 260)
+            for band in range(6):
+                col = (244, 242, 236) if band % 2 == 0 else (206, 62, 56)
+                y0 = 540 - band * 52
+                pygame.draw.polygon(s, _muted(col, 0.1),
+                                    [(lx + band * 3, y0), (lx + 78 - band * 3, y0),
+                                     (lx + 74 - band * 3, y0 - 52),
+                                     (lx + 4 + band * 3, y0 - 52)])
+            pygame.draw.rect(s, (58, 54, 62), (lx + 16, 196, 46, 40))
+            pygame.draw.circle(s, (255, 242, 170), (lx + 39, 216), 15)
+            pygame.draw.polygon(s, (58, 54, 62),
+                                [(lx + 8, 196), (lx + 39, 158), (lx + 70, 196)])
+            for i, bx in enumerate(self._rep_x(520, 0.4, 120)):
+                self._boat(bx, 492 + (i % 2) * 26, 0.78)
+        elif decor == "arwad":
+            self._hill_band(470, 330, _muted((168, 188, 178), 0.42), 0.14, 60)
+            self._water(452, 168, (48, 152, 204), 0.5)
+            ix = self._landmark_x(1120, 0.3, 1750, 560)
+            # جزيرة صخرية عليها سور وبيوت وبرج
+            pygame.draw.polygon(s, _muted((176, 158, 126), 0.2),
+                                 [(ix - 470, 560), (ix - 330, 452), (ix + 380, 452),
+                                  (ix + 520, 560)])
+            pygame.draw.polygon(s, _muted((196, 178, 144), 0.2),
+                                 [(ix - 470, 560), (ix - 330, 452), (ix - 40, 452),
+                                  (ix - 160, 560)])
+            pygame.draw.rect(s, _muted((206, 186, 148), 0.16), (ix - 350, 396, 740, 64))
+            for bx in range(ix - 340, ix + 380, 46):
+                pygame.draw.rect(s, _muted((216, 196, 158), 0.16), (bx, 372, 26, 26))
+            for tx in (ix - 392, ix + 352):
+                pygame.draw.rect(s, _muted((200, 180, 142), 0.16), (tx, 322, 76, 138))
+                pygame.draw.rect(s, _muted((222, 204, 168), 0.16), (tx, 322, 16, 138))
+                for bx in range(tx + 4, tx + 64, 22):
+                    pygame.draw.rect(s, _muted((210, 190, 152), 0.16), (bx, 300, 14, 24))
+                self._arch_win(tx + 28, 352, 20, 38, (76, 60, 44), (236, 222, 192))
+            for i, (dx, w, h) in enumerate(((-300, 150, 128), (-140, 160, 150),
+                                            (30, 150, 132), (190, 146, 118))):
+                self._house(ix + dx, 404, w, h,
+                            _muted((234, 218, 188) if i % 2 == 0 else (224, 200, 166), 0.16),
+                            roof=(170, 108, 72), windows=2)
+            # مئذنة/برج صغير وسط الجزيرة
+            pygame.draw.rect(s, _muted((238, 224, 196), 0.14), (ix + 96, 176, 34, 150))
+            pygame.draw.rect(s, _muted((214, 196, 166), 0.14), (ix + 88, 238, 50, 14))
+            pygame.draw.polygon(s, _muted((104, 154, 146), 0.16),
+                                [(ix + 90, 176), (ix + 113, 116), (ix + 136, 176)])
+            for i, bx in enumerate(self._rep_x(470, 0.58, 60)):
+                self._boat(bx, 548 + (i % 2) * 22, 0.92,
+                           hull=(150, 92, 54) if i % 2 else (64, 110, 150))
+            for tx in self._rep_x(560, 0.66, 330):
+                self._palm(tx, 600, 0.8)
+        elif decor == "bosra":
+            self._hill_band(GY, 420, _muted((198, 178, 144), 0.36), 0.15, 20)
+            mx = self._landmark_x(1120, 0.3, 1750, 560)
+            basalt = _muted((104, 98, 96), 0.12)
+            # مدرج روماني: جدار خارجي بأقواس ودرجات داخلية
+            pygame.draw.polygon(s, _shade(basalt, 0.92),
+                                [(mx - 520, GY), (mx - 470, 330), (mx + 470, 330),
+                                 (mx + 520, GY)])
+            pygame.draw.polygon(s, _shade(basalt, 1.08),
+                                [(mx - 520, GY), (mx - 470, 330), (mx - 180, 330),
+                                 (mx - 260, GY)])
+            for r in range(5):
+                pygame.draw.arc(s, _shade(basalt, 1.16 - r * 0.07),
+                                (mx - 430 + r * 44, 300 - r * 30,
+                                 860 - r * 88, 430 - r * 26), 0, math.pi, 15)
+            pygame.draw.rect(s, _shade(basalt, 1.18), (mx - 478, 322, 956, 16))
+            pygame.draw.ellipse(s, _muted((216, 196, 158), 0.2),
+                                (mx - 210, 516, 420, 76))
+            pygame.draw.ellipse(s, _muted((198, 176, 136), 0.2),
+                                (mx - 210, 516, 420, 76), 5)
+            for i in range(11):
+                ax = mx - 462 + i * 88
+                self._arch_win(ax, 470, 46, 118, (52, 48, 48),
+                               _shade(basalt, 1.2))
+                self._arch_win(ax + 6, 366, 34, 72, (58, 54, 54),
+                               _shade(basalt, 1.2))
+            for cx in (mx - 600, mx + 560):
+                self._column(cx, GY, 300, basalt)
+                self._column(cx + 64, GY, 210, basalt, broken=True)
+            for i, bx in enumerate(self._rep_x(380, 0.6, 90)):
+                self._house(bx, GY, 210, 160 + (i % 2) * 28,
+                            _muted((128, 120, 116), 0.14), roof=(92, 86, 84),
+                            windows=2)
+        elif decor == "qanawat":
+            self._hill_band(GY, 350, _muted((172, 168, 138), 0.34), 0.15, 90)
+            self._hill_band(GY, 460, _muted((150, 156, 118), 0.26), 0.27, 210)
+            bx = self._landmark_x(1120, 0.3, 1750, 560)
+            basalt = _muted((118, 110, 104), 0.12)
+            stone = _muted((222, 200, 160), 0.1)
+            # بازيليكا: واجهة مثلثة وأعمدة
+            pygame.draw.rect(s, stone, (bx - 330, 380, 660, 240))
+            pygame.draw.rect(s, _shade(stone, 0.8), (bx + 286, 380, 44, 240))
+            pygame.draw.polygon(s, _shade(stone, 1.08),
+                                [(bx - 366, 386), (bx, 252), (bx + 366, 386)])
+            pygame.draw.polygon(s, _shade(stone, 0.9),
+                                [(bx, 252), (bx + 366, 386), (bx + 120, 386)])
+            pygame.draw.lines(s, _shade(stone, 0.72), False,
+                              [(bx - 366, 386), (bx, 252), (bx + 366, 386)], 6)
+            pygame.draw.circle(s, _shade(stone, 0.78), (bx, 342), 34)
+            pygame.draw.circle(s, _shade(stone, 1.14), (bx, 342), 34, 6)
+            for i in range(7):
+                self._column(bx - 300 + i * 100, GY, 226, basalt,
+                             broken=(i in (1, 5)))
+            pygame.draw.rect(s, _shade(stone, 1.04), (bx - 356, 366, 712, 24))
+            self._arch_win(bx - 34, 470, 68, 150, (62, 54, 48),
+                           _shade(stone, 1.16))
+            for cx in self._rep_x(520, 0.52, 140):
+                self._column(cx, GY, 260, basalt, broken=True)
+                self._column(cx + 76, GY, 330, basalt)
+            for i, rx in enumerate(self._rep_x(210, 0.76, 30)):
+                pygame.draw.polygon(s, _muted((104, 100, 96), 0.14),
+                                    [(rx, GY), (rx + 30, GY - 36 - (i % 3) * 12),
+                                     (rx + 78, GY - 22), (rx + 96, GY)])
+            for tx in self._rep_x(430, 0.64, 260):
+                self._tree(tx, GY, 0.84, leaf=(104, 150, 88))
+        elif decor == "jabar":
+            self._hill_band(500, 340, _muted((190, 176, 138), 0.38), 0.15, 50)
+            self._water(492, 128, (58, 156, 196), 0.5)
+            hx = self._landmark_x(1120, 0.3, 1750, 560)
+            pygame.draw.polygon(s, _muted((186, 162, 120), 0.2),
+                                 [(hx - 500, 580), (hx - 260, 430), (hx + 400, 430),
+                                  (hx + 620, 580)])
+            pygame.draw.polygon(s, _muted((204, 182, 138), 0.2),
+                                 [(hx - 500, 580), (hx - 260, 430), (hx + 20, 430),
+                                  (hx - 180, 580)])
+            self._castle(hx - 220, 448, 540, 190, _muted((202, 172, 126), 0.15),
+                         round_towers=True)
+            for i, bx in enumerate(self._rep_x(560, 0.56, 100)):
+                self._boat(bx, 556 + (i % 2) * 20, 0.8, sail=False)
+            for rx in self._rep_x(150, 0.74, 20):
+                for k in range(4):
+                    pygame.draw.line(s, (92, 154, 92), (rx + k * 12, GY),
+                                     (rx + k * 12 - 8, GY - 58 - (k % 2) * 18), 4)
+                    pygame.draw.circle(s, (150, 116, 72),
+                                       (rx + k * 12 - 8, GY - 62 - (k % 2) * 18), 5)
+        elif decor == "bridge":
+            self._hill_band(520, 360, _muted((196, 176, 136), 0.36), 0.15, 30)
+            self._far_skyline((204, 186, 150), 0.18, 500, 110, seed=53)
+            self._water(516, 104, (62, 158, 192), 0.52)
+            # جسر معلق: برجان وكابلات منحنية وعلّاقات وسطح
+            towers = []
+            for tx in (250, 950):
+                bx = int(tx - round(self.cam) * 0.3) % 1700 - 210
+                towers.append(bx + 52)
+                steel = _muted((148, 96, 74), 0.14)
+                pygame.draw.rect(s, steel, (bx, 196, 30, 330))
+                pygame.draw.rect(s, _shade(steel, 0.78), (bx + 74, 196, 30, 330))
+                pygame.draw.rect(s, _shade(steel, 1.1), (bx, 196, 104, 22))
+                pygame.draw.rect(s, steel, (bx, 316, 104, 20))
+                pygame.draw.rect(s, steel, (bx, 436, 104, 20))
+                pygame.draw.line(s, _shade(steel, 0.8), (bx + 30, 218), (bx + 74, 316), 7)
+                pygame.draw.line(s, _shade(steel, 0.8), (bx + 74, 218), (bx + 30, 316), 7)
+                pygame.draw.line(s, _shade(steel, 0.8), (bx + 30, 336), (bx + 74, 436), 7)
+                pygame.draw.line(s, _shade(steel, 0.8), (bx + 74, 336), (bx + 30, 436), 7)
+            pts = [(x, 226 + 252 * ((x - 640) / 700) ** 2) for x in range(-40, W + 60, 36)]
+            pygame.draw.lines(s, (96, 70, 54), False, pts, 7)
+            pygame.draw.lines(s, (140, 108, 80), False,
+                              [(x, y - 7) for x, y in pts], 3)
+            for x, y in pts:
+                if y < 486:
+                    pygame.draw.line(s, (110, 84, 62), (x, y), (x, 492), 3)
+            pygame.draw.rect(s, _muted((166, 138, 104), 0.14), (0, 488, W, 18))
+            pygame.draw.rect(s, _muted((190, 162, 126), 0.14), (0, 488, W, 6))
+            for tx in self._rep_x(310, 0.66, 120):
+                self._tree(tx, 556, 0.88, leaf=(82, 150, 86))
+        elif decor == "khabur":
+            self._hill_band(500, 370, _muted((188, 190, 132), 0.34), 0.15, 80)
+            # حقول قمح ذهبية بخطوط
+            pygame.draw.rect(s, _muted((226, 192, 104), 0.2), (0, 452, W, 96))
+            for i in range(9):
+                yy = 462 + i * 11
+                pygame.draw.line(s, _muted((204, 166, 78), 0.2), (0, yy), (W, yy + 6), 3)
+            for wx in self._rep_x(120, 0.6):
+                for k in range(5):
+                    pygame.draw.line(s, _muted((238, 206, 116), 0.14),
+                                     (wx + k * 16, 548), (wx + k * 16 - 7, 502), 3)
+                    pygame.draw.ellipse(s, _muted((246, 218, 132), 0.12),
+                                        (wx + k * 16 - 12, 486, 11, 22))
+            # نهر متعرج أمام الحقول
+            river_pts = []
+            for x in range(-40, W + 60, 60):
+                river_pts.append((x, 556 + math.sin((x + round(self.cam) * 0.5) / 190) * 18))
+            pygame.draw.lines(s, (66, 164, 202), False, river_pts, 54)
+            pygame.draw.lines(s, (128, 204, 232), False,
+                              [(x, y - 16) for x, y in river_pts], 7)
+            for i, bx in enumerate(self._rep_x(420, 0.34, 60)):
+                self._house(bx, 478, 180, 138 + (i % 2) * 26,
+                            _muted((230, 212, 178), 0.2), roof=(172, 110, 74),
+                            windows=2)
+            for tx in self._rep_x(240, 0.58, 130):
+                # حور طويل رفيع على ضفة النهر
+                pygame.draw.rect(s, (104, 78, 50), (tx - 4, 470, 9, 84))
+                pygame.draw.ellipse(s, _muted((84, 156, 88), 0.14),
+                                    (tx - 30, 300, 62, 190))
+                pygame.draw.ellipse(s, _muted((108, 178, 104), 0.14),
+                                    (tx - 18, 316, 30, 150))
+        elif decor == "quneitra":
+            # جبل ثلجي بعيد
+            mx = self._landmark_x(880, 0.12, 1900, 420)
+            pygame.draw.polygon(s, _muted((150, 168, 190), 0.3),
+                                [(mx - 430, 470), (mx, 120), (mx + 450, 470)])
+            pygame.draw.polygon(s, _muted((172, 190, 208), 0.3),
+                                [(mx - 430, 470), (mx, 120), (mx + 60, 470)])
+            pygame.draw.polygon(s, (248, 250, 252),
+                                [(mx - 118, 218), (mx, 120), (mx + 126, 222),
+                                 (mx + 62, 196), (mx + 18, 238), (mx - 38, 200),
+                                 (mx - 76, 240)])
+            self._hill_band(GY, 400, _muted((128, 176, 108), 0.28), 0.2, 40)
+            self._hill_band(GY, 486, _muted((104, 162, 92), 0.2), 0.36, 170)
+            for i, bx in enumerate(self._rep_x(470, 0.48, 80)):
+                self._house(bx, 560, 190, 140 + (i % 2) * 24,
+                            _muted((128, 120, 114), 0.16), roof=(96, 90, 88),
+                            windows=2)
+            for tx in self._rep_x(290, 0.62, 160):
+                self._tree(tx, GY, 0.96, leaf=(74, 150, 82))
+            # جدران وحجارة بازلتية
+            for wx in self._rep_x(360, 0.74, 30):
+                for row in range(3):
+                    for k in range(5):
+                        pygame.draw.ellipse(s, _muted((96, 94, 94), 0.12),
+                                            (wx + k * 34 + row * 12, GY - 20 - row * 18,
+                                             36, 22))
+                        pygame.draw.ellipse(s, _muted((128, 126, 124), 0.12),
+                                            (wx + k * 34 + row * 12 + 5,
+                                             GY - 24 - row * 18, 20, 10))
+        elif decor == "palmyra":
+            # كثبان رملية متدرجة
+            for base, peak, col, fac, off in (
+                    (560, 430, (240, 214, 164), 0.14, 20),
+                    (600, 486, (236, 202, 146), 0.26, 150),
+                    (GY, 548, (230, 190, 130), 0.42, 280)):
+                self._hill_band(base, peak, _muted(col, 0.16), fac, off)
+            tx = self._landmark_x(1120, 0.3, 1750, 560)
+            stone = _muted((234, 212, 168), 0.12)
+            # معبد بل: منصة وأعمدة وواجهة
+            pygame.draw.rect(s, _shade(stone, 0.86), (tx - 340, 566, 680, 54))
+            for st in range(3):
+                pygame.draw.rect(s, _shade(stone, 0.94 - st * 0.04),
+                                 (tx - 300 + st * 26, 548 - st * 18,
+                                  600 - st * 52, 20))
+            pygame.draw.rect(s, _shade(stone, 0.96), (tx - 210, 330, 420, 190))
+            pygame.draw.rect(s, _shade(stone, 0.8), (tx + 160, 330, 50, 190))
+            pygame.draw.polygon(s, _shade(stone, 1.08),
+                                [(tx - 250, 338), (tx, 238), (tx + 250, 338)])
+            pygame.draw.polygon(s, _shade(stone, 0.92),
+                                [(tx, 238), (tx + 250, 338), (tx + 80, 338)])
+            pygame.draw.circle(s, _shade(stone, 0.8), (tx, 308), 26)
+            for i in range(8):
+                self._column(tx - 300 + i * 82, 566, 238, stone)
+            pygame.draw.rect(s, _shade(stone, 1.05), (tx - 340, 314, 680, 26))
+            self._arch_win(tx - 36, 420, 72, 140, (96, 76, 54),
+                           _shade(stone, 1.14))
+            # صف أعمدة الشارع الرئيسي + تيترابيلون
+            for cx in self._rep_x(300, 0.5, 120):
+                if abs(cx - tx) > 430:
+                    self._column(cx, GY, 250, stone, broken=(cx % 600 < 300))
+            qx = self._landmark_x(1500, 0.42, 1750, 320)
+            for dx in (-86, 58):
+                for dy in (0, 26):
+                    self._column(qx + dx, GY - dy, 190 - dy, stone)
+            pygame.draw.rect(s, _shade(stone, 1.05), (qx - 116, GY - 238, 240, 24))
+            for px in self._rep_x(480, 0.66, 300):
+                self._palm(px, GY, 0.9)
+        else:  # احتياطي: قلعة على تل
+            self._far_skyline(far, 0.2, GY, 150, seed=7)
+            hx = self._landmark_x(620, 0.28, 2000, 560)
+            pygame.draw.polygon(s, _muted((172, 150, 104), 0.24),
+                                 [(hx - 480, GY), (hx - 190, 392), (hx + 430, 392),
+                                  (hx + 660, GY)])
+            self._castle(hx - 170, 404, 560, 168, _muted((196, 166, 120), 0.16))
+
+        # تفاصيل قريبة على الحافة السفلية (بارالاكس أسرع، لا تحجب اللعب)
+        if decor in ("alleys", "maaloula", "citadel", "deadcities", "bosra",
+                     "qanawat", "quneitra"):
+            for i, bx in enumerate(self._rep_x(260, 0.82, 60)):
+                pygame.draw.ellipse(s, _muted((92, 146, 84), 0.18),
+                                    (bx, GY - 26, 92, 34))
+                pygame.draw.ellipse(s, _muted((116, 170, 98), 0.16),
+                                    (bx + 16, GY - 38, 58, 30))
+                for fx in range(4):
+                    pygame.draw.circle(s, (246, 190, 96) if fx % 2 else (240, 130, 140),
+                                       (bx + 18 + fx * 20, GY - 30 - (fx % 2) * 8), 5)
+        elif decor in ("norias", "jabar", "bridge", "khabur", "coast", "arwad"):
+            for rx in self._rep_x(170, 0.84, 30):
+                for k in range(3):
+                    pygame.draw.line(s, (86, 148, 88), (rx + k * 13, GY),
+                                     (rx + k * 13 - 7, GY - 46 - (k % 2) * 14), 4)
+        elif decor in ("krak",):
+            for tx in self._rep_x(300, 0.84, 90):
+                self._cypress(tx, GY + 6, 0.72)
+        elif decor == "palmyra":
+            for i, rx in enumerate(self._rep_x(280, 0.84, 70)):
+                pygame.draw.ellipse(s, _muted((222, 188, 134), 0.14),
+                                    (rx, GY - 20, 130, 30))
+                pygame.draw.polygon(s, _muted((206, 176, 130), 0.14),
+                                    [(rx + 30, GY - 8), (rx + 52, GY - 34),
+                                     (rx + 82, GY - 12), (rx + 92, GY - 4)])
+
+        # تدرّج الثيم فوق المشهد + ضباب جوي + فينييت
+        theme_veils = {"night": (18, 24, 72, 74), "sunset": (255, 128, 52, 34),
+                       "spring": (92, 220, 150, 24)}
+        if self.theme in theme_veils:
+            rgba = theme_veils[self.theme]
+            def _make_veil(rgba=rgba):
+                veil = pygame.Surface((W, H), pygame.SRCALPHA)
+                veil.fill(rgba)
+                return veil
+            s.blit(_cached(("veil", self.theme), _make_veil), (0, 0))
+        if high:
+            def _make_haze():
+                haze = pygame.Surface((W, 190), pygame.SRCALPHA)
+                for i in range(19):
+                    alpha = int(52 * (i / 18) ** 2)
+                    pygame.draw.rect(haze, (238, 246, 252, alpha),
+                                     (0, i * 10, W, 11))
+                return haze
+            s.blit(_cached("haze", _make_haze), (0, GY - 190))
+            s.blit(_vignette_surface(), (0, 0))
+
 
     def draw_platforms(self):
+        s = self.screen
         cam = round(self.cam)
         for p in self.lv["plats"]:
             r = p.move(-cam, 0)
             if r.right < 0 or r.left > W:
                 continue
-            pygame.draw.rect(self.screen, (176, 150, 112), r)
-            pygame.draw.rect(self.screen, (205, 182, 140), (r.x, r.y, r.w, 12))
-            pygame.draw.rect(self.screen, (120, 96, 66), r, 3)
-            for bx in range(r.x + 26, r.right - 10, 64):
-                pygame.draw.line(self.screen, (146, 120, 88), (bx, r.y + 14), (bx, r.bottom - 4), 3)
+            ground = p.y >= self.lv["ground_y"]
+            # ظل ساقط
+            def _make_shadow(w=r.w, h=r.h):
+                shadow = pygame.Surface((w + 18, h + 18), pygame.SRCALPHA)
+                pygame.draw.rect(shadow, (30, 20, 40, 74),
+                                 (9, 9, w, h), border_radius=10)
+                return shadow
+            s.blit(_cached(("plat_shadow", r.w, r.h), _make_shadow),
+                   (r.x - 3, r.y + 7))
+            if ground:
+                pygame.draw.rect(s, (168, 140, 104), r)
+                for band in range(3):
+                    yy = r.y + 30 + band * 26
+                    if yy < r.bottom:
+                        pygame.draw.rect(s, _shade((168, 140, 104), 0.92 - band * 0.09),
+                                         (r.x, yy, r.w, 26))
+                pygame.draw.rect(s, (214, 188, 144), (r.x, r.y, r.w, 16))
+                pygame.draw.rect(s, (238, 216, 172), (r.x, r.y, r.w, 6))
+                pygame.draw.line(s, (122, 96, 66), (r.x, r.y + 16), (r.right, r.y + 16), 3)
+                for bx in range(r.x + 30, r.right - 8, 72):
+                    pygame.draw.line(s, (146, 120, 88), (bx, r.y + 20), (bx, r.bottom - 4), 3)
+                    pygame.draw.circle(s, (188, 160, 120), (bx + 30, r.y + 44), 5)
+                for gx in range(r.x + 18, r.right - 8, 96):
+                    for k in range(3):
+                        pygame.draw.line(s, (104, 164, 92), (gx + k * 7, r.y + 2),
+                                         (gx + k * 7 - 4, r.y - 9 - (k % 2) * 4), 3)
+            else:
+                # منصة عائمة: وجه علوي مشطوف وجوانب مظللة وقاعدة مدببة
+                pygame.draw.polygon(s, (140, 114, 80),
+                                    [(r.x + 6, r.bottom - 2), (r.right - 6, r.bottom - 2),
+                                     (r.right - 34, r.bottom + 18), (r.x + 34, r.bottom + 18)])
+                pygame.draw.rect(s, (178, 150, 110), r, border_radius=7)
+                pygame.draw.rect(s, (150, 124, 90), (r.x, r.bottom - 12, r.w, 12),
+                                 border_bottom_left_radius=7, border_bottom_right_radius=7)
+                pygame.draw.rect(s, (220, 194, 148), (r.x, r.y, r.w, 13),
+                                 border_top_left_radius=7, border_top_right_radius=7)
+                pygame.draw.rect(s, (244, 224, 180), (r.x + 3, r.y + 2, r.w - 6, 5),
+                                 border_radius=3)
+                pygame.draw.rect(s, (116, 92, 62), r, 3, border_radius=7)
+                for bx in range(r.x + 34, r.right - 12, 58):
+                    pygame.draw.line(s, (152, 126, 92), (bx, r.y + 16), (bx, r.bottom - 4), 3)
+                pygame.draw.line(s, (196, 168, 126), (r.x + 8, r.y + 22),
+                                 (r.right - 8, r.y + 22), 2)
+                for gx in (r.x + 16, r.right - 24):
+                    for k in range(3):
+                        pygame.draw.line(s, (104, 164, 92), (gx + k * 6, r.y + 2),
+                                         (gx + k * 6 - 3, r.y - 8 - (k % 2) * 3), 3)
 
     def draw_goal(self):
         gx = self.lv["goal_x"] - round(self.cam)
         gy = self.lv["ground_y"]
         if -200 < gx < W + 200:
-            pygame.draw.line(self.screen, (90, 66, 42), (gx + 60, gy), (gx + 60, gy - 210), 7)
+            s = self.screen
+            pygame.draw.ellipse(s, (30, 20, 40), (gx - 66, gy - 12, 224, 30))
+            pygame.draw.line(s, (90, 66, 42), (gx + 60, gy), (gx + 60, gy - 214), 8)
+            pygame.draw.line(s, (128, 98, 64), (gx + 57, gy), (gx + 57, gy - 214), 3)
+            pygame.draw.circle(s, (245, 195, 70), (gx + 60, gy - 220), 9)
             wave = math.sin(pygame.time.get_ticks() / 220) * 8
-            pygame.draw.polygon(self.screen, (38, 160, 90),
-                                [(gx + 60, gy - 210), (gx + 150, gy - 188 + wave), (gx + 60, gy - 164)])
-            pygame.draw.ellipse(self.screen, (150, 150, 160), (gx - 70, gy - 34, 220, 44))
-            pygame.draw.ellipse(self.screen, (80, 190, 235), (gx - 58, gy - 30, 196, 34))
-            pygame.draw.rect(self.screen, (130, 130, 142), (gx + 28, gy - 92, 26, 66))
+            pygame.draw.polygon(s, (34, 150, 84),
+                                [(gx + 60, gy - 214), (gx + 152, gy - 192 + wave),
+                                 (gx + 60, gy - 166)])
+            pygame.draw.polygon(s, (52, 182, 106),
+                                [(gx + 60, gy - 214), (gx + 118, gy - 200 + wave * 0.7),
+                                 (gx + 60, gy - 190)])
+            pygame.draw.ellipse(s, (148, 148, 158), (gx - 72, gy - 36, 224, 46))
+            pygame.draw.ellipse(s, (176, 176, 188), (gx - 72, gy - 36, 224, 20))
+            pygame.draw.ellipse(s, (76, 188, 234), (gx - 58, gy - 31, 196, 34))
+            pygame.draw.ellipse(s, (150, 222, 250), (gx - 40, gy - 28, 120, 14))
+            pygame.draw.rect(s, (128, 128, 140), (gx + 27, gy - 94, 28, 68))
+            pygame.draw.rect(s, (162, 162, 176), (gx + 27, gy - 94, 10, 68))
+            pygame.draw.ellipse(s, (168, 168, 182), (gx + 12, gy - 108, 58, 20))
             for a in (-0.9, -0.45, 0, 0.45, 0.9):
                 pts = []
                 for t in range(13):
                     tt = t / 12
-                    pts.append((gx + 41 + math.sin(a) * 95 * tt,
-                                gy - 92 - 78 * tt + 105 * tt * tt))
-                pygame.draw.lines(self.screen, (120, 210, 245), False, pts, 4)
+                    pts.append((gx + 41 + math.sin(a) * 96 * tt,
+                                gy - 104 - 80 * tt + 108 * tt * tt))
+                pygame.draw.lines(s, (122, 212, 246), False, pts, 4)
+                pygame.draw.circle(s, (210, 242, 255),
+                                   (int(pts[-1][0]), int(pts[-1][1])), 4)
 
     def draw_items(self):
+        s = self.screen
         cam = round(self.cam)
         tick = pygame.time.get_ticks() / 300
         for c in self.lv["coins"]:
@@ -1801,145 +2950,557 @@ class Game:
                 continue
             x, y = c[0] - cam, c[1] + math.sin(tick + c[0]) * 4
             if -40 < x < W + 40:
-                wdt = max(5, int(15 * abs(math.cos(tick + c[0] / 90))))
-                pygame.draw.ellipse(self.screen, (245, 190, 40), (x - wdt, y - 16, wdt * 2, 32))
-                pygame.draw.ellipse(self.screen, (255, 220, 90), (x - wdt, y - 16, wdt * 2, 32), 3)
+                spin = abs(math.cos(tick + c[0] / 90))
+                wdt = max(4, int(16 * spin))
+                def _make_glow():
+                    glow = pygame.Surface((56, 56), pygame.SRCALPHA)
+                    pygame.draw.circle(glow, (255, 214, 96, 52), (28, 28), 27)
+                    return glow
+                s.blit(_cached("coin_glow", _make_glow), (x - 28, y - 28))
+                pygame.draw.ellipse(s, (30, 20, 40), (x - wdt, y + 13, wdt * 2, 8))
+                pygame.draw.ellipse(s, (184, 124, 18), (x - wdt - 2, y - 18, wdt * 2 + 4, 36))
+                pygame.draw.ellipse(s, (248, 196, 44), (x - wdt, y - 16, wdt * 2, 32))
+                if wdt > 7:
+                    pygame.draw.ellipse(s, (255, 226, 110),
+                                         (x - wdt + 4, y - 12, wdt * 2 - 8, 24), 3)
+                    pygame.draw.circle(s, (214, 152, 26), (int(x), int(y)), 6)
+                    pygame.draw.circle(s, (255, 238, 160), (int(x), int(y)), 3)
+                    pygame.draw.line(s, (255, 252, 224),
+                                     (x - wdt + 6, y + 6), (x - 4, y - 11), 3)
+                else:
+                    pygame.draw.line(s, (255, 238, 160), (x, y - 13), (x, y + 13), 3)
         for pw in self.lv["powers"]:
             if pw["taken"]:
                 continue
             x, y = pw["x"] - cam, pw["y"] + math.sin(tick * 1.4) * 7
             if not (-80 < x < W + 80):
                 continue
-            pygame.draw.circle(self.screen, (255, 240, 170), (int(x), int(y)), 36, 3)
+            def _make_power_halo():
+                halo = pygame.Surface((104, 104), pygame.SRCALPHA)
+                pygame.draw.circle(halo, (255, 240, 170, 58), (52, 52), 50)
+                pygame.draw.circle(halo, (255, 240, 170, 120), (52, 52), 38, 3)
+                return halo
+            s.blit(_cached("power_halo", _make_power_halo), (x - 52, y - 52))
             if pw["kind"] == "falafel":
-                pygame.draw.ellipse(self.screen, (238, 205, 150), (x - 34, y - 16, 68, 34))
-                for dx in (-18, 0, 18):
-                    pygame.draw.circle(self.screen, (120, 140, 60), (int(x + dx), int(y - 6)), 11)
-                pygame.draw.ellipse(self.screen, (90, 170, 80), (x - 30, y - 20, 60, 16))
+                pygame.draw.ellipse(s, (120, 84, 48), (x - 36, y - 14, 72, 36))
+                pygame.draw.ellipse(s, (242, 210, 156), (x - 34, y - 18, 68, 34))
+                pygame.draw.ellipse(s, (250, 228, 184), (x - 28, y - 20, 52, 18))
+                for dx in (-19, 0, 19):
+                    pygame.draw.circle(s, (106, 128, 52), (int(x + dx), int(y - 8)), 12)
+                    pygame.draw.circle(s, (142, 166, 78), (int(x + dx - 3), int(y - 12)), 6)
+                pygame.draw.ellipse(s, (84, 166, 76), (x - 30, y - 24, 60, 15))
+                pygame.draw.ellipse(s, (116, 196, 102), (x - 24, y - 25, 42, 9))
+                for dx in (-14, 2, 16):
+                    pygame.draw.circle(s, (216, 64, 56), (int(x + dx), int(y - 16)), 5)
             else:
-                pygame.draw.polygon(self.screen, (250, 250, 250),
-                                    [(x - 20, y - 22), (x + 20, y - 22), (x + 13, y + 24), (x - 13, y + 24)])
-                pygame.draw.polygon(self.screen, (196, 120, 40),
-                                    [(x - 17, y - 10), (x + 17, y - 10), (x + 13, y + 22), (x - 13, y + 22)])
-                pygame.draw.arc(self.screen, (250, 250, 250), (x + 12, y - 14, 26, 30), -1.2, 1.2, 5)
+                pygame.draw.polygon(s, (226, 230, 236),
+                                    [(x - 21, y - 24), (x + 21, y - 24),
+                                     (x + 14, y + 26), (x - 14, y + 26)])
+                pygame.draw.polygon(s, (252, 252, 252),
+                                    [(x - 21, y - 24), (x + 2, y - 24),
+                                     (x - 2, y + 26), (x - 14, y + 26)])
+                pygame.draw.polygon(s, (198, 118, 38),
+                                    [(x - 18, y - 11), (x + 18, y - 11),
+                                     (x + 13, y + 23), (x - 13, y + 23)])
+                pygame.draw.polygon(s, (226, 152, 64),
+                                    [(x - 18, y - 11), (x - 2, y - 11),
+                                     (x - 5, y + 23), (x - 13, y + 23)])
+                pygame.draw.ellipse(s, (246, 196, 120), (x - 18, y - 16, 36, 11))
+                pygame.draw.arc(s, (252, 252, 252), (x + 11, y - 15, 28, 32),
+                                -1.2, 1.2, 6)
+                pygame.draw.line(s, (255, 255, 255), (x - 12, y - 18), (x - 8, y + 16), 4)
+                for dx, dy in ((-8, -34), (4, -42), (14, -32)):
+                    pygame.draw.arc(s, (240, 248, 255), (x + dx, y + dy, 16, 20),
+                                    3.6, 5.8, 3)
 
     def draw_enemy(self, e):
+        s = self.screen
         x = e["x"] - round(self.cam)
         y = e["y"] + (math.sin(e["phase"]) * 26 if e["kind"] == "bee" else 0)
-        if not (-90 < x < W + 90):
+        if not (-100 < x < W + 100):
             return
         d = e["dir"]
+        cx = x + 29
+        outline = (44, 34, 30)
+        # ظل أرضي/هوائي
+        sh_y = y + 48 if e["kind"] != "bee" else e["y"] + 86
+        pygame.draw.ellipse(s, (30, 20, 40), (x + 2, sh_y, 56, 10))
         if e["kind"] == "rat":
-            pygame.draw.ellipse(self.screen, (120, 116, 124), (x, y + 12, 58, 32))
-            pygame.draw.circle(self.screen, (140, 136, 144), (int(x + 29 + d * 24), int(y + 22)), 15)
-            pygame.draw.circle(self.screen, (235, 180, 190), (int(x + 22 + d * 22), int(y + 8)), 8)
-            pygame.draw.circle(self.screen, (20, 20, 20), (int(x + 34 + d * 26), int(y + 19)), 3)
-            pygame.draw.arc(self.screen, (220, 160, 170), (x - 34 if d > 0 else x + 50, y + 6, 44, 34),
-                            0.4, 2.6, 4)
-            for lx in (12, 40):
-                pygame.draw.line(self.screen, (90, 86, 94), (x + lx, y + 42), (x + lx - 6, y + 50), 5)
+            run = math.sin(e["phase"] * 2.4) * 7
+            # ذيل منحني
+            tail_x = cx - d * 26
+            pts = [(tail_x, y + 32), (tail_x - d * 20, y + 38),
+                   (tail_x - d * 38, y + 26), (tail_x - d * 48, y + 8)]
+            pygame.draw.lines(s, outline, False, pts, 7)
+            pygame.draw.lines(s, (222, 164, 176), False, pts, 4)
+            # أرجل راكضة
+            for lx, ph in ((14, run), (26, -run), (40, -run), (50, run)):
+                pygame.draw.line(s, outline, (x + lx, y + 38),
+                                 (x + lx + ph, y + 50), 8)
+                pygame.draw.line(s, (104, 100, 110), (x + lx, y + 38),
+                                 (x + lx + ph, y + 50), 5)
+                pygame.draw.ellipse(s, (222, 164, 176),
+                                    (x + lx + ph - 6, y + 47, 14, 7))
+            # جسم مظلل
+            pygame.draw.ellipse(s, outline, (x - 2, y + 9, 62, 36))
+            pygame.draw.ellipse(s, (128, 124, 134), (x, y + 11, 58, 32))
+            pygame.draw.ellipse(s, (158, 154, 164), (x + 6, y + 13, 42, 18))
+            pygame.draw.ellipse(s, (226, 222, 228), (x + 12, y + 30, 34, 11))
+            for fx in range(10, 48, 9):
+                pygame.draw.arc(s, (108, 104, 116), (x + fx, y + 14, 16, 22),
+                                3.6, 5.6, 2)
+            # رأس وخطم وأذن
+            hx = cx + d * 24
+            pygame.draw.circle(s, outline, (int(hx - d * 8), int(y + 9)), 11)
+            pygame.draw.circle(s, (140, 136, 146), (int(hx - d * 8), int(y + 9)), 9)
+            pygame.draw.circle(s, (238, 182, 194), (int(hx - d * 8), int(y + 9)), 5)
+            pygame.draw.circle(s, outline, (int(hx), int(y + 22)), 17)
+            pygame.draw.circle(s, (146, 142, 152), (int(hx), int(y + 22)), 15)
+            pygame.draw.polygon(s, (146, 142, 152),
+                                [(hx + d * 8, y + 14), (hx + d * 30, y + 24),
+                                 (hx + d * 8, y + 32)])
+            pygame.draw.circle(s, (240, 150, 168), (int(hx + d * 29), int(y + 24)), 5)
+            pygame.draw.circle(s, (255, 255, 255), (int(hx + d * 6), int(y + 18)), 6)
+            pygame.draw.circle(s, (24, 20, 22), (int(hx + d * 8), int(y + 18)), 3)
+            pygame.draw.circle(s, (255, 255, 255), (int(hx + d * 9), int(y + 16)), 1)
+            pygame.draw.line(s, outline, (hx - d * 2, y + 10), (hx + d * 10, y + 13), 4)
+            for wy in (-5, 0, 5):
+                pygame.draw.line(s, (246, 244, 240), (hx + d * 24, y + 25 + wy // 2),
+                                 (hx + d * 46, y + 22 + wy * 2), 2)
+            pygame.draw.rect(s, (255, 255, 255), (hx + d * 18 - 3, y + 30, 7, 8))
         elif e["kind"] == "scorpion":
-            pygame.draw.ellipse(self.screen, (150, 96, 44), (x + 6, y + 20, 48, 24))
-            pygame.draw.circle(self.screen, (170, 112, 54), (int(x + 30 + d * 26), int(y + 30)), 12)
-            for s in (-1, 1):
-                pygame.draw.circle(self.screen, (170, 112, 54),
-                                   (int(x + 34 + d * 38), int(y + 30 + s * 13)), 9)
-            pts = [(x + 30 - d * 22, y + 26), (x + 30 - d * 46, y + 6),
-                   (x + 30 - d * 40, y - 18), (x + 30 - d * 22, y - 24)]
-            pygame.draw.lines(self.screen, (150, 96, 44), False, pts, 8)
-            pygame.draw.polygon(self.screen, (90, 52, 24),
-                                [(x + 30 - d * 22, y - 30), (x + 30 - d * 12, y - 18),
-                                 (x + 30 - d * 30, y - 14)])
-            for lx in (14, 30, 44):
-                pygame.draw.line(self.screen, (120, 74, 34), (x + lx, y + 42), (x + lx - 7, y + 52), 5)
+            scut = math.sin(e["phase"] * 2.2) * 5
+            # أرجل مفصلية
+            for i, lx in enumerate((12, 24, 36, 46)):
+                ph = scut if i % 2 == 0 else -scut
+                knee = (x + lx + (ph * 0.4), y + 34)
+                foot = (x + lx - 8 + ph, y + 51)
+                pygame.draw.lines(s, outline, False,
+                                  [(x + lx, y + 38), knee, foot], 7)
+                pygame.draw.lines(s, (126, 78, 36), False,
+                                  [(x + lx, y + 38), knee, foot], 4)
+            # ذيل مقسم فوق الظهر
+            tail = [(cx - d * 20, y + 28), (cx - d * 42, y + 14),
+                    (cx - d * 48, y - 8), (cx - d * 34, y - 24),
+                    (cx - d * 16, y - 27)]
+            pygame.draw.lines(s, outline, False, tail, 15)
+            pygame.draw.lines(s, (164, 104, 48), False, tail, 11)
+            for px, py in tail[1:]:
+                pygame.draw.circle(s, (188, 126, 60), (int(px), int(py)), 8)
+                pygame.draw.circle(s, (214, 156, 84), (int(px - 2), int(py - 3)), 3)
+            pygame.draw.polygon(s, outline,
+                                [(cx - d * 16, y - 36), (cx - d * 2, y - 20),
+                                 (cx - d * 24, y - 14)])
+            pygame.draw.polygon(s, (96, 54, 24),
+                                [(cx - d * 16, y - 33), (cx - d * 6, y - 21),
+                                 (cx - d * 22, y - 17)])
+            # جسم مقسم مظلل
+            pygame.draw.ellipse(s, outline, (x + 3, y + 17, 54, 28))
+            pygame.draw.ellipse(s, (158, 102, 46), (x + 6, y + 19, 48, 24))
+            pygame.draw.ellipse(s, (196, 138, 70), (x + 12, y + 21, 34, 13))
+            for i in range(4):
+                ax = x + 16 + i * 10
+                pygame.draw.arc(s, (118, 72, 32), (ax, y + 20, 14, 22),
+                                3.8, 5.8, 3)
+            # رأس وملاقط
+            hx = cx + d * 26
+            pygame.draw.circle(s, outline, (int(hx), int(y + 30)), 14)
+            pygame.draw.circle(s, (176, 116, 56), (int(hx), int(y + 30)), 12)
+            pygame.draw.circle(s, (214, 156, 84), (int(hx - 3), int(y + 24)), 5)
+            for sgn in (-1, 1):
+                px = hx + d * 18
+                py = y + 30 + sgn * 15
+                pygame.draw.line(s, outline, (hx + d * 6, y + 30 + sgn * 6),
+                                 (px, py), 10)
+                pygame.draw.line(s, (164, 104, 48), (hx + d * 6, y + 30 + sgn * 6),
+                                 (px, py), 6)
+                pygame.draw.circle(s, outline, (int(px), int(py)), 12)
+                pygame.draw.circle(s, (184, 122, 58), (int(px), int(py)), 10)
+                pygame.draw.polygon(s, (222, 238, 246) if False else (120, 72, 32),
+                                    [(px, py), (px + d * 20, py + sgn * 9),
+                                     (px + d * 18, py - sgn * 2)])
+                pygame.draw.polygon(s, (196, 138, 70),
+                                    [(px, py), (px + d * 17, py - sgn * 11),
+                                     (px + d * 20, py + sgn * 1)])
+            for ex in (-5, 5):
+                pygame.draw.circle(s, (255, 255, 255), (int(hx + d * 6), int(y + 25 + ex)), 4)
+                pygame.draw.circle(s, (24, 18, 14), (int(hx + d * 8), int(y + 25 + ex)), 2)
         else:  # bee
-            flap = math.sin(e["phase"] * 4) * 10
-            pygame.draw.ellipse(self.screen, (240, 250, 255), (x + 8, y - 16 - flap, 34, 20))
-            pygame.draw.ellipse(self.screen, (250, 205, 45), (x + 4, y, 52, 36))
-            for sx in (18, 32):
-                pygame.draw.rect(self.screen, (45, 38, 30), (x + sx, y + 2, 9, 32))
-            pygame.draw.circle(self.screen, (30, 30, 30), (int(x + 30 + d * 18), int(y + 14)), 4)
-            pygame.draw.polygon(self.screen, (45, 38, 30),
-                                [(x + 30 - d * 26, y + 14), (x + 30 - d * 42, y + 19),
-                                 (x + 30 - d * 26, y + 24)])
+            flap = math.sin(e["phase"] * 5) * 12
+            # أجنحة شفافة مزدوجة
+            for dx, dy, wdt in ((2, -22 - flap, 40), (22, -16 - flap * 0.7, 34)):
+                def _make_wing(wdt=wdt):
+                    wing = pygame.Surface((56, 40), pygame.SRCALPHA)
+                    pygame.draw.ellipse(wing, (226, 246, 255, 168), (2, 4, wdt, 26))
+                    pygame.draw.ellipse(wing, (255, 255, 255, 210), (2, 4, wdt, 26), 2)
+                    pygame.draw.line(wing, (190, 226, 244, 190), (6, 22), (wdt - 4, 10), 2)
+                    return wing
+                s.blit(_cached(("wing", wdt), _make_wing), (x + dx, y + dy))
+            # أرجل صغيرة
+            for lx in (18, 30, 42):
+                pygame.draw.line(s, outline, (x + lx, y + 34), (x + lx - 4, y + 46), 5)
+            # جسم مخطط مظلل
+            pygame.draw.ellipse(s, outline, (x + 1, y - 3, 58, 42))
+            pygame.draw.ellipse(s, (252, 208, 46), (x + 4, y, 52, 36))
+            pygame.draw.ellipse(s, (255, 228, 110), (x + 10, y + 3, 36, 17))
+            for sx, sw in ((17, 10), (31, 10), (44, 7)):
+                # شريط منحني داخل حدود الجسم تقريبًا
+                pygame.draw.ellipse(s, (52, 42, 32), (x + sx, y + 2, sw, 32))
+                pygame.draw.ellipse(s, (252, 208, 46), (x + sx + sw - 3, y + 1, 7, 34))
+            pygame.draw.ellipse(s, outline, (x + 4, y, 52, 36), 3)
+            pygame.draw.ellipse(s, (255, 244, 176), (x + 12, y + 5, 20, 10))
+            # إبرة
+            pygame.draw.polygon(s, outline,
+                                [(cx - d * 27, y + 12), (cx - d * 46, y + 19),
+                                 (cx - d * 27, y + 27)])
+            pygame.draw.polygon(s, (84, 70, 58),
+                                [(cx - d * 27, y + 15), (cx - d * 42, y + 19),
+                                 (cx - d * 27, y + 24)])
+            # وجه غاضب لطيف + قرنا استشعار
+            hx = cx + d * 17
+            for sgn in (-1, 1):
+                ax = hx + sgn * 7
+                pygame.draw.arc(s, outline, (ax - 8, y - 18, 18, 22),
+                                3.4 if sgn < 0 else 5.8, 5.9 if sgn < 0 else 8.2, 3)
+                pygame.draw.circle(s, (252, 208, 46), (int(ax + sgn * 8), int(y - 15)), 4)
+            pygame.draw.circle(s, (255, 255, 255), (int(hx), int(y + 13)), 8)
+            pygame.draw.circle(s, (26, 22, 20), (int(hx + d * 3), int(y + 13)), 4)
+            pygame.draw.circle(s, (255, 255, 255), (int(hx + d * 4), int(y + 11)), 2)
+            pygame.draw.line(s, outline, (hx - 8, y + 2), (hx + d * 7, y + 6), 4)
+            pygame.draw.arc(s, outline, (hx - 6, y + 17, 15, 11), 3.5, 5.9, 3)
+            pygame.draw.circle(s, (248, 164, 140), (int(hx - d * 10), int(y + 21)), 5)
         if self.freeze_t > 0:
-            ice = pygame.Surface((74, 74), pygame.SRCALPHA)
-            ice.fill((150, 220, 255, 110))
-            self.screen.blit(ice, (x - 8, y - 22))
-            pygame.draw.rect(self.screen, (190, 235, 255), (x - 8, y - 22, 74, 74), 3,
-                             border_radius=12)
+            def _make_ice():
+                ice = pygame.Surface((82, 82), pygame.SRCALPHA)
+                ice.fill((150, 220, 255, 104))
+                pygame.draw.polygon(ice, (220, 246, 255, 150),
+                                    [(8, 70), (34, 12), (52, 12), (26, 70)])
+                return ice
+            s.blit(_cached("ice", _make_ice), (x - 12, y - 26))
+            pygame.draw.rect(s, (196, 238, 255), (x - 12, y - 26, 82, 82), 3,
+                             border_radius=14)
+            for dx, dy in ((8, 10), (64, 18), (20, 64)):
+                pygame.draw.line(s, (240, 252, 255), (x - 12 + dx, y - 26 + dy - 7),
+                                 (x - 12 + dx, y - 26 + dy + 7), 3)
+                pygame.draw.line(s, (240, 252, 255), (x - 12 + dx - 7, y - 26 + dy),
+                                 (x - 12 + dx + 7, y - 26 + dy), 3)
+
+    # ---------- البطل 2.5D
+    def _draw_hero_shape(self, surf, cx, feet, s=1.0, facing=1, walk_phase=0.0,
+                         moving=False, airborne=False, vy=0.0, skin=None,
+                         shield=False, squash=0.0, stretch=0.0):
+        """يرسم الشامي بحجم s حول (cx, feet). squash/stretch بمعامل -..+."""
+        skin = skin or self.skin
+        col = SKIN_COLORS.get(skin, SKIN_COLORS["classic"])
+        f = 1 if facing >= 0 else -1
+        sx = s * (1.0 + squash * 0.55 - stretch * 0.28)
+        sy = s * (1.0 - squash * 0.5 + stretch * 0.42)
+        bob = abs(math.sin(walk_phase)) * 3.2 if moving and not airborne else 0.0
+        swing = math.sin(walk_phase) if moving and not airborne else 0.0
+        outline = (52, 34, 28)
+        skin_c = col.get("skin", (246, 196, 154))
+        skin_dark = _shade(skin_c, 0.82)
+        skin_light = _shade(skin_c, 1.1)
+
+        def X(dx):
+            return cx + dx * sx
+
+        def Y(dy):
+            return feet + (dy - bob) * sy
+
+        def P(dx, dy):
+            return (X(dx), Y(dy))
+
+        def R(dx, dy, w, h):
+            return (X(dx), Y(dy), w * sx, h * sy)
+
+        def poly(color, pts, width=0):
+            pygame.draw.polygon(surf, color, [P(a, b) for a, b in pts], width)
+
+        def line(color, a, b, w=4):
+            pygame.draw.line(surf, color, P(*a), P(*b), max(1, int(w * s)))
+
+        def circ(color, dx, dy, r, width=0):
+            pygame.draw.circle(surf, color, (int(X(dx)), int(Y(dy))),
+                               max(1, int(r * s)), width)
+
+        def ell(color, dx, dy, w, h, width=0):
+            pygame.draw.ellipse(surf, color, R(dx, dy, w, h), width)
+
+        def limb(a, b, c, color, w):
+            # طرف بمفصل: خط عريض بحدود داكنة ثم لون ثم إضاءة
+            pygame.draw.lines(surf, outline, False, [P(*a), P(*b), P(*c)],
+                              max(2, int((w + 5) * s)))
+            pygame.draw.lines(surf, color, False, [P(*a), P(*b), P(*c)],
+                              max(1, int(w * s)))
+            pygame.draw.lines(surf, _shade(color, 1.16), False,
+                              [P(a[0] - 2, a[1]), P(b[0] - 2, b[1])],
+                              max(1, int(w * 0.36 * s)))
+
+        # ظل تحت القدمين (يخف في الهواء)
+        sh_w = 64 * s * (0.72 if airborne else 1.0)
+        sh_alpha = 96 if airborne else 132
+        def _make_hero_shadow(w=int(sh_w) + 8, h=int(18 * s) + 6, a=sh_alpha):
+            sh = pygame.Surface((w, h), pygame.SRCALPHA)
+            pygame.draw.ellipse(sh, (30, 20, 40, a), sh.get_rect())
+            return sh
+        surf.blit(_cached(("hero_shadow", int(sh_w), int(18 * s), sh_alpha),
+                          _make_hero_shadow),
+                  (cx - sh_w / 2 - 4, feet - 7 * s))
+
+        # عباية خلفية متموجة
+        if col.get("cape"):
+            wave = math.sin(walk_phase * 0.9 + pygame.time.get_ticks() / 240) * 5
+            cape = col["cape"]
+            poly(outline, [(-f * 12, -78), (-f * (47 + wave), -34),
+                           (-f * (46 + wave), -12), (-f * 8, -30)])
+            poly(cape, [(-f * 12, -78), (-f * (43 + wave), -36),
+                        (-f * (42 + wave), -16), (-f * 8, -30)])
+            poly(_shade(cape, 0.76), [(-f * 12, -78), (-f * (34 + wave), -40),
+                                      (-f * (28 + wave), -18), (-f * 8, -30)])
+            poly(_shade(cape, 1.16), [(-f * 12, -78), (-f * (43 + wave), -36),
+                                      (-f * 30, -52)])
+
+        # ذراع خلفية (وراء الجسم)
+        arm_swing = swing * 15
+        if airborne:
+            back_hand = (-f * 34, -88)
+            back_elbow = (-f * 30, -66)
+        else:
+            back_hand = (-20 - arm_swing * 0.8, -42)
+            back_elbow = (-27 - arm_swing * 0.4, -60)
+        limb((-16, -70), back_elbow, back_hand, _shade(col["shirt"], 0.86), 9)
+        circ(outline, back_hand[0], back_hand[1], 8)
+        circ(skin_dark, back_hand[0], back_hand[1], 6.5)
+
+        # أرجل سروال واسع + حذاء
+        leg_pose = []
+        for side, ph in ((-1, swing), (1, -swing)):
+            if airborne:
+                knee = (side * 15 + f * (6 if side > 0 else -4), -22)
+                foot = (side * 13 + f * (14 if side > 0 else -12),
+                        -6 if side > 0 else -14)
+            elif moving:
+                knee = (side * 11 + ph * 13, -21 - max(0.0, ph) * 5)
+                foot = (side * 11 + ph * 21, -3 - max(0.0, -ph) * 7)
+            else:
+                knee = (side * 12, -21)
+                foot = (side * 13, -3)
+            leg_pose.append((side, knee, foot))
+        for side, knee, foot in leg_pose:
+            pants = col["pants"] if side > 0 else _shade(col["pants"], 0.86)
+            # سروال منتفخ: مضلع واسع عند الفخذ يضيق عند الكاحل
+            poly(outline, [(side * 4, -40), (side * 19, -38),
+                           (knee[0] + side * 11, knee[1]),
+                           (foot[0] + side * 8, foot[1] - 8),
+                           (foot[0] - side * 7, foot[1] - 8),
+                           (knee[0] - side * 9, knee[1]), (side * 2, -30)])
+            poly(pants, [(side * 4, -39), (side * 17, -37),
+                         (knee[0] + side * 9, knee[1]),
+                         (foot[0] + side * 6, foot[1] - 9),
+                         (foot[0] - side * 5, foot[1] - 9),
+                         (knee[0] - side * 7, knee[1]), (side * 3, -31)])
+            poly(_shade(pants, 0.82), [(side * 12, -38),
+                                        (knee[0] + side * 9, knee[1]),
+                                        (foot[0] + side * 6, foot[1] - 9),
+                                        (foot[0] + side * 1, foot[1] - 9),
+                                        (knee[0] + side * 3, knee[1])])
+            # كفة السروال
+            line(col.get("trim", (245, 195, 70)),
+                 (foot[0] - 7, foot[1] - 10), (foot[0] + 7, foot[1] - 10), 4)
+            # حذاء بجلد ونعل وإضاءة
+            shoe = col.get("shoe", (128, 78, 42))
+            ell(outline, foot[0] - 11 + f * 3, foot[1] - 9, 27, 11)
+            ell(shoe, foot[0] - 10 + f * 3, foot[1] - 10, 25, 10)
+            ell(_shade(shoe, 1.3), foot[0] - 7 + f * 5, foot[1] - 11, 15, 5)
+            line((66, 42, 26), (foot[0] - 12 + f * 3, foot[1] - 1),
+                 (foot[0] + 14 + f * 3, foot[1] - 1), 3.4)
+
+        # جذع: قميص + صديرية مطرزة مفتوحة
+        torso = [(-21, -78), (21, -78), (18, -34), (-18, -34)]
+        poly(outline, [(-23, -80), (23, -80), (20, -32), (-20, -32)])
+        poly(col["shirt"], torso)
+        poly(_shade(col["shirt"], 0.88), [(8, -78), (21, -78), (18, -34), (6, -34)])
+        poly(_shade(col["shirt"], 1.04), [(-21, -78), (-8, -78), (-9, -34), (-18, -34)])
+        vest = col["vest"]
+        trim = col.get("trim", (245, 195, 70))
+        for side in (-1, 1):
+            panel = [(side * 21, -79), (side * 5, -79), (side * 8, -36),
+                     (side * 18, -36)]
+            poly(vest if side > 0 else _shade(vest, 0.9), panel)
+            poly(_shade(vest, 1.18) if side > 0 else _shade(vest, 1.05),
+                 [(side * 21, -79), (side * 15, -79), (side * 14, -36),
+                  (side * 18, -36)])
+            # تطريز: خط ذهبي ونقاط وأزرار
+            line(trim, (side * 6.5, -77), (side * 9.5, -38), 3)
+            line(_shade(trim, 0.8), (side * 19, -77), (side * 16.5, -38), 2.4)
+            for gy in (-70, -59, -48):
+                circ(trim, side * 13.5, gy, 2.8)
+                circ(_shade(trim, 1.35), side * 12.8, gy - 0.8, 1.1)
+        for side in (-1, 1):
+            circ(outline, side * 19, -74, 8.6)
+            circ(vest if side > 0 else _shade(vest, 0.9), side * 19, -74, 7.2)
+            circ(_shade(vest, 1.22), side * 17.5, -76.5, 2.8)
+        # ياقة وأزرار قميص
+        poly(_shade(col["shirt"], 0.92), [(-8, -80), (8, -80), (0, -68)])
+        for gy in (-64, -55, -46):
+            circ((120, 96, 70), 0, gy, 2.2)
+        # حزام بإبزيم
+        pygame.draw.rect(surf, outline, R(-21, -40, 42, 12),
+                         border_radius=max(2, int(5 * s)))
+        pygame.draw.rect(surf, col["belt"], R(-20, -39, 40, 10),
+                         border_radius=max(2, int(4 * s)))
+        pygame.draw.rect(surf, _shade(col["belt"], 1.22), R(-20, -39, 40, 4),
+                         border_radius=max(2, int(3 * s)))
+        pygame.draw.rect(surf, trim, R(-7, -40, 14, 12),
+                         border_radius=max(2, int(3 * s)))
+        pygame.draw.rect(surf, _shade(col["belt"], 0.8), R(-4, -37, 8, 6),
+                         border_radius=max(1, int(2 * s)))
+        circ(_shade(trim, 1.4), -4, -38, 1.6)
+
+        # ذراع أمامية
+        if airborne:
+            front_hand = (f * 36, -94)
+            front_elbow = (f * 31, -70)
+        else:
+            front_hand = (21 + arm_swing * 0.8, -42)
+            front_elbow = (28 + arm_swing * 0.4, -60)
+        limb((16, -70), front_elbow, front_hand, col["shirt"], 9.5)
+        # كفة كم مطرزة + يد بأصابع
+        circ(outline, front_hand[0], front_hand[1], 8.4)
+        circ(skin_c, front_hand[0], front_hand[1], 7)
+        circ(skin_light, front_hand[0] - 2, front_hand[1] - 2.5, 3)
+        for fing in (-4, 0, 4):
+            line(skin_dark, (front_hand[0] + fing * 0.7, front_hand[1] + 4),
+                 (front_hand[0] + fing, front_hand[1] + 7.5), 1.8)
+
+        # رقبة ورأس كبير
+        pygame.draw.rect(surf, skin_dark, R(-7, -86, 14, 12),
+                         border_radius=max(2, int(4 * s)))
+        hy = -102
+        # أذنان
+        for side in (-1, 1):
+            circ(outline, side * 22, hy + 3, 8)
+            circ(skin_c, side * 22, hy + 3, 6.4)
+            circ(skin_dark, side * 22.5, hy + 3, 3)
+        # وجه مظلل: أساس + ظل جانب + إضاءة جبين/خد
+        circ(outline, 0, hy, 25.5)
+        circ(skin_c, 0, hy, 24)
+        ell(skin_dark, 7, hy - 21, 17, 42)
+        ell(skin_c, -6, hy - 22, 25, 44)
+        ell(skin_light, -15, hy - 19, 19, 24)
+        ell((250, 176, 152), -16, hy + 7, 13, 9)
+        ell((250, 176, 152), 9, hy + 8, 11, 8)
+        # شعر جانبي وسوالف
+        hair = col.get("hair", (52, 36, 28))
+        for side in (-1, 1):
+            ell(hair, side * 21 - 4.5, hy - 14, 9, 21)
+            ell(_shade(hair, 1.35), side * 21 - 4, hy - 13, 4.5, 13)
+        # حاجبان
+        for side in (-1, 1):
+            ex = f * 3 + side * 10
+            line(hair, (ex - 7, hy - 10), (ex + 7, hy - 11.5), 4.6)
+        # عينان ببياض وبؤبؤ ولمعة ورموش
+        for side in (-1, 1):
+            ex = f * 3 + side * 10
+            ell((255, 255, 255), ex - 6.5, hy - 7, 13, 14)
+            ell(outline, ex - 6.5, hy - 7, 13, 14, width=max(1, int(1.8 * s)))
+            circ((74, 48, 30), ex + f * 1.8, hy, 4.2)
+            circ((24, 18, 16), ex + f * 2, hy, 2.6)
+            circ((255, 255, 255), ex + f * 3, hy - 1.8, 1.3)
+            line(outline, (ex - 6, hy - 6), (ex + 6, hy - 7), 2.4)
+        # أنف
+        line(skin_dark, (f * 4, hy + 1), (f * 8, hy + 8), 3.4)
+        line(skin_light, (f * 2.5, hy), (f * 6, hy + 7), 2.2)
+        circ(skin_dark, f * 5, hy + 9.5, 2)
+        # شارب وابتسامة
+        mustache = col.get("mustache", hair)
+        for side in (-1, 1):
+            ell(mustache, f * 3 + side * 8 - 8, hy + 10.5, 17, 7)
+            ell(_shade(mustache, 1.3), f * 3 + side * 7 - 6, hy + 11, 11, 3.4)
+        pygame.draw.arc(surf, (150, 78, 58),
+                        R(f * 3 - 9, hy + 12, 18, 13), 3.55, 5.9,
+                        max(2, int(3 * s)))
+        if skin == "ninja":
+            # قناع: شريط عينين وغطاء فم
+            pygame.draw.rect(surf, (24, 24, 32), R(-24, hy - 13, 48, 17),
+                             border_radius=max(3, int(7 * s)))
+            pygame.draw.rect(surf, (52, 52, 68), R(-24, hy - 13, 48, 5),
+                             border_radius=max(3, int(4 * s)))
+            for side in (-1, 1):
+                ex = f * 3 + side * 10
+                ell((255, 255, 255), ex - 6, hy - 7, 12, 12)
+                circ((24, 18, 16), ex + f * 2, hy - 1, 3)
+                circ((255, 255, 255), ex + f * 3, hy - 2.6, 1.2)
+            poly((30, 30, 40), [(-21, hy + 7), (21, hy + 7), (15, hy + 24),
+                                (-15, hy + 24)])
+            poly((48, 48, 62), [(-21, hy + 7), (0, hy + 7), (-4, hy + 24),
+                                (-15, hy + 24)])
+            line(col["belt"], (-20, hy + 8), (20, hy + 8), 3)
+            # أطراف ربطة القناع تتطاير
+            wave = math.sin(walk_phase + pygame.time.get_ticks() / 200) * 4
+            poly((24, 24, 32), [(-f * 20, hy - 8), (-f * (42 + wave), hy - 2),
+                                (-f * 20, hy + 3)])
+        # طربوش مظلل بشريط وشرّابة جانبية
+        hat, hat2 = col["hat"], col["hat2"]
+        poly(outline, [(-22, hy - 15), (-16, hy - 41), (16, hy - 41), (22, hy - 15)])
+        poly(_shade(hat, 0.78), [(2, hy - 40), (16, hy - 41), (22, hy - 15), (4, hy - 15)])
+        poly(hat, [(-20, hy - 16), (-15, hy - 40), (4, hy - 40), (5, hy - 16)])
+        poly(_shade(hat, 1.2), [(-20, hy - 16), (-15, hy - 40), (-7, hy - 40),
+                                (-9, hy - 16)])
+        ell(outline, -17, hy - 48, 34, 15)
+        ell(hat2, -16, hy - 47, 32, 13)
+        ell(_shade(hat2, 1.22), -12, hy - 47, 18, 7)
+        pygame.draw.rect(surf, _shade(hat, 0.62), R(-21, hy - 21, 42, 7),
+                         border_radius=max(2, int(3 * s)))
+        pygame.draw.rect(surf, trim, R(-21, hy - 16.5, 42, 2.6))
+        tassel_swing = math.sin(walk_phase * 0.9) * 4 - max(-6, min(6, vy / 120))
+        tx = -f * 25 + tassel_swing
+        cord = []
+        for t_i in range(9):
+            tt = t_i / 8
+            cord.append((tx * tt * tt, hy - 46 + 18 * tt))
+        pygame.draw.lines(surf, (42, 36, 64), False,
+                          [P(aa, bb) for aa, bb in cord], max(2, int(3 * s)))
+        poly(outline, [(tx - 5.5, hy - 28), (tx + 5.5, hy - 28),
+                       (tx + 3, hy - 14), (tx - 3, hy - 14)])
+        poly((52, 44, 84), [(tx - 4.5, hy - 27), (tx + 4.5, hy - 27),
+                            (tx + 2.5, hy - 15), (tx - 2.5, hy - 15)])
+        line((110, 100, 156), (tx - 1.5, hy - 26), (tx - 1, hy - 16), 2)
+        if skin == "golden":
+            tick = pygame.time.get_ticks() / 280
+            for i in range(7):
+                gx = math.sin(tick + i * 2.1) * 34
+                gy = -118 + (i * 17) % 92
+                r = 3 + (i % 3)
+                line((255, 240, 170), (gx - r, gy), (gx + r, gy), 2.4)
+                line((255, 240, 170), (gx, gy - r), (gx, gy + r), 2.4)
+                circ((255, 252, 220), gx, gy, 1.8)
+        if shield:
+            pygame.draw.circle(surf, (120, 220, 255),
+                               (int(cx), int(Y(-58))), int(66 * s), max(2, int(4 * s)))
+            pygame.draw.arc(surf, (220, 248, 255),
+                            (cx - 66 * s, Y(-58) - 66 * s, 132 * s, 132 * s),
+                            2.2, 4.1, max(2, int(5 * s)))
 
     def draw_hero(self):
         if self.invuln > 0 and int(pygame.time.get_ticks() / 110) % 2 == 0:
             return  # وميض الحماية
-        s = 1.32 if self.big > 0 else 1.0
+        s = 1.18 if self.big > 0 else 0.92
         cx = round(self.px - round(self.cam) + self.pw / 2)
         feet = round(self.py + self.ph)
-        f = self.facing
         moving = abs(self.anim_speed) > 25 and self.on_ground
-        swing = math.sin(self.walk_phase) * (16 if moving else 0)
-        col = SKIN_COLORS.get(self.skin, SKIN_COLORS["classic"])
-        if col["cape"]:
-            pygame.draw.polygon(self.screen, col["cape"],
-                                [(cx - f * 16 * s, feet - 74 * s),
-                                 (cx - f * 52 * s, feet - 18 * s),
-                                 (cx - f * 8 * s, feet - 26 * s)])
-        # أرجل وحذاء
-        for side, sw in ((-1, swing), (1, -swing)):
-            hip = (cx + side * 10 * s, feet - 34 * s)
-            foot = (cx + side * 12 * s + (sw if self.on_ground else side * 8), feet - 4)
-            pygame.draw.line(self.screen, col["pants"], hip, foot, int(13 * s))
-            pygame.draw.ellipse(self.screen, (120, 74, 40),
-                                (foot[0] - 11 * s + f * 4, feet - 10 * s, 26 * s, 11 * s))
-        # جسم وصديرية مطرزة
-        body = pygame.Rect(cx - 21 * s, feet - 76 * s, 42 * s, 46 * s)
-        pygame.draw.rect(self.screen, col["shirt"], body, border_radius=int(12 * s))
-        pygame.draw.polygon(self.screen, col["vest"],
-                            [(cx - 21 * s, feet - 76 * s), (cx - 4 * s, feet - 76 * s),
-                             (cx - 8 * s, feet - 30 * s), (cx - 21 * s, feet - 30 * s)])
-        pygame.draw.polygon(self.screen, col["vest"],
-                            [(cx + 21 * s, feet - 76 * s), (cx + 4 * s, feet - 76 * s),
-                             (cx + 8 * s, feet - 30 * s), (cx + 21 * s, feet - 30 * s)])
-        for gy in range(3):
-            pygame.draw.circle(self.screen, (245, 195, 70),
-                               (int(cx - 14 * s), int(feet - (66 - gy * 14) * s)), max(2, int(3 * s)))
-            pygame.draw.circle(self.screen, (245, 195, 70),
-                               (int(cx + 14 * s), int(feet - (66 - gy * 14) * s)), max(2, int(3 * s)))
-        pygame.draw.rect(self.screen, col["belt"], (cx - 22 * s, feet - 36 * s, 44 * s, 9 * s))
-        # ذراعان
-        for side, sw in ((-1, -swing), (1, swing)):
-            sh = (cx + side * 20 * s, feet - 70 * s)
-            hand = (cx + side * 30 * s + (sw * 0.7 if self.on_ground else side * 4),
-                    feet - (46 if self.on_ground else 84) * s)
-            pygame.draw.line(self.screen, col["shirt"], sh, hand, int(11 * s))
-            pygame.draw.circle(self.screen, (244, 194, 152), (int(hand[0]), int(hand[1])), int(7 * s))
-        # رأس ووجه
-        hy = feet - 96 * s
-        pygame.draw.circle(self.screen, (244, 194, 152), (int(cx), int(hy)), int(21 * s))
-        pygame.draw.circle(self.screen, (52, 36, 28), (int(cx - 18 * s), int(hy - 4 * s)), int(7 * s))
-        pygame.draw.circle(self.screen, (52, 36, 28), (int(cx + 18 * s), int(hy - 4 * s)), int(7 * s))
-        pygame.draw.circle(self.screen, (30, 24, 20), (int(cx + f * 8 * s), int(hy - 2 * s)), max(2, int(3.4 * s)))
-        pygame.draw.arc(self.screen, (150, 84, 60),
-                        (cx - 9 * s + f * 5 * s, hy + 2 * s, 18 * s, 13 * s), 3.4, 6.0, 3)
-        pygame.draw.circle(self.screen, (248, 170, 150), (int(cx - 13 * s), int(hy + 7 * s)), int(5 * s))
-        if self.skin == "ninja":
-            pygame.draw.rect(self.screen, (25, 25, 32),
-                             (cx - 20 * s, hy - 8 * s, 40 * s, 13 * s),
-                             border_radius=int(6 * s))
-            pygame.draw.circle(self.screen, (255, 255, 255),
-                               (int(cx + f * 8 * s), int(hy - 2 * s)), max(2, int(3 * s)))
-        if self.shield_on:
-            pygame.draw.circle(self.screen, (120, 220, 255),
-                               (int(cx), int(feet - 52 * s)), int(58 * s), 4)
-        # طربوش أحمر مع شرّابة
-        pygame.draw.polygon(self.screen, col["hat"],
-                            [(cx - 19 * s, hy - 14 * s), (cx - 14 * s, hy - 44 * s),
-                             (cx + 14 * s, hy - 44 * s), (cx + 19 * s, hy - 14 * s)])
-        pygame.draw.ellipse(self.screen, col["hat2"],
-                            (cx - 14 * s, hy - 50 * s, 28 * s, 12 * s))
-        tx = cx - f * 12 * s
-        pygame.draw.line(self.screen, (40, 34, 60), (cx, hy - 46 * s), (tx, hy - 26 * s), 4)
-        pygame.draw.circle(self.screen, (40, 34, 60), (int(tx), int(hy - 22 * s)), int(6 * s))
+        airborne = not self.on_ground
+        stretch = 0.0
+        if airborne:
+            stretch = max(-0.1, min(0.3, -self.vy / 2600))
+        squash = 0.34 * (self.squash_t / 0.18) if getattr(self, "squash_t", 0) > 0 else 0.0
+        self._draw_hero_shape(self.screen, cx, feet, s=s, facing=self.facing,
+                              walk_phase=self.walk_phase, moving=moving,
+                              airborne=airborne, vy=self.vy,
+                              shield=self.shield_on, squash=squash,
+                              stretch=stretch)
+
 
     def draw_hud(self):
         pygame.draw.rect(self.screen, (30, 24, 44), (0, 0, W, 58))
@@ -2059,7 +3620,7 @@ class Game:
             if e["alive"]:
                 self.draw_enemy(e)
         self.draw_hero()
-        if self.state not in ("menu", "shop", "patch", "settings"):
+        if self.state not in ("menu", "levels", "shop", "patch", "settings"):
             self.draw_hud()
         if self.state == "menu":
             veil = pygame.Surface((W, H), pygame.SRCALPHA)
@@ -2089,45 +3650,45 @@ class Game:
                           arabic=(code == "ar"))
             self.text(self.t("title"), self.font_big, (255, 215, 80), W // 2, 142)
             self.text(self.t("subtitle"), self.font_mid, (255, 255, 255), W // 2, 218)
-            self.text(self.t("tagline"), self.font_small, (230, 240, 255), W // 2, 276)
+            self.text(self.t("tagline"), self.font_small, (230, 240, 255), W // 2, 262)
             hover = self.start_button.collidepoint(self.mouse_pos)
             pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
                              self.start_button, border_radius=36)
             pygame.draw.rect(self.screen, (120, 74, 0), self.start_button, 4, border_radius=36)
             self.text(self.t("start"), self.font_mid, (58, 28, 0), W // 2,
                       self.start_button.centery, shadow=False)
-            hover = self.shop_button.collidepoint(self.mouse_pos)
-            pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
-                             self.shop_button, border_radius=29)
-            pygame.draw.rect(self.screen, (120, 74, 0), self.shop_button, 4,
-                             border_radius=29)
-            self.text(self.t("shop_button"), self.font_mid, (58, 28, 0), W // 2,
-                      self.shop_button.centery, shadow=False)
+            for rect, key in ((self.levels_button, "levels_button"),
+                              (self.shop_button, "shop_button")):
+                hover = rect.collidepoint(self.mouse_pos)
+                pygame.draw.rect(self.screen, (255, 205, 55) if hover else (245, 179, 1),
+                                 rect, border_radius=25)
+                pygame.draw.rect(self.screen, (120, 74, 0), rect, 4, border_radius=25)
+                lab = self.t(key)
+                lab_font = self._fit_font(lab, [self.font_mid, self.font_hud], rect.w - 16)
+                self.text(lab, lab_font, (58, 28, 0), rect.centerx, rect.centery,
+                          shadow=False)
             pygame.draw.ellipse(self.screen, (245, 190, 40), (34, 132, 24, 32))
             pygame.draw.ellipse(self.screen, (255, 220, 90), (34, 132, 24, 32), 3)
             self.text_left(self.t("wallet", coins=self.wallet), self.font_hud,
                            (255, 225, 120), 68, 148, shadow=False)
-            hover = self.patch_button.collidepoint(self.mouse_pos)
-            pygame.draw.rect(self.screen, (74, 62, 128) if hover else (52, 42, 96),
-                             self.patch_button, border_radius=29)
-            pygame.draw.rect(self.screen, (245, 195, 70), self.patch_button, 3, border_radius=29)
-            self.text(self.t("patch_button"), self.font_mid, (255, 235, 170),
-                      W // 2, self.patch_button.centery, shadow=False)
-            hover = self.settings_button.collidepoint(self.mouse_pos)
-            pygame.draw.rect(self.screen, (74, 62, 128) if hover else (52, 42, 96),
-                             self.settings_button, border_radius=27)
-            pygame.draw.rect(self.screen, (245, 195, 70), self.settings_button, 3,
-                             border_radius=27)
-            self.text(self.t("settings_button"), self.font_mid, (255, 235, 170),
-                      W // 2, self.settings_button.centery, shadow=False)
+            for rect, key in ((self.patch_button, "patch_button"),
+                              (self.settings_button, "settings_button")):
+                hover = rect.collidepoint(self.mouse_pos)
+                pygame.draw.rect(self.screen, (74, 62, 128) if hover else (52, 42, 96),
+                                 rect, border_radius=25)
+                pygame.draw.rect(self.screen, (245, 195, 70), rect, 3, border_radius=25)
+                lab = self.t(key)
+                lab_font = self._fit_font(lab, [self.font_hud, self.font_name], rect.w - 14)
+                self.text(lab, lab_font, (255, 235, 170), rect.centerx, rect.centery,
+                          shadow=False)
             self.text(self.t("menu_keys"), self.font_small,
-                      (255, 255, 255), W // 2, 556)
+                      (255, 255, 255), W // 2, 500)
             self.text(self.t("controls_move"),
-                      self.font_small, (220, 230, 245), W // 2, 588)
+                      self.font_small, (220, 230, 245), W // 2, 532)
             self.text(self.t("controls_other"),
-                      self.font_small, (220, 230, 245), W // 2, 618)
+                      self.font_small, (220, 230, 245), W // 2, 562)
             self.text(self.t("controls_screen"),
-                      self.font_small, (220, 230, 245), W // 2, 646)
+                      self.font_small, (220, 230, 245), W // 2, 592)
             if self.update_state == "available":
                 pygame.draw.rect(self.screen, (24, 90, 50),
                                  (W // 2 - 330, 668, 660, 42), border_radius=21)
@@ -2145,6 +3706,8 @@ class Game:
             elif self.update_state == "error":
                 self.text(self.t("update_error"),
                           self.font_small, (255, 150, 150), W // 2, 690)
+        elif self.state == "levels":
+            self.draw_levels()
         elif self.state == "shop":
             self.draw_shop()
         elif self.state == "patch":
@@ -2154,9 +3717,10 @@ class Game:
         elif self.state == "pause":
             self.draw_pause_menu()
         elif self.state == "clear":
-            nxt = self.t("clear_next") if self.level_idx < 2 else self.t("clear_result")
+            nxt = self.t("clear_next") if self.level_idx < LEVEL_COUNT - 1 else self.t("clear_result")
             self.overlay(self.t("clear_title"),
-                         [self.level_name(), self.t("coins", coins=self.coins_total), nxt],
+                         [self.level_name(), self.level_governorate(),
+                          self.t("coins", coins=self.coins_total), nxt],
                          color=(140, 245, 160))
         elif self.state == "over":
             self.overlay(self.t("over_title"),

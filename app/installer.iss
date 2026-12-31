@@ -1,11 +1,11 @@
 [Setup]
 AppName=مغامرة الشامي
-AppVersion=1.4
+AppVersion=1.5
 AppPublisher=Omar Yakan
 DefaultDirName={autopf}\MughamaraAlShami
 DefaultGroupName=مغامرة الشامي
 OutputDir=..\dist
-OutputBaseFilename=MughamaraAlShami-Setup-v1.4
+OutputBaseFilename=MughamaraAlShami-Setup-v1.5
 SetupIconFile=icon.ico
 Compression=lzma2
 SolidCompression=yes
