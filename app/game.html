@@ -713,20 +713,30 @@ function moveEntity(e, dt, isPlayer){
     for(ty=r.y1; ty<=r.y2; ty++) if(solidAt(r.x1,ty)){ e.x = (r.x1+1)*T + 0.01; e.hitWall = -1; break; }
   }
   if(e.x < 0) e.x = 0;
-  /* عمودي */
+  /* عمودي: هبوط محسوب من أسفل الجسم قبل الحركة وتثبيت دقيق على سطح
+     البلاطة كل إطار، حتى لا يغوص البطل ويرتد (اهتزاز) وهو واقف */
+  var prevBottom = e.y + e.h, prevTop = e.y;
   e.y += e.vy*dt;
   r = rectTiles(e);
   var wasGround = e.onGround;
   e.onGround = false;
-  if(e.vy > 0){
-    for(tx=r.x1; tx<=r.x2; tx++) if(solidAt(tx,r.y2)){ e.y = r.y2*T - e.h; e.vy = 0; e.onGround = true; break; }
-  } else if(e.vy < 0){
-    for(tx=r.x1; tx<=r.x2; tx++){
-      if(solidAt(tx,r.y1)){
-        e.y = (r.y1+1)*T + 0.01; e.vy = 0;
-        if(isPlayer) hitBlock(tx, r.y1);
-        break;
-      }
+  if(e.vy >= 0){
+    var tyFrom = Math.floor(prevBottom/T), tyTo = Math.floor((e.y+e.h)/T);
+    outer: for(ty=tyFrom; ty<=tyTo; ty++){
+      if(prevBottom > ty*T + 1) continue;
+      for(tx=r.x1; tx<=r.x2; tx++)
+        if(solidAt(tx,ty)){ e.y = ty*T - e.h; e.vy = 0; e.onGround = true; break outer; }
+    }
+  } else {
+    var tyTopFrom = Math.floor(e.y/T), tyTopTo = Math.floor(prevTop/T);
+    outer2: for(ty=tyTopTo; ty>=tyTopFrom; ty--){
+      if(prevTop < (ty+1)*T - 1) continue;
+      for(tx=r.x1; tx<=r.x2; tx++)
+        if(solidAt(tx,ty)){
+          e.y = (ty+1)*T + 0.01; e.vy = 0;
+          if(isPlayer) hitBlock(tx, ty);
+          break outer2;
+        }
     }
   }
   return wasGround;
@@ -865,7 +875,8 @@ function update(dt){
   if(!keys.jump && player.vy < -330) player.vy = -330;   /* قفزة قصيرة */
   player.vy = Math.min(1050, player.vy + GRAV*dt);
   if(player.invuln > 0) player.invuln -= dt;
-  player.animT += dt * (Math.abs(player.vx) > 20 && player.onGround ? Math.abs(player.vx)/46 : 1);
+  if(Math.abs(player.vx) > 20 && player.onGround) player.animT += dt * Math.abs(player.vx)/46;
+  else if(!player.onGround) player.animT += dt;   /* واقف: الأنيميشن ثابت تمامًا بدون اهتزاز */
   var vyBefore = player.vy;
   var wasGrounded = moveEntity(player, dt, true);
   if(!wasGrounded && player.onGround && vyBefore > 280)
@@ -877,6 +888,7 @@ function update(dt){
   /* الكاميرا */
   var targetCam = player.x + player.w/2 - VW*0.42;
   camX += (targetCam - camX) * Math.min(1, dt*7);
+  if(Math.abs(targetCam - camX) < 0.5) camX = targetCam;
   camX = Math.max(0, Math.min(level.def.width*T - VW, camX));
 
   /* الليرات والفلافل على الأرض */
@@ -2182,7 +2194,7 @@ function drawHero(){
   /* انضغاط الهبوط وتمدد القفز والسقوط */
   var stretch = airPose ? Math.min(0.13, Math.abs(p.vy)/6200) : 0;
   var sq = heroSquash;
-  var bob = running ? -Math.abs(Math.sin(p.animT*2.4))*3.4 : 0;
+  var bob = running ? -Math.abs(Math.sin(p.animT*2.4))*2.0 : 0;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(p.face*s*(1+0.17*sq-stretch*0.55), s*(1-0.19*sq+stretch));
@@ -2191,11 +2203,11 @@ function drawHero(){
   var legSwing = running ? Math.sin(phase)*12 : 0;
   var legLift = running ? Math.max(0, Math.cos(phase))*6 : 0;
   var legLift2 = running ? Math.max(0, -Math.cos(phase))*6 : 0;
-  var armSwing = running ? Math.sin(phase)*10 : Math.sin(elapsed*2.2)*1.6;
+  var armSwing = running ? Math.sin(phase)*10 : 0;
 
   /* عباية البطل مموّجة */
   if(col.cape){
-    var wav = Math.sin(elapsed*7)*3 - Math.abs(p.vx)*0.012;
+    var wav = (running || airPose) ? Math.sin(p.animT*7)*3 - Math.abs(p.vx)*0.012 : 0;
     ctx.fillStyle = col.cape;
     ctx.beginPath();
     ctx.moveTo(-6,-52);
@@ -2416,7 +2428,7 @@ function drawHero(){
     /* ربطة رأس بأطراف طايرة */
     ctx.fillStyle = '#c93b2e'; ctx.fillRect(-13,-80,30,5);
     ctx.strokeStyle = OUT; ctx.lineWidth = 1.6; ctx.strokeRect(-13,-80,30,5);
-    var tailWav = Math.sin(elapsed*8)*3;
+    var tailWav = (running || airPose) ? Math.sin(p.animT*8)*3 : 0;
     ctx.fillStyle = '#c93b2e';
     ctx.beginPath();
     ctx.moveTo(-13,-78); ctx.lineTo(-28,-72+tailWav); ctx.lineTo(-25,-66+tailWav);
@@ -2885,10 +2897,15 @@ bindTouch('tJump', function(){ pressJump(); }, function(){ keys.jump = false; })
 /* ---------- الحلقة الرئيسية ---------- */
 loadLevel(0, false);
 state = 'menu';
-var lastT = performance.now();
+var lastT = performance.now(), dtSmooth = 1/60;
 function frame(now){
-  var dt = Math.min(0.033, (now-lastT)/1000);
+  var rawDt = Math.min(0.05, (now-lastT)/1000);
   lastT = now;
+  /* تنعيم زمن الإطار: إطارات قريبة من 60Hz تُثبّت على 1/60 حتى لا
+     تتذبذب خطوات الحركة والكاميرا (اهتزاز) مع تذبذب مؤقّت المتصفح */
+  if(rawDt > 0.012 && rawDt < 0.021) dtSmooth = 1/60;
+  else dtSmooth += (rawDt - dtSmooth) * 0.25;
+  var dt = Math.min(0.033, dtSmooth);
   if(state !== 'paused') update(dt);
   draw();
   requestAnimationFrame(frame);

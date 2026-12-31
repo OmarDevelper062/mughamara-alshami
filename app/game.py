@@ -21,13 +21,28 @@ import pygame
 W, H = 1280, 720
 FPS = 60
 GRAV = 2200.0
-VERSION = "1.5"
+VERSION = "1.6"
 UPDATE_INFO_URL = ("https://raw.githubusercontent.com/OmarDevelper062/"
                    "mughamara-alshami/main/version.json")
 
 
 # ملاحظات التحديث: أضف إصدارًا جديدًا في أول القائمة عند كل تحديث.
 PATCH_NOTES = [
+    {
+        "version": "1.6",
+        "title": "إصلاح اهتزاز الشخصية",
+        "title_en": "Character shaking fix",
+        "items": [
+            "إصلاح اهتزاز البطل وهو واقف أو راكض: صارت وقفته ثابتة تمامًا وحركته ناعمة بدون رجفة",
+            "تثبيت قدمي البطل على الأرض أثناء الركض، وحركة الجسم صارت أخف وأنعم",
+            "تنعيم توقيت الإطارات والكاميرا حتى ما تتذبذب الحركة مع تذبذب مؤقّت الجهاز",
+        ],
+        "items_en": [
+            "Fixed the hero shaking while standing or running: he now stands perfectly still and moves smoothly with no vibration",
+            "The hero's feet stay planted on the ground while running, with gentler body motion",
+            "Smoothed frame timing and camera so movement no longer judders with timer jitter",
+        ],
+    },
     {
         "version": "1.5",
         "title": "15 مرحلة عبر كل سوريا",
@@ -3195,7 +3210,7 @@ class Game:
         f = 1 if facing >= 0 else -1
         sx = s * (1.0 + squash * 0.55 - stretch * 0.28)
         sy = s * (1.0 - squash * 0.5 + stretch * 0.42)
-        bob = abs(math.sin(walk_phase)) * 3.2 if moving and not airborne else 0.0
+        bob = abs(math.sin(walk_phase)) * 2.0 if moving and not airborne else 0.0
         swing = math.sin(walk_phase) if moving and not airborne else 0.0
         outline = (52, 34, 28)
         skin_c = col.get("skin", (246, 196, 154))
@@ -3206,7 +3221,9 @@ class Game:
             return cx + dx * sx
 
         def Y(dy):
-            return feet + (dy - bob) * sy
+            # الاهتزاز العمودي للجسم العلوي فقط: القدمان ثابتتان على الأرض
+            bob_f = max(0.0, min(1.0, -dy / 70.0))
+            return feet + (dy - bob * bob_f) * sy
 
         def P(dx, dy):
             return (X(dx), Y(dy))
@@ -3250,7 +3267,7 @@ class Game:
 
         # عباية خلفية متموجة
         if col.get("cape"):
-            wave = math.sin(walk_phase * 0.9 + pygame.time.get_ticks() / 240) * 5
+            wave = math.sin(walk_phase * 0.9) * 5 if (moving or airborne) else 0.0
             cape = col["cape"]
             poly(outline, [(-f * 12, -78), (-f * (47 + wave), -34),
                            (-f * (46 + wave), -12), (-f * 8, -30)])
@@ -3438,7 +3455,7 @@ class Game:
                                 (-15, hy + 24)])
             line(col["belt"], (-20, hy + 8), (20, hy + 8), 3)
             # أطراف ربطة القناع تتطاير
-            wave = math.sin(walk_phase + pygame.time.get_ticks() / 200) * 4
+            wave = math.sin(walk_phase) * 4 if (moving or airborne) else 0.0
             poly((24, 24, 32), [(-f * 20, hy - 8), (-f * (42 + wave), hy - 2),
                                 (-f * 20, hy + 3)])
         # طربوش مظلل بشريط وشرّابة جانبية
@@ -3749,8 +3766,16 @@ def main():
     clock = pygame.time.Clock()
     game = Game(canvas)
     running = True
+    dt_smooth = 1.0 / FPS
     while running:
-        dt = min(clock.tick(FPS) / 1000.0, 0.05)
+        raw_dt = min(clock.tick(FPS) / 1000.0, 0.05)
+        # تنعيم زمن الإطار: إطارات قريبة من 60Hz تُثبّت على 1/60 حتى لا
+        # تتذبذب خطوات الحركة والكاميرا (اهتزاز الشخصية) مع مؤقّت ويندوز
+        if 0.012 < raw_dt < 0.021:
+            dt_smooth = 1.0 / FPS
+        else:
+            dt_smooth += (raw_dt - dt_smooth) * 0.25
+        dt = min(dt_smooth, 0.05)
         for ev in pygame.event.get():
             if ev.type == pygame.QUIT:
                 running = False
